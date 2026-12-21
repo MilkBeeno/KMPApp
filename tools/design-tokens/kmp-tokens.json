@@ -671,14 +671,6 @@
       "5xl": 120,
       "6xl": 160
     },
-    "badge": {
-      "dot": 8,
-      "dotSm": 8,
-      "countMinWidthSm": 16,
-      "countHeightSm": 16,
-      "countMinWidth": 20,
-      "countHeight": 20
-    },
     "progress": {
       "trackSm": 4,
       "trackMd": 6,

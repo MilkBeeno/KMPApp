@@ -214,14 +214,6 @@ internal object KmpSize {
         val xl5: Dp = 120.dp
         val xl6: Dp = 160.dp
     }
-    internal object Badge {
-        val dot: Dp = 8.dp
-        val dotSm: Dp = 8.dp
-        val countMinWidthSm: Dp = 16.dp
-        val countHeightSm: Dp = 16.dp
-        val countMinWidth: Dp = 20.dp
-        val countHeight: Dp = 20.dp
-    }
     internal object Progress {
         val trackSm: Dp = 4.dp
         val trackMd: Dp = 6.dp

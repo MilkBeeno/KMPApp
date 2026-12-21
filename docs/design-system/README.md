@@ -103,7 +103,7 @@ token 分三层，业务和组件只能使用语义层和组件层：
 
 ### 2.5 其它
 
-- `KmpSize.*`：按钮 / 控件 / 图标 / 头像 / Tag / Badge / 列表行 / 进度环 / 导航栏（`NavBar.height` 60）等通用尺寸
+- `KmpSize.*`：按钮 / 控件 / 图标 / 头像 / 列表行 / 进度环 / 导航栏（`NavBar.height` 60）等通用尺寸
 - `KmpLineWidth`：divider 0.5 · border 1 · selected 2
 - `KmpOpacity`：disabled 0.4 · pressed 0.12 · hover 0.08 · loading 0.6
 - `KmpMotion`：fast 150 / default 200 / slow 300，overlay / surface / drawer / toast 进出场，
