@@ -10,6 +10,11 @@ class KmpDesignRuleSetProvider : RuleSetProvider {
 
     override fun instance(config: Config): RuleSet = RuleSet(
         ruleSetId,
-        listOf(HardcodedColor(config), HardcodedDp(config), HardcodedSp(config)),
+        listOf(
+            HardcodedColor(config),
+            HardcodedDp(config),
+            HardcodedSp(config),
+            HardcodedCornerRadius(config),
+        ),
     )
 }

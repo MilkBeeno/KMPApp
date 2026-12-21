@@ -14,3 +14,7 @@ kmp-design:
     active: true
     excludes:
       - '**/designsystem/foundation/**'
+  HardcodedCornerRadius:
+    active: true
+    excludes:
+      - '**/designsystem/foundation/**'

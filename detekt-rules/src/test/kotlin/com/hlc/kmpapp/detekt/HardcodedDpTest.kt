@@ -28,6 +28,10 @@ class HardcodedDpTest {
     fun `reports signed and parenthesized literals`() = assertEquals(2, findings("val a = -4.dp\nval b = (8).dp"))
 
     @Test
+    fun `leaves corner shape arguments to HardcodedCornerRadius`() =
+        assertEquals(1, findings("val a = RoundedCornerShape(8.dp)\nval b = Modifier.padding(8.dp)"))
+
+    @Test
     fun `reports Dp constructor`() = assertEquals(1, findings("val a = Dp(16f)"))
 
     @Test
