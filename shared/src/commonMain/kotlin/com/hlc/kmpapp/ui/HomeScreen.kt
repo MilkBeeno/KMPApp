@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +16,7 @@ import com.hlc.kmpapp.designsystem.components.ActionButton
 import com.hlc.kmpapp.designsystem.components.ActionButtonIntent
 import com.hlc.kmpapp.designsystem.components.KmpCard
 import com.hlc.kmpapp.designsystem.foundation.KmpSpace
+import com.hlc.kmpapp.designsystem.theme.KmpTheme
 import com.hlc.kmpapp.resources.Res
 import com.hlc.kmpapp.resources.app_name
 import com.hlc.kmpapp.resources.application_id
@@ -36,7 +36,7 @@ internal fun HomeScreen(
     onOpenDesignSystem: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(modifier = modifier.fillMaxSize(), color = KmpTheme.colors.surface.canvas) {
         Column(
             modifier = Modifier
                 .safeDrawingPadding()
@@ -44,18 +44,18 @@ internal fun HomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.displayMedium)
+            Text(stringResource(Res.string.app_name), style = KmpTheme.typography.display.md)
             Spacer(Modifier.height(KmpSpace.Stack.md))
-            Text(stringResource(Res.string.home_tagline), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(Res.string.home_tagline), style = KmpTheme.typography.title.md)
             Spacer(Modifier.height(KmpSpace.Stack.sm))
-            Text(stringResource(Res.string.home_platform, platform))
+            Text(stringResource(Res.string.home_platform, platform), style = KmpTheme.typography.body.md)
             Spacer(Modifier.height(KmpSpace.Section.lg))
             KmpCard {
                 Column(
                     modifier = Modifier.padding(KmpSpace.Inset.md),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(stringResource(Res.string.home_ready), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(Res.string.home_ready), style = KmpTheme.typography.title.lg)
                     Spacer(Modifier.height(KmpSpace.Stack.lg))
                     ActionButton(
                         label = stringResource(Res.string.home_click_count, count),
@@ -70,7 +70,7 @@ internal fun HomeScreen(
                 intent = ActionButtonIntent.Neutral,
             )
             Spacer(Modifier.height(KmpSpace.Section.md))
-            Text(stringResource(Res.string.application_id), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(Res.string.application_id), style = KmpTheme.typography.body.sm)
         }
     }
 }
