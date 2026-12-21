@@ -16,6 +16,7 @@ import com.hlc.kmpapp.ui.HomeScreen
 public fun App(modifier: Modifier = Modifier): Unit {
     var count by rememberSaveable { mutableIntStateOf(0) }
     var showDesignSystem by rememberSaveable { mutableStateOf(false) }
+    SystemBackHandler(enabled = showDesignSystem) { showDesignSystem = false }
     AppTheme {
         if (showDesignSystem) {
             DesignSystemGalleryScreen(onBack = { showDesignSystem = false }, modifier = modifier)

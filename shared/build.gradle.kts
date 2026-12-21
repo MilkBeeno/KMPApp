@@ -39,6 +39,9 @@ kotlin {
             implementation(libs.compose.materialIconsCore)
             implementation(libs.compose.uiToolingPreview)
         }
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
