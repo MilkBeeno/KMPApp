@@ -201,13 +201,6 @@ internal object KmpSize {
         val illustration: Dp = 100.dp
         val minHeight: Dp = 280.dp
     }
-    internal object Tag {
-        val barMinHeight: Dp = 6.dp
-        val chipMinHeight: Dp = 34.dp
-        val mdMinHeight: Dp = 30.dp
-        val smMinHeight: Dp = 24.dp
-        val xsMinHeight: Dp = 16.dp
-    }
     internal object Avatar {
         val xs: Dp = 24.dp
         val sm: Dp = 32.dp

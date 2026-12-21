@@ -21,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -40,11 +39,6 @@ import com.hlc.kmpapp.designsystem.components.ActionButtonVariant
 import com.hlc.kmpapp.designsystem.components.ActionIconButton
 import com.hlc.kmpapp.designsystem.components.KmpCard
 import com.hlc.kmpapp.designsystem.components.KmpCardSurface
-import com.hlc.kmpapp.designsystem.components.StatusPill
-import com.hlc.kmpapp.designsystem.components.StatusPillAppearance
-import com.hlc.kmpapp.designsystem.components.StatusPillShape
-import com.hlc.kmpapp.designsystem.components.StatusPillSize
-import com.hlc.kmpapp.designsystem.components.StatusPillTone
 import com.hlc.kmpapp.designsystem.foundation.KmpLineWidth
 import com.hlc.kmpapp.designsystem.foundation.KmpRadius
 import com.hlc.kmpapp.designsystem.foundation.KmpSize
@@ -60,12 +54,6 @@ import com.hlc.kmpapp.resources.gallery_button_loading
 import com.hlc.kmpapp.resources.gallery_button_next
 import com.hlc.kmpapp.resources.gallery_card_surface
 import com.hlc.kmpapp.resources.gallery_heading
-import com.hlc.kmpapp.resources.gallery_pill_dismissible
-import com.hlc.kmpapp.resources.gallery_pill_good
-import com.hlc.kmpapp.resources.gallery_pill_pill
-import com.hlc.kmpapp.resources.gallery_pill_serious
-import com.hlc.kmpapp.resources.gallery_pill_small
-import com.hlc.kmpapp.resources.gallery_pill_xs
 import com.hlc.kmpapp.resources.gallery_section_color
 import com.hlc.kmpapp.resources.gallery_section_typography
 import com.hlc.kmpapp.resources.theme_mode_dark
@@ -123,7 +111,6 @@ internal fun DesignSystemGallery(
                 ColorSection()
                 TypographySection()
                 ButtonSection()
-                PillSection()
                 CardSection()
             }
         }
@@ -187,7 +174,6 @@ private fun ColorSection() {
         "surface.raised" to c.surface.raised, "border.default" to c.border.default,
         "status.success" to c.status.success.solid, "status.warning" to c.status.warning.solid,
         "status.danger" to c.status.danger.solid, "status.info" to c.status.info.solid,
-        "market.up" to c.market.up.solid, "market.down" to c.market.down.solid,
     )
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(KmpSpace.Inline.sm),
@@ -272,35 +258,6 @@ private fun ButtonSection() {
         size = ActionButtonSize.Lg,
         modifier = Modifier.fillMaxWidth(),
     )
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun PillSection() {
-    SectionTitle("StatusPill")
-    StatusPillAppearance.entries.forEach { appearance ->
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(KmpSpace.Inline.sm)) {
-            StatusPillTone.entries.forEach { tone ->
-                StatusPill(label = tone.name, tone = tone, appearance = appearance)
-            }
-        }
-    }
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(KmpSpace.Inline.sm),
-        verticalArrangement = Arrangement.spacedBy(KmpSpace.Stack.sm),
-    ) {
-        StatusPill(
-            stringResource(Res.string.gallery_pill_pill),
-            StatusPillTone.Brand,
-            shape = StatusPillShape.Pill,
-            icon = Icons.Default.Check,
-        )
-        StatusPill(stringResource(Res.string.gallery_pill_small), StatusPillTone.Info, size = StatusPillSize.Sm)
-        StatusPill(stringResource(Res.string.gallery_pill_xs), StatusPillTone.Success, size = StatusPillSize.Xs)
-        StatusPill(stringResource(Res.string.gallery_pill_dismissible), StatusPillTone.Neutral, onDismiss = {})
-        StatusPill(stringResource(Res.string.gallery_pill_serious), StatusPillTone.Danger, shape = StatusPillShape.Dot)
-        StatusPill(stringResource(Res.string.gallery_pill_good), StatusPillTone.Success, shape = StatusPillShape.Dot)
-    }
 }
 
 @Composable

@@ -79,7 +79,7 @@ class HardcodedUiText(config: Config = Config.empty) : Rule(config) {
     private companion object {
         const val TEXT_COMPOSABLES_KEY = "textComposables"
         const val TEXT_PARAMETERS_KEY = "textParameters"
-        val DEFAULT_TEXT_COMPOSABLES = listOf("Text", "BasicText", "ActionButton", "StatusPill")
+        val DEFAULT_TEXT_COMPOSABLES = listOf("Text", "BasicText", "ActionButton")
         val DEFAULT_TEXT_PARAMETERS = listOf("text", "label", "contentDescription", "loadingLabel", "title", "placeholder")
     }
 }

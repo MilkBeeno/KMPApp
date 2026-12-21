@@ -15,7 +15,7 @@ designsystem/
 ├── theme/
 │   ├── KmpTheme.kt       主题入口与访问器
 │   └── KmpShadowModifier.kt  Modifier.kmpShadow
-├── components/          ← ActionButton / ActionIconButton / StatusPill / KmpCard
+├── components/          ← ActionButton / ActionIconButton / KmpCard
 └── gallery/             ← 设计系统预览页（首页「Design system」入口）
 ```
 
@@ -37,8 +37,7 @@ AppTheme {
 
 ```kotlin
 KmpTheme(
-    mode = KmpThemeMode.System,                        // System / Light / Dark
-    marketColorConvention = MarketColorConvention.RedUp,  // RedUp / GreenUp
+    mode = KmpThemeMode.System,                         // System / Light / Dark
     fonts = KmpFontFamilies(financial = dinFontFamily), // 可选：注入 DIN 金融数字字体
 ) { ... }
 ```
@@ -68,7 +67,6 @@ token 分三层，业务和组件只能使用语义层和组件层：
 | `brand.{solid,onSolid,bg,border,emphasis,onEmphasis,onEmphasisMuted}` | 品牌色（`brand.solid` = `#1457E8`） |
 | `status.{success,warning,danger,info}.{solid,onSolid,bg}` | 状态 |
 | `icon.*` | 图标色（也是 outline / 小字场景的状态色） |
-| `market.{up,down}.{solid,onSolid,fill,onFill,bg,border,text}` | 涨跌，**只用于行情 / 盈亏语义** |
 | `overlay.*`、`media.control.*`、`contrast.*` | 遮罩、媒体按钮、固定黑白 / 反色表面 |
 | `chart.*`、`dataViz.*`、`accent.*`、`illustration.*` | 图表、指标、点缀、插画 |
 
@@ -116,21 +114,19 @@ token 分三层，业务和组件只能使用语义层和组件层：
 ## 3. 规则（必须遵守）
 
 1. **只用语义 token**：组件与页面禁止写死十六进制颜色和裸 dp 数值；颜色取 `KmpTheme.colors`，尺寸取 `KmpSpace` / `KmpRadius` / `KmpSize`。颜色、尺寸、字号与文字样式、圆角、透明度、动效由 detekt 检查，见下文「规则检查」。
-2. **禁止用品牌色表达涨跌 / 盈亏**；涨跌只用 `market.*`，且不要在 `surface.feedback` 上放涨跌色文字。
-3. **实底上的前景必须用同组 `onSolid`**，不要假定永远是白色。
-4. **按钮 intent**：`Brand` 只用于关系建立、公开发布、主动沟通、交易转化；普通主操作用 `Primary`（中性黑）；次级用 `Neutral`（自动 outline）。`Ghost` 只用于图片 / 视频 / banner 上。
-5. **禁用态**：保留原色，整体 `KmpOpacity.disabled`（0.4）。
-6. **标签统一走 `StatusPill`**：禁止 `Box + background + 小字` 自建标签；`StatusPillTone` 不允许扩展涨跌色。
-7. **卡片圆角**用 `KmpComponentTokens.Card.radius`，BottomSheet 顶角用 `KmpRadius.sheet`，圆 / 胶囊用 `CircleShape`。
-8. 图标点击热区 ≥ `KmpSize.Touch.min`（40）；导航栏图标 24、热区 44。
-9. 新组件只消费语义 token，不读取业务私有主题。
-10. **阴影**统一用 `Modifier.kmpShadow(KmpTheme.shadows.xxx, shape)`，不用 Material 的 `shadow` / `elevation`。
-11. **主题只从 `KmpTheme` 读取**，页面与组件不直接读 `MaterialTheme.colorScheme / typography / shapes`。
-12. **界面文案放在 `strings.xml`**，用 `stringResource(Res.string.xxx)` 读取；token 名、枚举名等代码标识除外。
+2. **实底上的前景必须用同组 `onSolid`**，不要假定永远是白色。
+3. **按钮 intent**：`Brand` 只用于关系建立、公开发布、主动沟通、交易转化；普通主操作用 `Primary`（中性黑）；次级用 `Neutral`（自动 outline）。`Ghost` 只用于图片 / 视频 / banner 上。
+4. **禁用态**：保留原色，整体 `KmpOpacity.disabled`（0.4）。
+5. **卡片圆角**用 `KmpComponentTokens.Card.radius`，BottomSheet 顶角用 `KmpRadius.sheet`，圆 / 胶囊用 `CircleShape`。
+6. 图标点击热区 ≥ `KmpSize.Touch.min`（40）；导航栏图标 24、热区 44。
+7. 新组件只消费语义 token，不读取业务私有主题。
+8. **阴影**统一用 `Modifier.kmpShadow(KmpTheme.shadows.xxx, shape)`，不用 Material 的 `shadow` / `elevation`。
+9. **主题只从 `KmpTheme` 读取**，页面与组件不直接读 `MaterialTheme.colorScheme / typography / shapes`。
+10. **界面文案放在 `strings.xml`**，用 `stringResource(Res.string.xxx)` 读取；token 名、枚举名等代码标识除外。
 
 ## 4. 规则检查
 
-规则 1、10、11、12 由 `detekt-rules/` 模块里的自定义 detekt 规则强制执行（配置在 `config/detekt/detekt.yml`），CI 会运行它：
+规则 1、8、9、10 由 `detekt-rules/` 模块里的自定义 detekt 规则强制执行（配置在 `config/detekt/detekt.yml`），CI 会运行它：
 
 ```bash
 ./gradlew :shared:detekt
@@ -148,7 +144,7 @@ token 分三层，业务和组件只能使用语义层和组件层：
 | `HardcodedTextStyle` | `TextStyle(…)`、`FontWeight(600)` / `FontWeight.Bold`、`FontFamily.Default / SansSerif / Serif / Monospace / Cursive`（含全限定写法） | `KmpTheme.typography.*`、`FontFamily(Font(…))`（加载字体后注入 `KmpFontFamilies`）、类型声明 |
 | `RawShadow` | `Modifier.shadow / dropShadow / innerShadow`、命名参数 `elevation` / `shadowElevation` / `tonalElevation` | `Modifier.kmpShadow`、`KmpTheme.shadows.*`、带阴影的组件（如 `KmpCard(surface = Emphasis)`）；`KmpShadowModifier.kt` 本身排除 |
 | `MaterialThemeAccess` | `MaterialTheme.colorScheme` / `typography` / `shapes`（含全限定写法） | `KmpTheme.*`；`KmpTheme` 内部用 `MaterialTheme(…)` 桥接 Material3 组件 |
-| `HardcodedUiText` | 写死部分含字母的字符串，出现在 `Text` / `BasicText` / `ActionButton` / `StatusPill` 的第一个位置参数，或 `text` / `label` / `contentDescription` / `loadingLabel` / `title` / `placeholder` 命名参数；`if` / `when` 分支逐个检查 | `stringResource(…)`、变量、纯插值或纯符号（`"$count"`、`"${a} / ${b}"`）；两个列表在 `detekt.yml` 里配置，新增带文案参数的组件时补充 |
+| `HardcodedUiText` | 写死部分含字母的字符串，出现在 `Text` / `BasicText` / `ActionButton` 的第一个位置参数，或 `text` / `label` / `contentDescription` / `loadingLabel` / `title` / `placeholder` 命名参数；`if` / `when` 分支逐个检查 | `stringResource(…)`、变量、纯插值或纯符号（`"$count"`、`"${a} / ${b}"`）；两个列表在 `detekt.yml` 里配置，新增带文案参数的组件时补充 |
 
 生成的 `designsystem/foundation/` 是颜色、尺寸、字号、文字样式、透明度和动效数值的唯一来源，不在检查范围内。
 这些规则只看代码写法，不做类型和数据流分析：先把数值存进变量再传入、或用 `import … as` 起别名，检查不到。
@@ -162,7 +158,6 @@ token 分三层，业务和组件只能使用语义层和组件层：
 | --- | --- |
 | `ActionButton` | 7 种 intent × filled / outline / ghost × xxs 24 / xs 32 / sm 40 / md 48 / lg 56；支持 loading、disabled、前后图标 |
 | `ActionIconButton` | 纯图标圆形按钮，`contentDescription` 必填 |
-| `StatusPill` | filled / outline / solid，rounded / pill / dot，md 30 / sm 24 / xs 16；可点击（`selected`）、可关闭（`onDismiss`） |
 | `KmpCard` | default / emphasis（带阴影）/ list / plain / raised，sm / md |
 
 图标暂用 material-icons-core 的 `ImageVector`。其余组件（Input、Tabs、BottomSheet、NavBar、Toast、Dialog、Skeleton…）按需补充。
@@ -177,8 +172,7 @@ python3 tools/design-tokens/generate_kmp_tokens.py
 
 ## 7. 待确认
 
-- **涨跌色**：token 中 `market.up` 为绿色（`#0EB862`）、`market.down` 为红色，而默认约定名为 `RedUp`，实际效果是绿涨红跌，需要和设计确认。
-- **深色模式 Success / Warning 按钮**：前景使用 `text.inverse`（白色），与规则 3「实底前景用 `onSolid`」不一致，需要和设计确认。
+- **深色模式 Success / Warning 按钮**：前景使用 `text.inverse`（白色），与规则 2「实底前景用 `onSolid`」不一致，需要和设计确认。
 
 ## 8. 预览截图
 

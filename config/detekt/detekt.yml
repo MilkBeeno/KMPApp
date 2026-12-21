@@ -51,7 +51,6 @@ kmp-design:
       - 'Text'
       - 'BasicText'
       - 'ActionButton'
-      - 'StatusPill'
     # 文案类命名参数
     textParameters:
       - 'text'

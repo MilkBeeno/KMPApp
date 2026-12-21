@@ -17,7 +17,7 @@ class HardcodedUiTextTest {
     @Test
     fun `reports first argument of text composables`() = assertEquals(
         3,
-        findings("Text(\"Hello\")\nActionButton(\"Save\", onClick = {})\nStatusPill(\"New\", tone)"),
+        findings("Text(\"Hello\")\nActionButton(\"Save\", onClick = {})\nBasicText(\"New\")"),
     )
 
     @Test

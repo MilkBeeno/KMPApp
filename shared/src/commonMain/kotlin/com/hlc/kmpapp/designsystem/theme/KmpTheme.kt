@@ -29,17 +29,6 @@ import com.hlc.kmpapp.designsystem.foundation.kmpTypography
 /** 主题模式：跟随系统 / 浅色 / 深色。 */
 internal enum class KmpThemeMode { System, Light, Dark }
 
-/**
- * 涨跌色约定：[RedUp]（默认）直接使用 token 中的 `market` 配色，[GreenUp] 交换 `market.up` / `market.down`。
- */
-internal enum class MarketColorConvention { RedUp, GreenUp }
-
-internal fun KmpColors.withMarketConvention(convention: MarketColorConvention): KmpColors =
-    when (convention) {
-        MarketColorConvention.RedUp -> this
-        MarketColorConvention.GreenUp -> copy(market = market.copy(up = market.down, down = market.up))
-    }
-
 private val LocalKmpColors = staticCompositionLocalOf { KmpLightColors }
 private val LocalKmpTypography = staticCompositionLocalOf { kmpTypography() }
 private val LocalKmpShadows = staticCompositionLocalOf { KmpLightShadows }
@@ -55,7 +44,6 @@ private val LocalKmpIsDark = staticCompositionLocalOf { false }
 @Composable
 internal fun KmpTheme(
     mode: KmpThemeMode = KmpThemeMode.System,
-    marketColorConvention: MarketColorConvention = MarketColorConvention.RedUp,
     fonts: KmpFontFamilies = KmpFontFamilies(),
     content: @Composable () -> Unit,
 ) {
@@ -64,9 +52,7 @@ internal fun KmpTheme(
         KmpThemeMode.Light -> false
         KmpThemeMode.Dark -> true
     }
-    val colors = remember(isDark, marketColorConvention) {
-        (if (isDark) KmpDarkColors else KmpLightColors).withMarketConvention(marketColorConvention)
-    }
+    val colors = if (isDark) KmpDarkColors else KmpLightColors
     val typography = remember(fonts) { kmpTypography(fonts) }
     val shadows = if (isDark) KmpDarkShadows else KmpLightShadows
 

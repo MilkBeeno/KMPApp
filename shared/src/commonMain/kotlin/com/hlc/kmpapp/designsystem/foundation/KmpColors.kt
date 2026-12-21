@@ -24,7 +24,6 @@ internal data class KmpColors(
     val brandExternal: BrandExternalColors,
     val dataViz: DataVizColors,
     val icon: IconColors,
-    val market: MarketColors,
     val media: MediaColors,
     val messageBubble: MessageBubbleColors,
     val overlay: OverlayColors,
@@ -135,16 +134,9 @@ internal data class KmpColors(
 
     @Immutable
     internal data class DataVizTechnicalIndicatorColors(
-        val candle: DataVizTechnicalIndicatorCandleColors,
         val fallback: Color,
         val line: List<Color>,
         val priceBadgeText: Color,
-    )
-
-    @Immutable
-    internal data class DataVizTechnicalIndicatorCandleColors(
-        val buy: Color,
-        val sell: Color,
     )
 
     @Immutable
@@ -158,23 +150,6 @@ internal data class KmpColors(
         val success: Color,
         val tertiary: Color,
         val warning: Color,
-    )
-
-    @Immutable
-    internal data class MarketColors(
-        val down: MarketTone,
-        val up: MarketTone,
-    )
-
-    @Immutable
-    internal data class MarketTone(
-        val bg: Color,
-        val border: Color,
-        val fill: Color,
-        val onFill: Color,
-        val onSolid: Color,
-        val solid: Color,
-        val text: Color,
     )
 
     @Immutable
@@ -335,10 +310,6 @@ internal val KmpLightColors: KmpColors = KmpColors(
     ),
     dataViz = KmpColors.DataVizColors(
         technicalIndicator = KmpColors.DataVizTechnicalIndicatorColors(
-            candle = KmpColors.DataVizTechnicalIndicatorCandleColors(
-                buy = Color(0xFF2EA379),
-                sell = Color(0xFFDC3A48),
-            ),
             fallback = Color(0xFF8C8C8C),
             line = listOf(Color(0xFFCC8F00), Color(0xFF1F72E8), Color(0xFFA855F7)),
             priceBadgeText = Color(0xFFFFFFFF),
@@ -354,26 +325,6 @@ internal val KmpLightColors: KmpColors = KmpColors(
         success = Color(0xFF1B6D52),
         tertiary = Color(0xFF8C8C8C),
         warning = Color(0xFF7A5600),
-    ),
-    market = KmpColors.MarketColors(
-        down = KmpColors.MarketTone(
-            bg = Color(0xFFFEF2F3),
-            border = Color(0xFFFCCDD2),
-            fill = Color(0xFFDC3A48),
-            onFill = Color(0xFFFFFFFF),
-            onSolid = Color(0xFFFFFFFF),
-            solid = Color(0xFFDC3A48),
-            text = Color(0xFFC52231),
-        ),
-        up = KmpColors.MarketTone(
-            bg = Color(0xFFECFDF4),
-            border = Color(0xFFA7F3C7),
-            fill = Color(0xFF0EB862),
-            onFill = Color(0xFFFFFFFF),
-            onSolid = Color(0xFFFFFFFF),
-            solid = Color(0xFF0EB862),
-            text = Color(0xFF1B6D52),
-        ),
     ),
     media = KmpColors.MediaColors(
         control = KmpColors.MediaControlColors(
@@ -541,10 +492,6 @@ internal val KmpDarkColors: KmpColors = KmpColors(
     ),
     dataViz = KmpColors.DataVizColors(
         technicalIndicator = KmpColors.DataVizTechnicalIndicatorColors(
-            candle = KmpColors.DataVizTechnicalIndicatorCandleColors(
-                buy = Color(0xFF2EA379),
-                sell = Color(0xFFDC3A48),
-            ),
             fallback = Color(0xFF8C8C8C),
             line = listOf(Color(0xFFCC8F00), Color(0xFF1F72E8), Color(0xFFA855F7)),
             priceBadgeText = Color(0xFFFFFFFF),
@@ -560,26 +507,6 @@ internal val KmpDarkColors: KmpColors = KmpColors(
         success = Color(0xFF3CCB8C),
         tertiary = Color(0xFFBDBDBD),
         warning = Color(0xFFF5B91F),
-    ),
-    market = KmpColors.MarketColors(
-        down = KmpColors.MarketTone(
-            bg = Color(0xFF430A10),
-            border = Color(0xFFA61B28),
-            fill = Color(0xFFDC3A48),
-            onFill = Color(0xFFFFFFFF),
-            onSolid = Color(0xFFFFFFFF),
-            solid = Color(0xFFDC3A48),
-            text = Color(0xFFF16F7B),
-        ),
-        up = KmpColors.MarketTone(
-            bg = Color(0xFF0A2A22),
-            border = Color(0xFF1B6D52),
-            fill = Color(0xFF0EB862),
-            onFill = Color(0xFFFFFFFF),
-            onSolid = Color(0xFFFFFFFF),
-            solid = Color(0xFF0EB862),
-            text = Color(0xFF3CCB8C),
-        ),
     ),
     media = KmpColors.MediaColors(
         control = KmpColors.MediaControlColors(

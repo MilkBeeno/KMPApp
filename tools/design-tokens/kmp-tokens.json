@@ -88,10 +88,6 @@
       },
       "dataViz": {
         "technicalIndicator": {
-          "candle": {
-            "buy": "#2EA379",
-            "sell": "#DC3A48"
-          },
           "fallback": "#8C8C8C",
           "line": [
             "#CC8F00",
@@ -111,26 +107,6 @@
         "success": "#1B6D52",
         "tertiary": "#8C8C8C",
         "warning": "#7A5600"
-      },
-      "market": {
-        "down": {
-          "bg": "#FEF2F3",
-          "border": "#FCCDD2",
-          "fill": "#DC3A48",
-          "onFill": "#FFFFFF",
-          "onSolid": "#FFFFFF",
-          "solid": "#DC3A48",
-          "text": "#C52231"
-        },
-        "up": {
-          "bg": "#ECFDF4",
-          "border": "#A7F3C7",
-          "fill": "#0EB862",
-          "onFill": "#FFFFFF",
-          "onSolid": "#FFFFFF",
-          "solid": "#0EB862",
-          "text": "#1B6D52"
-        }
       },
       "media": {
         "control": {
@@ -306,10 +282,6 @@
       },
       "dataViz": {
         "technicalIndicator": {
-          "candle": {
-            "buy": "#2EA379",
-            "sell": "#DC3A48"
-          },
           "fallback": "#8C8C8C",
           "line": [
             "#CC8F00",
@@ -329,26 +301,6 @@
         "success": "#3CCB8C",
         "tertiary": "#BDBDBD",
         "warning": "#F5B91F"
-      },
-      "market": {
-        "down": {
-          "bg": "#430A10",
-          "border": "#A61B28",
-          "fill": "#DC3A48",
-          "onFill": "#FFFFFF",
-          "onSolid": "#FFFFFF",
-          "solid": "#DC3A48",
-          "text": "#F16F7B"
-        },
-        "up": {
-          "bg": "#0A2A22",
-          "border": "#1B6D52",
-          "fill": "#0EB862",
-          "onFill": "#FFFFFF",
-          "onSolid": "#FFFFFF",
-          "solid": "#0EB862",
-          "text": "#3CCB8C"
-        }
       },
       "media": {
         "control": {
@@ -705,13 +657,6 @@
     "emptyState": {
       "illustration": 100,
       "minHeight": 280
-    },
-    "tag": {
-      "barMinHeight": 6,
-      "chipMinHeight": 34,
-      "mdMinHeight": 30,
-      "smMinHeight": 24,
-      "xsMinHeight": 16
     },
     "avatar": {
       "xs": 24,

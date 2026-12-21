@@ -85,7 +85,6 @@ def fnum(v: float) -> str:
 SHAPE_NAMES = {
     ("onSolid", "solid"): "SolidPair",
     ("bg", "onSolid", "solid"): "StatusTone",
-    ("bg", "border", "fill", "onFill", "onSolid", "solid", "text"): "MarketTone",
     ("background", "border", "foreground"): "MediaControlTone",
     ("muted", "scrim", "strong", "subtle"): "OverlayScale",
 }
