@@ -115,7 +115,7 @@ token 分三层，业务和组件只能使用语义层和组件层：
 
 ## 3. 规则（必须遵守）
 
-1. **只用语义 token**：组件与页面禁止写死十六进制颜色和裸 dp 数值；颜色取 `KmpTheme.colors`，尺寸取 `KmpSpace` / `KmpRadius` / `KmpSize`。颜色、dp、sp、圆角、透明度和动画时长由 detekt 检查，见下文「规则检查」。
+1. **只用语义 token**：组件与页面禁止写死十六进制颜色和裸 dp 数值；颜色取 `KmpTheme.colors`，尺寸取 `KmpSpace` / `KmpRadius` / `KmpSize`。颜色、尺寸、字号与文字样式、圆角、透明度、动效由 detekt 检查，见下文「规则检查」。
 2. **禁止用品牌色表达涨跌 / 盈亏**；涨跌只用 `market.*`，且不要在 `surface.feedback` 上放涨跌色文字。
 3. **实底上的前景必须用同组 `onSolid`**，不要假定永远是白色。
 4. **按钮 intent**：`Brand` 只用于关系建立、公开发布、主动沟通、交易转化；普通主操作用 `Primary`（中性黑）；次级用 `Neutral`（自动 outline）。`Ghost` 只用于图片 / 视频 / banner 上。
@@ -124,10 +124,12 @@ token 分三层，业务和组件只能使用语义层和组件层：
 7. **卡片圆角**用 `KmpComponentTokens.Card.radius`，BottomSheet 顶角用 `KmpRadius.sheet`，圆 / 胶囊用 `CircleShape`。
 8. 图标点击热区 ≥ `KmpSize.Touch.min`（40）；导航栏图标 24、热区 44。
 9. 新组件只消费语义 token，不读取业务私有主题。
+10. **阴影**统一用 `Modifier.kmpShadow(KmpTheme.shadows.xxx, shape)`，不用 Material 的 `shadow` / `elevation`。
+11. **主题只从 `KmpTheme` 读取**，页面与组件不直接读 `MaterialTheme.colorScheme / typography / shapes`。
 
 ## 4. 规则检查
 
-规则 1 由 `detekt-rules/` 模块里的自定义 detekt 规则强制执行（配置在 `config/detekt/detekt.yml`），CI 会运行它：
+规则 1、10、11 由 `detekt-rules/` 模块里的自定义 detekt 规则强制执行（配置在 `config/detekt/detekt.yml`），CI 会运行它：
 
 ```bash
 ./gradlew :shared:detekt
@@ -141,8 +143,13 @@ token 分三层，业务和组件只能使用语义层和组件层：
 | `HardcodedCornerRadius` | `RoundedCornerShape` / `CutCornerShape`（含 Absolute 版本）/ `CornerSize` 的参数写死：百分比 `(50)`、像素 `(16f)`、`8.dp` | `KmpRadius.*`、`KmpComponentTokens.*` 的圆角、变量参数、`CircleShape`、`RectangleShape` |
 | `HardcodedOpacity` | `Modifier.alpha(0.4f)`、命名参数 `alpha = 0.5f`（`copy`、`graphicsLayer`）、`graphicsLayer { alpha = 0.6f }`；`if` / `when` 分支逐个检查；`0f` 请用 `KmpOpacity.hidden` | `KmpOpacity.*`、`1f`（完全不透明）、变量或动画值 |
 | `HardcodedAnimationDuration` | `tween(300)` / `TweenSpec(300)` 的时长参数、命名参数 `durationMillis = 300`、`keyframes { durationMillis = 300 }`；`if` / `when` 分支逐个检查；`0` 请用 `KmpMotion.instant` | `KmpMotion.*.durationMillis`、变量；`delayMillis` 暂无 token，不检查 |
+| `HardcodedEasing` | `CubicBezierEasing(…)`、`Easing { … }`、`FastOutSlowInEasing` / `LinearOutSlowInEasing` / `FastOutLinearInEasing` / `LinearEasing`、`Ease*` 常量 | `KmpEasing.*`、`KmpMotion.*.easing`、`Easing` 类型声明 |
+| `HardcodedTextStyle` | `TextStyle(…)`、`FontWeight(600)` / `FontWeight.Bold`、`FontFamily.Default / SansSerif / Serif / Monospace / Cursive`（含全限定写法） | `KmpTheme.typography.*`、`FontFamily(Font(…))`（加载字体后注入 `KmpFontFamilies`）、类型声明 |
+| `RawShadow` | `Modifier.shadow / dropShadow / innerShadow`、命名参数 `elevation` / `shadowElevation` / `tonalElevation` | `Modifier.kmpShadow`、`KmpTheme.shadows.*`、带阴影的组件（如 `KmpCard(surface = Emphasis)`）；`KmpShadowModifier.kt` 本身排除 |
+| `MaterialThemeAccess` | `MaterialTheme.colorScheme` / `typography` / `shapes`（含全限定写法） | `KmpTheme.*`；`KmpTheme` 内部用 `MaterialTheme(…)` 桥接 Material3 组件 |
 
-生成的 `designsystem/foundation/` 是颜色、尺寸、字号、透明度和动效数值的唯一来源，不在检查范围内。
+生成的 `designsystem/foundation/` 是颜色、尺寸、字号、文字样式、透明度和动效数值的唯一来源，不在检查范围内。
+这些规则只看代码写法，不做类型和数据流分析：先把数值存进变量再传入、或用 `import … as` 起别名，检查不到。
 需要新的尺寸或文字样式时，在 `kmp-tokens.json` 里加 token 后重新生成，不要在页面里写数值。
 
 修改 `detekt-rules/` 里的规则后，先运行 `./gradlew --stop` 再检查：Gradle 后台进程会缓存旧版本的规则。

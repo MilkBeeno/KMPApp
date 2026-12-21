@@ -26,3 +26,21 @@ kmp-design:
     active: true
     excludes:
       - '**/designsystem/foundation/**'
+  HardcodedEasing:
+    active: true
+    excludes:
+      - '**/designsystem/foundation/**'
+  HardcodedTextStyle:
+    active: true
+    excludes:
+      - '**/designsystem/foundation/**'
+  RawShadow:
+    active: true
+    # kmpShadow 的实现本身要调用 dropShadow
+    excludes:
+      - '**/designsystem/foundation/**'
+      - '**/designsystem/theme/KmpShadowModifier.kt'
+  MaterialThemeAccess:
+    active: true
+    excludes:
+      - '**/designsystem/foundation/**'
