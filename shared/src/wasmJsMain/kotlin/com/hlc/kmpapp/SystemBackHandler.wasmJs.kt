@@ -4,5 +4,5 @@ import androidx.compose.runtime.Composable
 
 @Composable
 internal actual fun SystemBackHandler(enabled: Boolean, onBack: () -> Unit) {
-    // No system back action on this platform; screens provide their own back button.
+    // Browser history is not used for in-app navigation; screens provide a back button.
 }

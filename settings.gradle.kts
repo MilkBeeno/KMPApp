@@ -13,4 +13,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "KMPApp"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
-include(":shared", ":androidApp", ":desktopApp", ":detekt-rules")
+include(":shared", ":androidApp", ":webApp", ":detekt-rules")

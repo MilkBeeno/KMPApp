@@ -11,7 +11,7 @@ import com.hlc.kmpapp.designsystem.gallery.DesignSystemGalleryScreen
 import com.hlc.kmpapp.ui.AppTheme
 import com.hlc.kmpapp.ui.HomeScreen
 
-/** Shared application entry point for Android, iOS, and desktop hosts. */
+/** Shared application entry point for Android, iOS, and Web hosts. */
 @Composable
 public fun App(modifier: Modifier = Modifier): Unit {
     var count by rememberSaveable { mutableIntStateOf(0) }

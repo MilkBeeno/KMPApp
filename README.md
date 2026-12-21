@@ -1,13 +1,13 @@
 # KMPApp
 
-基于 Kotlin Multiplatform 和 Compose Multiplatform 的 Android、iOS、桌面端项目，包名 `com.hlc.kmpapp`。三端共享界面和业务代码，入口保持独立。
+基于 Kotlin Multiplatform 和 Compose Multiplatform 的 Android、iOS、Web 项目，包名 `com.hlc.kmpapp`。三端共享界面和业务代码，入口保持独立。
 
 ## 项目结构
 
 - `shared`：公共界面、业务代码、平台接口和共享测试。
 - `androidApp`：Android 入口，最低 Android 7.0 / API 24。
 - `iosApp`：SwiftUI 宿主，支持 Apple Silicon 模拟器和 ARM64 真机，最低 iOS 15.3。
-- `desktopApp`：JVM 桌面入口，支持 macOS、Windows、Linux。
+- `webApp`：Kotlin/Wasm 浏览器入口，通过 ComposeViewport 加载共享 UI。
 - `detekt-rules`：自定义 detekt 规则，禁止在界面代码里写死颜色值、dp、sp、圆角、透明度和动画时长。
 - `gradle/libs.versions.toml`：统一依赖版本管理。
 
@@ -33,13 +33,13 @@ sdk.dir=/your/path/to/Android/sdk
 
 ```bash
 # macOS / Linux；Windows 请使用 gradlew.bat
-./gradlew :desktopApp:run
-./gradlew :shared:jvmTest
+./gradlew :webApp:wasmJsBrowserDevelopmentRun
+./gradlew :shared:wasmJsBrowserTest
 ./gradlew :shared:testDebugUnitTest
 ./gradlew :shared:allTests
 ./gradlew :shared:detekt
 ./gradlew :androidApp:assembleDebug
-./gradlew :desktopApp:createDistributable
+./gradlew :webApp:wasmJsBrowserDistribution
 ```
 
 Android APK 位于 `androidApp/build/outputs/apk/debug/androidApp-debug.apk`。连接设备或启动模拟器后：
@@ -49,11 +49,17 @@ Android APK 位于 `androidApp/build/outputs/apk/debug/androidApp-debug.apk`。�
 adb shell am start -n com.hlc.kmpapp/.MainActivity
 ```
 
-桌面应用目录位于 `desktopApp/build/compose/binaries/main/app/`。原生安装包需在相应操作系统构建：
+## Web
+
+Web 使用 Kotlin/Wasm，要求支持 WasmGC 的现代浏览器；不提供旧浏览器的 JavaScript 回退。开发服务器由以下命令启动，访问地址见终端输出：
 
 ```bash
-./gradlew :desktopApp:packageDistributionForCurrentOS
+./gradlew :webApp:wasmJsBrowserDevelopmentRun
 ```
+
+生产构建运行 `./gradlew :webApp:wasmJsBrowserDistribution`，静态文件位于 `webApp/build/dist/wasmJs/productionExecutable/`。将整个目录部署到静态服务器，确保 `.wasm` 以 `application/wasm` 提供；通过 HTTP(S) 访问，不要直接打开本地 HTML 文件。
+
+首次 Web 构建会由 Kotlin Gradle 插件下载 Node.js、Yarn 和 npm 依赖，需要网络连接。浏览器测试使用 Chrome Headless，需要安装 Chrome/Chromium；非标准安装路径可通过 `CHROME_BIN` 指定。
 
 ## iOS
 
@@ -78,9 +84,9 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
 
 ## 持续集成
 
-GitHub Actions 在 push / pull request 时运行共享 JVM 测试与 Android 单测任务、构建 Android APK，并生成完整 Linux 桌面应用。手动触发工作流会同时在 macOS 上编译 iOS 模拟器框架和完整 SwiftUI 宿主。成功后可在 Actions 的 Artifacts 中下载 Android APK、Linux 桌面应用压缩包，以及手动构建生成的 ARM64 iOS 模拟器应用压缩包。发布签名和商店上架不包含在初始化中。
+GitHub Actions 在 push / pull request 时运行设计规则检查、共享 Android 单测和 Web 浏览器测试，构建 Android APK 与 Web 静态产物。手动触发工作流会同时在 macOS 上编译 iOS 模拟器框架和完整 SwiftUI 宿主。成功后可在 Actions 的 Artifacts 中下载 Android APK、Web 静态文件，以及手动构建生成的 ARM64 iOS 模拟器应用压缩包。发布签名、商店上架和 Web 部署不包含在初始化中。
 
-平台信息实现的测试放在 `shared/src/jvmTest`；新增平台无关业务测试时放在 `commonTest`。
+平台信息和平台无关业务测试放在 `shared/src/commonTest`，由各平台测试任务执行。应用不再包含 JVM 桌面 target；`detekt-rules` 仍使用 JVM 运行构建检查。
 
 ## 来源
 

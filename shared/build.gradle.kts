@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -18,7 +19,16 @@ kotlin {
             jvmTarget.set(JvmTarget.fromTarget(libs.versions.jvm.get()))
         }
     }
-    jvm()
+    @OptIn(ExperimentalWasmDsl::class)
+    wasmJs {
+        browser {
+            testTask {
+                useKarma {
+                    useChromeHeadless()
+                }
+            }
+        }
+    }
     listOf(
         iosArm64(),
         iosSimulatorArm64(),
@@ -70,7 +80,7 @@ detekt {
         "src/commonMain/kotlin",
         "src/androidMain/kotlin",
         "src/iosMain/kotlin",
-        "src/jvmMain/kotlin",
+        "src/wasmJsMain/kotlin",
     )
     config.setFrom(rootProject.file("config/detekt/detekt.yml"))
     // 只运行项目自定义规则（kmp-design），不启用 detekt 默认规则集
