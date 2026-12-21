@@ -43,7 +43,7 @@ flowchart TD
 
 0. **建分支**：动笔前从最新的 `main` 建分支 `git switch -c codex/<change-id> main`（`AGENTS.md` 要求任何改动先建分支）。
 1. **PRD**：按 kmp-prd 写到 `docs/product/<module>/<feature>-prd.md`。
-2. **OpenSpec change**：`openspec new change <change-id>` 建目录，在 `openspec/changes/<change-id>/` 下写四样东西（写法参考现有的 `openspec/changes/replace-desktop-with-web/`）：
+2. **OpenSpec change**：`openspec new change <change-id>` 建目录，在 `openspec/changes/<change-id>/` 下写四样东西（写法参考已归档的 `openspec/changes/archive/2026-12-21-add-counter-reset/`）：
    - `proposal.md`：Why / What Changes / Capabilities / Impact。
    - `design.md`：方案、取舍、页面状态与事件、平台差异（`expect`/`actual` 放哪）。
    - `specs/<capability>/spec.md`：`### Requirement:` 下用 `#### Scenario:` + WHEN / THEN。**每个 Requirement 先写含 SHALL / MUST 的那句，下一行写它承接的 REQ-ID**，例如 `承接 REQ-APP-COUNTER-INCREMENT。`（REQ-ID 放在第一行，`openspec validate --strict` 会报缺 SHALL）
