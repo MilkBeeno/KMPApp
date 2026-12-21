@@ -33,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import com.hlc.kmpapp.designsystem.components.ActionButton
 import com.hlc.kmpapp.designsystem.components.ActionButtonIntent
 import com.hlc.kmpapp.designsystem.components.ActionButtonSize
@@ -124,7 +123,7 @@ private fun GalleryTopBar(mode: KmpThemeMode, onBack: () -> Unit, onToggleMode: 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(NAV_BAR_HEIGHT)
+            .height(KmpSize.NavBar.height)
             .padding(horizontal = KmpSpace.Inline.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -157,8 +156,6 @@ private fun GalleryTopBar(mode: KmpThemeMode, onBack: () -> Unit, onToggleMode: 
         )
     }
 }
-
-private val NAV_BAR_HEIGHT = 60.dp
 
 @Composable
 private fun SectionTitle(text: String) {

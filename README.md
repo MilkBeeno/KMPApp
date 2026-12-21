@@ -8,7 +8,7 @@
 - `androidApp`：Android 入口，最低 Android 7.0 / API 24。
 - `iosApp`：SwiftUI 宿主，支持 Apple Silicon 模拟器和 ARM64 真机，最低 iOS 15.3。
 - `desktopApp`：JVM 桌面入口，支持 macOS、Windows、Linux。
-- `detekt-rules`：自定义 detekt 规则，禁止在界面代码里写死颜色值。
+- `detekt-rules`：自定义 detekt 规则，禁止在界面代码里写死颜色值和 dp 数值。
 - `gradle/libs.versions.toml`：统一依赖版本管理。
 
 共享 UI 的状态保留在 `App` 入口，`ui/HomeScreen` 只接收状态和事件回调，便于预览和复用。

@@ -305,6 +305,9 @@ internal object KmpSize {
         val sheetTopGap: Dp = 48.dp
         val stickyFooterBottomGap: Dp = 24.dp
     }
+    internal object NavBar {
+        val height: Dp = 60.dp
+    }
 }
 
 /** 透明度 token。 */

@@ -809,6 +809,9 @@
       "iosTopMin": 44,
       "sheetTopGap": 48,
       "stickyFooterBottomGap": 24
+    },
+    "navBar": {
+      "height": 60
     }
   },
   "opacity": {

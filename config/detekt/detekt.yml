@@ -6,3 +6,7 @@ kmp-design:
     # 生成的 token 文件是颜色值的唯一来源
     excludes:
       - '**/designsystem/foundation/**'
+  HardcodedDp:
+    active: true
+    excludes:
+      - '**/designsystem/foundation/**'

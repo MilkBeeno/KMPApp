@@ -105,7 +105,7 @@ token 分三层，业务和组件只能使用语义层和组件层：
 
 ### 2.5 其它
 
-- `KmpSize.*`：按钮 / 控件 / 图标 / 头像 / Tag / Badge / 列表行等通用尺寸
+- `KmpSize.*`：按钮 / 控件 / 图标 / 头像 / Tag / Badge / 列表行 / 进度环 / 导航栏（`NavBar.height` 60）等通用尺寸
 - `KmpLineWidth`：divider 0.5 · border 1 · selected 2
 - `KmpOpacity`：disabled 0.4 · pressed 0.12 · hover 0.08 · loading 0.6
 - `KmpMotion`：fast 150 / default 200 / slow 300，overlay / surface / drawer / toast 进出场，
@@ -115,7 +115,7 @@ token 分三层，业务和组件只能使用语义层和组件层：
 
 ## 3. 规则（必须遵守）
 
-1. **只用语义 token**：组件与页面禁止写死十六进制颜色和裸 dp 数值；颜色取 `KmpTheme.colors`，尺寸取 `KmpSpace` / `KmpRadius` / `KmpSize`。颜色这一条由 detekt 检查，见下文「规则检查」。
+1. **只用语义 token**：组件与页面禁止写死十六进制颜色和裸 dp 数值；颜色取 `KmpTheme.colors`，尺寸取 `KmpSpace` / `KmpRadius` / `KmpSize`。颜色和 dp 由 detekt 检查，见下文「规则检查」。
 2. **禁止用品牌色表达涨跌 / 盈亏**；涨跌只用 `market.*`，且不要在 `surface.feedback` 上放涨跌色文字。
 3. **实底上的前景必须用同组 `onSolid`**，不要假定永远是白色。
 4. **按钮 intent**：`Brand` 只用于关系建立、公开发布、主动沟通、交易转化；普通主操作用 `Primary`（中性黑）；次级用 `Neutral`（自动 outline）。`Ghost` 只用于图片 / 视频 / banner 上。
@@ -127,15 +127,21 @@ token 分三层，业务和组件只能使用语义层和组件层：
 
 ## 4. 规则检查
 
-规则 1 中的颜色部分由自定义 detekt 规则 `HardcodedColor` 强制执行（`detekt-rules/` 模块，配置在 `config/detekt/detekt.yml`），CI 会运行它：
+规则 1 由 `detekt-rules/` 模块里的自定义 detekt 规则强制执行（配置在 `config/detekt/detekt.yml`），CI 会运行它：
 
 ```bash
 ./gradlew :shared:detekt
 ```
 
-会报告 `Color(0xFF…)`、`Color(red, green, blue)`、`Color.hsl/hsv(…)` 和 `Color.Red`、`Color.White` 等具名颜色；
-`Color.Transparent`、`Color.Unspecified`、`Color` 类型声明和 `copy(alpha = …)` 不受限制。
-生成的 `designsystem/foundation/` 是颜色值的唯一来源，不在检查范围内。
+| 规则 | 会报告 | 不受限制 |
+| --- | --- | --- |
+| `HardcodedColor` | `Color(0xFF…)`、`Color(red, green, blue)`、`Color.hsl/hsv(…)`、`Color.Red` / `Color.White` 等具名颜色 | `Color.Transparent`、`Color.Unspecified`、`Color` 类型声明、`copy(alpha = …)` |
+| `HardcodedDp` | 数字字面量加 `.dp`（含 `0.dp`、`0.5.dp`、`-4.dp`）、`Dp(16f)` | 变量或计算结果转换（`count.dp`、`px.toDp()`）、`Dp.Unspecified`、`Dp.Hairline`、`Dp` 类型声明 |
+
+生成的 `designsystem/foundation/` 是颜色和尺寸数值的唯一来源，不在检查范围内。
+需要新的尺寸时，在 `kmp-tokens.json` 里加 token 后重新生成，不要在页面里写数值。
+
+修改 `detekt-rules/` 里的规则后，先运行 `./gradlew --stop` 再检查：Gradle 后台进程会缓存旧版本的规则。
 
 ## 5. 组件
 

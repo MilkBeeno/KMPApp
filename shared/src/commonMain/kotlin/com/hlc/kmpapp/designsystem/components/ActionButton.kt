@@ -32,7 +32,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.hlc.kmpapp.designsystem.foundation.KmpColors
 import com.hlc.kmpapp.designsystem.foundation.KmpComponentTokens
 import com.hlc.kmpapp.designsystem.foundation.KmpLineWidth
@@ -282,7 +281,7 @@ private fun ButtonSurface(
             .clip(shape)
             .background(style.background, shape)
             .then(
-                if (style.borderWidth > 0.dp) {
+                if (style.borderWidth > KmpLineWidth.none) {
                     Modifier.border(BorderStroke(style.borderWidth, style.border), shape)
                 } else {
                     Modifier
@@ -303,5 +302,5 @@ private fun ButtonSurface(
 
 @Composable
 private fun Spinner(color: Color, size: Dp) {
-    CircularProgressIndicator(color = color, strokeWidth = 2.dp, modifier = Modifier.size(size))
+    CircularProgressIndicator(color = color, strokeWidth = KmpSize.Progress.ringStrokeThin, modifier = Modifier.size(size))
 }

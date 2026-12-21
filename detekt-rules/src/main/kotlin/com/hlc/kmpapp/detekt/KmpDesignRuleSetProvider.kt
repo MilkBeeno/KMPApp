@@ -8,5 +8,8 @@ import io.gitlab.arturbosch.detekt.api.RuleSetProvider
 class KmpDesignRuleSetProvider : RuleSetProvider {
     override val ruleSetId: String = "kmp-design"
 
-    override fun instance(config: Config): RuleSet = RuleSet(ruleSetId, listOf(HardcodedColor(config)))
+    override fun instance(config: Config): RuleSet = RuleSet(
+        ruleSetId,
+        listOf(HardcodedColor(config), HardcodedDp(config)),
+    )
 }
