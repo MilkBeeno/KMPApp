@@ -1,5 +1,5 @@
 {
-  "description": "Cellor 设计 token（语义层）。修改后运行 generate_cellor_tokens.py 生成 Kotlin。",
+  "description": "KMP 设计 token（语义层）。修改后运行 generate_kmp_tokens.py 生成 Kotlin。",
   "color": {
     "light": {
       "accent": {

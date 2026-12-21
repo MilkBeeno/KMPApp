@@ -39,19 +39,19 @@ import com.hlc.kmpapp.designsystem.components.ActionButtonIntent
 import com.hlc.kmpapp.designsystem.components.ActionButtonSize
 import com.hlc.kmpapp.designsystem.components.ActionButtonVariant
 import com.hlc.kmpapp.designsystem.components.ActionIconButton
-import com.hlc.kmpapp.designsystem.components.CellorCard
-import com.hlc.kmpapp.designsystem.components.CellorCardSurface
+import com.hlc.kmpapp.designsystem.components.KmpCard
+import com.hlc.kmpapp.designsystem.components.KmpCardSurface
 import com.hlc.kmpapp.designsystem.components.StatusPill
 import com.hlc.kmpapp.designsystem.components.StatusPillAppearance
 import com.hlc.kmpapp.designsystem.components.StatusPillShape
 import com.hlc.kmpapp.designsystem.components.StatusPillSize
 import com.hlc.kmpapp.designsystem.components.StatusPillTone
-import com.hlc.kmpapp.designsystem.foundation.CellorLineWidth
-import com.hlc.kmpapp.designsystem.foundation.CellorRadius
-import com.hlc.kmpapp.designsystem.foundation.CellorSize
-import com.hlc.kmpapp.designsystem.foundation.CellorSpace
-import com.hlc.kmpapp.designsystem.theme.CellorTheme
-import com.hlc.kmpapp.designsystem.theme.CellorThemeMode
+import com.hlc.kmpapp.designsystem.foundation.KmpLineWidth
+import com.hlc.kmpapp.designsystem.foundation.KmpRadius
+import com.hlc.kmpapp.designsystem.foundation.KmpSize
+import com.hlc.kmpapp.designsystem.foundation.KmpSpace
+import com.hlc.kmpapp.designsystem.theme.KmpTheme
+import com.hlc.kmpapp.designsystem.theme.KmpThemeMode
 import com.hlc.kmpapp.resources.Res
 import com.hlc.kmpapp.resources.design_system_back
 import com.hlc.kmpapp.resources.design_system_title
@@ -65,8 +65,8 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 internal fun DesignSystemGalleryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    var modeIndex by rememberSaveable { mutableIntStateOf(CellorThemeMode.System.ordinal) }
-    val mode = CellorThemeMode.entries[modeIndex]
+    var modeIndex by rememberSaveable { mutableIntStateOf(KmpThemeMode.System.ordinal) }
+    val mode = KmpThemeMode.entries[modeIndex]
     DesignSystemGallery(
         mode = mode,
         modifier = modifier.safeDrawingPadding(),
@@ -74,7 +74,7 @@ internal fun DesignSystemGalleryScreen(onBack: () -> Unit, modifier: Modifier = 
             GalleryTopBar(
                 mode = mode,
                 onBack = onBack,
-                onToggleMode = { modeIndex = (modeIndex + 1) % CellorThemeMode.entries.size },
+                onToggleMode = { modeIndex = (modeIndex + 1) % KmpThemeMode.entries.size },
             )
         },
     )
@@ -82,16 +82,16 @@ internal fun DesignSystemGalleryScreen(onBack: () -> Unit, modifier: Modifier = 
 
 /**
  * 设计系统预览内容：颜色、字体与各组件的全部样式。
- * 自带 [CellorTheme]，因此可以独立于 App 主题切换明暗。
+ * 自带 [KmpTheme]，因此可以独立于 App 主题切换明暗。
  */
 @Composable
 internal fun DesignSystemGallery(
-    mode: CellorThemeMode = CellorThemeMode.System,
+    mode: KmpThemeMode = KmpThemeMode.System,
     modifier: Modifier = Modifier,
     topBar: @Composable () -> Unit = {},
 ) {
-    CellorTheme(mode = mode) {
-        val colors = CellorTheme.colors
+    KmpTheme(mode = mode) {
+        val colors = KmpTheme.colors
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -103,10 +103,10 @@ internal fun DesignSystemGallery(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(CellorSpace.Page.Padding.X.md),
-                verticalArrangement = Arrangement.spacedBy(CellorSpace.Section.sm),
+                    .padding(KmpSpace.Page.Padding.X.md),
+                verticalArrangement = Arrangement.spacedBy(KmpSpace.Section.sm),
             ) {
-                Text("Cellor Design System", style = CellorTheme.typography.display.sm, color = colors.text.primary)
+                Text("KMP Design System", style = KmpTheme.typography.display.sm, color = colors.text.primary)
                 ColorSection()
                 TypographySection()
                 ButtonSection()
@@ -119,13 +119,13 @@ internal fun DesignSystemGallery(
 
 /** NavBar 规格：内容高 60、图标 24、热区 44。 */
 @Composable
-private fun GalleryTopBar(mode: CellorThemeMode, onBack: () -> Unit, onToggleMode: () -> Unit) {
-    val colors = CellorTheme.colors
+private fun GalleryTopBar(mode: KmpThemeMode, onBack: () -> Unit, onToggleMode: () -> Unit) {
+    val colors = KmpTheme.colors
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(NAV_BAR_HEIGHT)
-            .padding(horizontal = CellorSpace.Inline.xs),
+            .padding(horizontal = KmpSpace.Inline.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onBack) {
@@ -133,27 +133,27 @@ private fun GalleryTopBar(mode: CellorThemeMode, onBack: () -> Unit, onToggleMod
                 Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = stringResource(Res.string.design_system_back),
                 tint = colors.icon.primary,
-                modifier = Modifier.size(CellorSize.Icon.md),
+                modifier = Modifier.size(KmpSize.Icon.md),
             )
         }
         Text(
             stringResource(Res.string.design_system_title),
-            style = CellorTheme.typography.title.lg,
+            style = KmpTheme.typography.title.lg,
             color = colors.text.primary,
             modifier = Modifier.weight(1f),
         )
         ActionButton(
             label = stringResource(
                 when (mode) {
-                    CellorThemeMode.System -> Res.string.theme_mode_system
-                    CellorThemeMode.Light -> Res.string.theme_mode_light
-                    CellorThemeMode.Dark -> Res.string.theme_mode_dark
+                    KmpThemeMode.System -> Res.string.theme_mode_system
+                    KmpThemeMode.Light -> Res.string.theme_mode_light
+                    KmpThemeMode.Dark -> Res.string.theme_mode_dark
                 },
             ),
             onClick = onToggleMode,
             intent = ActionButtonIntent.Neutral,
             size = ActionButtonSize.Xs,
-            modifier = Modifier.padding(end = CellorSpace.Inline.md),
+            modifier = Modifier.padding(end = KmpSpace.Inline.md),
         )
     }
 }
@@ -162,13 +162,13 @@ private val NAV_BAR_HEIGHT = 60.dp
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, style = CellorTheme.typography.title.lg, color = CellorTheme.colors.text.primary)
+    Text(text, style = KmpTheme.typography.title.lg, color = KmpTheme.colors.text.primary)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ColorSection() {
-    val c = CellorTheme.colors
+    val c = KmpTheme.colors
     SectionTitle("Color")
     val swatches = listOf(
         "brand.solid" to c.brand.solid, "brand.bg" to c.brand.bg, "text.primary" to c.text.primary,
@@ -179,8 +179,8 @@ private fun ColorSection() {
         "market.up" to c.market.up.solid, "market.down" to c.market.down.solid,
     )
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(CellorSpace.Inline.sm),
-        verticalArrangement = Arrangement.spacedBy(CellorSpace.Stack.sm),
+        horizontalArrangement = Arrangement.spacedBy(KmpSpace.Inline.sm),
+        verticalArrangement = Arrangement.spacedBy(KmpSpace.Stack.sm),
     ) {
         swatches.forEach { (name, color) -> Swatch(name, color) }
     }
@@ -191,24 +191,24 @@ private fun Swatch(name: String, color: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier
-                .size(CellorSize.Avatar.lg)
-                .background(color, RoundedCornerShape(CellorRadius.sm))
-                .border(CellorLineWidth.border, CellorTheme.colors.border.subtle, RoundedCornerShape(CellorRadius.sm)),
+                .size(KmpSize.Avatar.lg)
+                .background(color, RoundedCornerShape(KmpRadius.sm))
+                .border(KmpLineWidth.border, KmpTheme.colors.border.subtle, RoundedCornerShape(KmpRadius.sm)),
         )
-        Text(name, style = CellorTheme.typography.micro, color = CellorTheme.colors.text.tertiary)
+        Text(name, style = KmpTheme.typography.micro, color = KmpTheme.colors.text.tertiary)
     }
 }
 
 @Composable
 private fun TypographySection() {
-    val t = CellorTheme.typography
+    val t = KmpTheme.typography
     SectionTitle("Typography")
-    Column(verticalArrangement = Arrangement.spacedBy(CellorSpace.Stack.xs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(KmpSpace.Stack.xs)) {
         listOf(
             "display.md 32/44" to t.display.md, "title.xl 24/32" to t.title.xl, "title.md 16/22" to t.title.md,
             "body.lg 16/24" to t.body.lg, "body.md 14/20" to t.body.md, "label.md 12/16" to t.label.md,
             "caption 12/16" to t.caption,
-        ).forEach { (name, style) -> Text(name, style = style, color = CellorTheme.colors.text.primary) }
+        ).forEach { (name, style) -> Text(name, style = style, color = KmpTheme.colors.text.primary) }
     }
 }
 
@@ -217,8 +217,8 @@ private fun TypographySection() {
 private fun ButtonSection() {
     SectionTitle("ActionButton")
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(CellorSpace.Inline.sm),
-        verticalArrangement = Arrangement.spacedBy(CellorSpace.Stack.sm),
+        horizontalArrangement = Arrangement.spacedBy(KmpSpace.Inline.sm),
+        verticalArrangement = Arrangement.spacedBy(KmpSpace.Stack.sm),
     ) {
         ActionButtonIntent.entries.forEach { intent ->
             ActionButton(label = intent.name, onClick = {}, intent = intent)
@@ -228,7 +228,7 @@ private fun ButtonSection() {
         }
     }
     Row(
-        horizontalArrangement = Arrangement.spacedBy(CellorSpace.Inline.sm),
+        horizontalArrangement = Arrangement.spacedBy(KmpSpace.Inline.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ActionButtonSize.entries.forEach { size ->
@@ -236,7 +236,7 @@ private fun ButtonSection() {
         }
     }
     Row(
-        horizontalArrangement = Arrangement.spacedBy(CellorSpace.Inline.sm),
+        horizontalArrangement = Arrangement.spacedBy(KmpSpace.Inline.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ActionButton("Next", onClick = {}, trailingIcon = Icons.AutoMirrored.Filled.ArrowForward)
@@ -258,15 +258,15 @@ private fun ButtonSection() {
 private fun PillSection() {
     SectionTitle("StatusPill")
     StatusPillAppearance.entries.forEach { appearance ->
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(CellorSpace.Inline.sm)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(KmpSpace.Inline.sm)) {
             StatusPillTone.entries.forEach { tone ->
                 StatusPill(label = tone.name, tone = tone, appearance = appearance)
             }
         }
     }
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(CellorSpace.Inline.sm),
-        verticalArrangement = Arrangement.spacedBy(CellorSpace.Stack.sm),
+        horizontalArrangement = Arrangement.spacedBy(KmpSpace.Inline.sm),
+        verticalArrangement = Arrangement.spacedBy(KmpSpace.Stack.sm),
     ) {
         StatusPill("Pill", StatusPillTone.Brand, shape = StatusPillShape.Pill, icon = Icons.Default.Check)
         StatusPill("Small", StatusPillTone.Info, size = StatusPillSize.Sm)
@@ -279,14 +279,14 @@ private fun PillSection() {
 
 @Composable
 private fun CardSection() {
-    SectionTitle("CellorCard")
-    CellorCardSurface.entries.forEach { surface ->
-        CellorCard(surface = surface, modifier = Modifier.fillMaxWidth()) {
+    SectionTitle("KmpCard")
+    KmpCardSurface.entries.forEach { surface ->
+        KmpCard(surface = surface, modifier = Modifier.fillMaxWidth()) {
             Text(
                 "surface = ${surface.name}",
-                style = CellorTheme.typography.cardTitle,
-                color = CellorTheme.colors.text.primary,
-                modifier = Modifier.padding(vertical = CellorSpace.Stack.xs),
+                style = KmpTheme.typography.cardTitle,
+                color = KmpTheme.colors.text.primary,
+                modifier = Modifier.padding(vertical = KmpSpace.Stack.xs),
             )
         }
     }

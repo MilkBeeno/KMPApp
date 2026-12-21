@@ -26,13 +26,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import com.hlc.kmpapp.designsystem.foundation.CellorColors
-import com.hlc.kmpapp.designsystem.foundation.CellorLineWidth
-import com.hlc.kmpapp.designsystem.foundation.CellorOpacity
-import com.hlc.kmpapp.designsystem.foundation.CellorRadius
-import com.hlc.kmpapp.designsystem.foundation.CellorSize
-import com.hlc.kmpapp.designsystem.foundation.CellorSpace
-import com.hlc.kmpapp.designsystem.theme.CellorTheme
+import com.hlc.kmpapp.designsystem.foundation.KmpColors
+import com.hlc.kmpapp.designsystem.foundation.KmpLineWidth
+import com.hlc.kmpapp.designsystem.foundation.KmpOpacity
+import com.hlc.kmpapp.designsystem.foundation.KmpRadius
+import com.hlc.kmpapp.designsystem.foundation.KmpSize
+import com.hlc.kmpapp.designsystem.foundation.KmpSpace
+import com.hlc.kmpapp.designsystem.theme.KmpTheme
 import com.hlc.kmpapp.resources.Res
 import com.hlc.kmpapp.resources.status_pill_remove
 import org.jetbrains.compose.resources.stringResource
@@ -70,19 +70,19 @@ internal fun StatusPill(
     onClick: (() -> Unit)? = null,
     onDismiss: (() -> Unit)? = null,
 ) {
-    val colors = CellorTheme.colors
-    val typography = CellorTheme.typography
+    val colors = KmpTheme.colors
+    val typography = KmpTheme.typography
     val textStyle = when (size) {
         StatusPillSize.Xs -> typography.micro
         StatusPillSize.Sm -> typography.label.md
         StatusPillSize.Md -> typography.label.lg
     }
     val iconSize = when (size) {
-        StatusPillSize.Xs -> CellorSize.Icon.nano
-        StatusPillSize.Sm -> CellorSize.Icon.micro
-        StatusPillSize.Md -> CellorSize.Icon.xs
+        StatusPillSize.Xs -> KmpSize.Icon.nano
+        StatusPillSize.Sm -> KmpSize.Icon.micro
+        StatusPillSize.Md -> KmpSize.Icon.xs
     }
-    val disabledAlpha = if (enabled) 1f else CellorOpacity.disabled
+    val disabledAlpha = if (enabled) 1f else KmpOpacity.disabled
     val toneColors = resolveStatusTone(colors, tone)
 
     if (shape == StatusPillShape.Dot) {
@@ -94,10 +94,10 @@ internal fun StatusPill(
         }
         Row(
             modifier = modifier.alpha(disabledAlpha),
-            horizontalArrangement = Arrangement.spacedBy(CellorSpace.Inline.xs),
+            horizontalArrangement = Arrangement.spacedBy(KmpSpace.Inline.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(CellorSize.VisualDot.md).background(dot, CircleShape))
+            Box(Modifier.size(KmpSize.VisualDot.md).background(dot, CircleShape))
             if (icon != null) Icon(icon, null, tint = text, modifier = Modifier.size(iconSize))
             Text(label, style = textStyle, color = text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -108,16 +108,16 @@ internal fun StatusPill(
     val foreground = if (effective == StatusPillAppearance.Solid) toneColors.onSolid else toneColors.foreground
     val corner = when {
         shape == StatusPillShape.Pill -> CircleShape
-        size == StatusPillSize.Md -> RoundedCornerShape(CellorRadius.sm)
-        else -> RoundedCornerShape(CellorRadius.xs)
+        size == StatusPillSize.Md -> RoundedCornerShape(KmpRadius.sm)
+        else -> RoundedCornerShape(KmpRadius.xs)
     }
     val (minHeight, padH, padV) = when (size) {
-        StatusPillSize.Md -> Triple(CellorSize.Tag.mdMinHeight, CellorSpace.Inline.sm, CellorSpace.Inline.xs)
-        StatusPillSize.Sm -> Triple(CellorSize.Tag.smMinHeight, CellorSpace.Inline.xs, CellorSpace.Inline.xs)
-        StatusPillSize.Xs -> Triple(CellorSize.Tag.xsMinHeight, CellorSpace.Inset.xxs, CellorSpace.Stack.xxs)
+        StatusPillSize.Md -> Triple(KmpSize.Tag.mdMinHeight, KmpSpace.Inline.sm, KmpSpace.Inline.xs)
+        StatusPillSize.Sm -> Triple(KmpSize.Tag.smMinHeight, KmpSpace.Inline.xs, KmpSpace.Inline.xs)
+        StatusPillSize.Xs -> Triple(KmpSize.Tag.xsMinHeight, KmpSpace.Inset.xxs, KmpSpace.Stack.xxs)
     }
     val surface = when (effective) {
-        StatusPillAppearance.Outline -> Modifier.border(CellorLineWidth.border, toneColors.border, corner)
+        StatusPillAppearance.Outline -> Modifier.border(KmpLineWidth.border, toneColors.border, corner)
         StatusPillAppearance.Solid -> Modifier.background(toneColors.solid, corner)
         StatusPillAppearance.Filled -> Modifier.background(toneColors.bg, corner)
     }
@@ -136,7 +136,7 @@ internal fun StatusPill(
             .then(clickable)
             .semantics { if (onClick != null) this.selected = selected }
             .padding(horizontal = padH, vertical = padV),
-        horizontalArrangement = Arrangement.spacedBy(CellorSpace.Inline.xs),
+        horizontalArrangement = Arrangement.spacedBy(KmpSpace.Inline.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) Icon(icon, null, tint = foreground, modifier = Modifier.size(iconSize))
@@ -163,7 +163,7 @@ private class ResolvedTone(
 )
 
 /** tone → 底色 / 边框 / 实底 / 前景。 */
-private fun resolveStatusTone(colors: CellorColors, tone: StatusPillTone): ResolvedTone = when (tone) {
+private fun resolveStatusTone(colors: KmpColors, tone: StatusPillTone): ResolvedTone = when (tone) {
     StatusPillTone.Success -> with(colors.status.success) {
         ResolvedTone(bg, colors.border.subtle, solid, onSolid, colors.icon.success)
     }

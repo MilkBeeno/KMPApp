@@ -33,14 +33,14 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.hlc.kmpapp.designsystem.foundation.CellorColors
-import com.hlc.kmpapp.designsystem.foundation.CellorComponentTokens
-import com.hlc.kmpapp.designsystem.foundation.CellorLineWidth
-import com.hlc.kmpapp.designsystem.foundation.CellorOpacity
-import com.hlc.kmpapp.designsystem.foundation.CellorSize
-import com.hlc.kmpapp.designsystem.foundation.CellorSpace
-import com.hlc.kmpapp.designsystem.foundation.CellorTypography
-import com.hlc.kmpapp.designsystem.theme.CellorTheme
+import com.hlc.kmpapp.designsystem.foundation.KmpColors
+import com.hlc.kmpapp.designsystem.foundation.KmpComponentTokens
+import com.hlc.kmpapp.designsystem.foundation.KmpLineWidth
+import com.hlc.kmpapp.designsystem.foundation.KmpOpacity
+import com.hlc.kmpapp.designsystem.foundation.KmpSize
+import com.hlc.kmpapp.designsystem.foundation.KmpSpace
+import com.hlc.kmpapp.designsystem.foundation.KmpTypography
+import com.hlc.kmpapp.designsystem.theme.KmpTheme
 
 /**
  * intent 按业务结果选择：
@@ -59,7 +59,7 @@ internal enum class ActionButtonMediaContrast { Light, Dark }
 internal enum class ActionButtonSize { Xxs, Xs, Sm, Md, Lg }
 
 /**
- * Cellor 主按钮。
+ * KMP 主按钮。
  *
  * - [leadingIcon] 表达动作（编辑、上传…），[trailingIcon] 表达方向（继续、下一步…）
  * - [loading] 时显示加载指示并禁止点击，可用 [loadingLabel] 替换文案
@@ -81,13 +81,13 @@ internal fun ActionButton(
     mediaContrast: ActionButtonMediaContrast = ActionButtonMediaContrast.Light,
     foregroundColor: Color? = null,
 ) {
-    val config = sizeConfig(size, CellorTheme.typography)
-    val style = resolveStyle(CellorTheme.colors, intent, variant, mediaContrast, foregroundColor)
+    val config = sizeConfig(size, KmpTheme.typography)
+    val style = resolveStyle(KmpTheme.colors, intent, variant, mediaContrast, foregroundColor)
     val radius = when (size) {
-        ActionButtonSize.Xxs, ActionButtonSize.Xs -> CellorComponentTokens.ActionButton.RadiusBySize.xs
-        ActionButtonSize.Sm -> CellorComponentTokens.ActionButton.RadiusBySize.sm
-        ActionButtonSize.Md -> CellorComponentTokens.ActionButton.RadiusBySize.md
-        ActionButtonSize.Lg -> CellorComponentTokens.ActionButton.RadiusBySize.lg
+        ActionButtonSize.Xxs, ActionButtonSize.Xs -> KmpComponentTokens.ActionButton.RadiusBySize.xs
+        ActionButtonSize.Sm -> KmpComponentTokens.ActionButton.RadiusBySize.sm
+        ActionButtonSize.Md -> KmpComponentTokens.ActionButton.RadiusBySize.md
+        ActionButtonSize.Lg -> KmpComponentTokens.ActionButton.RadiusBySize.lg
     }
     val visibleLabel = if (loading) loadingLabel else label
 
@@ -144,14 +144,14 @@ internal fun ActionIconButton(
     loading: Boolean = false,
     mediaContrast: ActionButtonMediaContrast = ActionButtonMediaContrast.Light,
 ) {
-    val config = sizeConfig(size, CellorTheme.typography)
-    val style = resolveStyle(CellorTheme.colors, intent, variant, mediaContrast, null)
+    val config = sizeConfig(size, KmpTheme.typography)
+    val style = resolveStyle(KmpTheme.colors, intent, variant, mediaContrast, null)
     val iconSize = when (size) {
-        ActionButtonSize.Xxs -> CellorSize.Icon.nano
-        ActionButtonSize.Xs -> CellorSize.Icon.xs
-        ActionButtonSize.Sm -> CellorSize.Icon.sm
-        ActionButtonSize.Md -> CellorSize.Icon.md
-        ActionButtonSize.Lg -> CellorSize.Icon.lg
+        ActionButtonSize.Xxs -> KmpSize.Icon.nano
+        ActionButtonSize.Xs -> KmpSize.Icon.xs
+        ActionButtonSize.Sm -> KmpSize.Icon.sm
+        ActionButtonSize.Md -> KmpSize.Icon.md
+        ActionButtonSize.Lg -> KmpSize.Icon.lg
     }
     ButtonSurface(
         shape = CircleShape,
@@ -162,7 +162,7 @@ internal fun ActionIconButton(
         modifier = modifier
             .size(config.height)
             .semantics { this.contentDescription = contentDescription },
-        contentPadding = CellorSpace.none,
+        contentPadding = KmpSpace.none,
     ) {
         if (loading) {
             Spinner(style.spinner, config.iconSize)
@@ -182,21 +182,21 @@ private class ButtonSizeConfig(
     val textStyle: TextStyle,
 )
 
-private fun sizeConfig(size: ActionButtonSize, typography: CellorTypography): ButtonSizeConfig = when (size) {
+private fun sizeConfig(size: ActionButtonSize, typography: KmpTypography): ButtonSizeConfig = when (size) {
     ActionButtonSize.Xxs -> ButtonSizeConfig(
-        CellorSpace.Inline.xs, CellorSize.Form.Field.xs, CellorSpace.Stack.sm, CellorSize.Icon.nano, typography.button.sm,
+        KmpSpace.Inline.xs, KmpSize.Form.Field.xs, KmpSpace.Stack.sm, KmpSize.Icon.nano, typography.button.sm,
     )
     ActionButtonSize.Xs -> ButtonSizeConfig(
-        CellorSpace.Inline.xs, CellorSize.Button.xs, CellorSpace.Stack.sm, CellorSize.Icon.xs, typography.button.md,
+        KmpSpace.Inline.xs, KmpSize.Button.xs, KmpSpace.Stack.sm, KmpSize.Icon.xs, typography.button.md,
     )
     ActionButtonSize.Sm -> ButtonSizeConfig(
-        CellorSpace.Inline.xs, CellorSize.Button.sm, CellorSpace.Stack.md, CellorSize.Icon.xs, typography.button.lg,
+        KmpSpace.Inline.xs, KmpSize.Button.sm, KmpSpace.Stack.md, KmpSize.Icon.xs, typography.button.lg,
     )
     ActionButtonSize.Md -> ButtonSizeConfig(
-        CellorSpace.Stack.sm, CellorSize.Button.md, CellorSpace.Inset.md, CellorSize.Icon.sm, typography.button.xl,
+        KmpSpace.Stack.sm, KmpSize.Button.md, KmpSpace.Inset.md, KmpSize.Icon.sm, typography.button.xl,
     )
     ActionButtonSize.Lg -> ButtonSizeConfig(
-        CellorSpace.Stack.sm, CellorSize.Button.lg, CellorSpace.Section.md, CellorSize.Icon.md, typography.button.xl,
+        KmpSpace.Stack.sm, KmpSize.Button.lg, KmpSpace.Section.md, KmpSize.Icon.md, typography.button.xl,
     )
 }
 
@@ -209,7 +209,7 @@ private class ButtonStyle(
 )
 
 private fun resolveStyle(
-    colors: CellorColors,
+    colors: KmpColors,
     intent: ActionButtonIntent,
     requestedVariant: ActionButtonVariant,
     mediaContrast: ActionButtonMediaContrast,
@@ -230,7 +230,7 @@ private fun resolveStyle(
                 colors.media.control.default
             }
             val fg = foregroundOverride ?: media.foreground
-            ButtonStyle(media.background, media.border, CellorLineWidth.border, fg, media.foreground)
+            ButtonStyle(media.background, media.border, KmpLineWidth.border, fg, media.foreground)
         }
         ActionButtonVariant.Filled -> {
             val (bg, fg) = when (intent) {
@@ -243,7 +243,7 @@ private fun resolveStyle(
                 ActionButtonIntent.Neutral -> transparent to colors.text.primary // 不可达：已转 outline
             }
             val resolvedFg = foregroundOverride ?: fg
-            ButtonStyle(bg, bg, CellorLineWidth.none, resolvedFg, resolvedFg)
+            ButtonStyle(bg, bg, KmpLineWidth.none, resolvedFg, resolvedFg)
         }
         ActionButtonVariant.Outline -> {
             val (border, fg) = when (intent) {
@@ -257,7 +257,7 @@ private fun resolveStyle(
             }
             val resolvedFg = foregroundOverride ?: fg
             val spinner = if (intent == ActionButtonIntent.Neutral) colors.text.secondary else resolvedFg
-            ButtonStyle(transparent, border, CellorLineWidth.border, resolvedFg, spinner)
+            ButtonStyle(transparent, border, KmpLineWidth.border, resolvedFg, spinner)
         }
     }
 }
@@ -278,7 +278,7 @@ private fun ButtonSurface(
         contentAlignment = Alignment.Center,
         modifier = modifier
             // 禁用态保留 intent 原色，仅整体降低透明度
-            .alpha(if (enabled) 1f else CellorOpacity.disabled)
+            .alpha(if (enabled) 1f else KmpOpacity.disabled)
             .clip(shape)
             .background(style.background, shape)
             .then(

@@ -12,7 +12,7 @@
 
 共享 UI 的状态保留在 `App` 入口，`ui/HomeScreen` 只接收状态和事件回调，便于预览和复用。
 界面文案放在 `shared/src/commonMain/composeResources/values/strings.xml`。
-UI 遵循 Cellor 设计规范（`shared/.../designsystem/`），颜色、间距、字体等 token 与组件用法见 [docs/design-system/README.md](docs/design-system/README.md)。
+UI 遵循 KMP 设计规范（`shared/.../designsystem/`），颜色、间距、字体等 token 与组件用法见 [docs/design-system/README.md](docs/design-system/README.md)。
 当前计数器是界面本地状态，使用 `rememberSaveable`；后续引入业务状态时再添加 ViewModel。
 `shared` 开启显式 API 检查，CI 将 Kotlin 编译警告视为错误。平台信息函数保持 internal，仅导出应用入口。
 

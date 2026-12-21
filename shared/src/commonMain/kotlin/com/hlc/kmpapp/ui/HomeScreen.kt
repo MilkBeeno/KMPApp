@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.hlc.kmpapp.designsystem.components.ActionButton
 import com.hlc.kmpapp.designsystem.components.ActionButtonIntent
+import com.hlc.kmpapp.designsystem.foundation.KmpSpace
 import com.hlc.kmpapp.resources.Res
 import com.hlc.kmpapp.resources.app_name
 import com.hlc.kmpapp.resources.application_id
@@ -38,35 +39,37 @@ internal fun HomeScreen(
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
-            modifier = Modifier.safeDrawingPadding().padding(AppSpacing.SCREEN_PADDING),
+            modifier = Modifier
+                .safeDrawingPadding()
+                .padding(horizontal = KmpSpace.Page.Padding.X.lg, vertical = KmpSpace.Page.Padding.Y.lg),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
             Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.displayMedium)
-            Spacer(Modifier.height(AppSpacing.TITLE_GAP))
+            Spacer(Modifier.height(KmpSpace.Stack.md))
             Text(stringResource(Res.string.home_tagline), style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(AppSpacing.SMALL))
+            Spacer(Modifier.height(KmpSpace.Stack.sm))
             Text(stringResource(Res.string.home_platform, platform))
-            Spacer(Modifier.height(AppSpacing.SECTION_GAP))
+            Spacer(Modifier.height(KmpSpace.Section.lg))
             Card {
                 Column(
-                    modifier = Modifier.padding(AppSpacing.CARD_PADDING),
+                    modifier = Modifier.padding(KmpSpace.Inset.lg),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(stringResource(Res.string.home_ready), style = MaterialTheme.typography.titleLarge)
-                    Spacer(Modifier.height(AppSpacing.MEDIUM))
+                    Spacer(Modifier.height(KmpSpace.Stack.lg))
                     Button(onClick = onIncrement) {
                         Text(stringResource(Res.string.home_click_count, count))
                     }
                 }
             }
-            Spacer(Modifier.height(AppSpacing.MEDIUM))
+            Spacer(Modifier.height(KmpSpace.Stack.lg))
             ActionButton(
                 label = stringResource(Res.string.design_system_entry),
                 onClick = onOpenDesignSystem,
                 intent = ActionButtonIntent.Neutral,
             )
-            Spacer(Modifier.height(AppSpacing.SCREEN_PADDING))
+            Spacer(Modifier.height(KmpSpace.Section.md))
             Text(stringResource(Res.string.application_id), style = MaterialTheme.typography.bodySmall)
         }
     }
