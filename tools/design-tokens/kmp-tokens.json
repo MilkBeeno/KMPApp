@@ -53,16 +53,6 @@
         "transparent": "transparent",
         "white": "#FFFFFF"
       },
-      "brandExternal": {
-        "aiProvider": {
-          "anthropic": "#F97316",
-          "deepseek": "#06B6D4",
-          "google": "#1F72E8",
-          "openai": "#2EA379",
-          "platform": "#1457E8",
-          "zhipu": "#A855F7"
-        }
-      },
       "icon": {
         "danger": "#C52231",
         "disabled": "#BDBDBD",
@@ -212,16 +202,6 @@
         "onSolid": "#FFFFFF",
         "transparent": "transparent",
         "white": "#FFFFFF"
-      },
-      "brandExternal": {
-        "aiProvider": {
-          "anthropic": "#F97316",
-          "deepseek": "#06B6D4",
-          "google": "#1F72E8",
-          "openai": "#2EA379",
-          "platform": "#1457E8",
-          "zhipu": "#A855F7"
-        }
       },
       "icon": {
         "danger": "#F16F7B",
@@ -526,9 +506,7 @@
       "xl": 40,
       "xxl": 48,
       "display": 64,
-      "header": 24,
-      "fundAction": 24,
-      "fundActionBox": 40
+      "header": 24
     },
     "iconSurface": {
       "micro": 20,
@@ -571,8 +549,7 @@
       "headerHeight": 48,
       "minHeight": 200,
       "topReservedSpace": 24,
-      "topSafeGap": 48,
-      "tradeHeaderMinHeight": 76
+      "topSafeGap": 48
     },
     "menu": {
       "descriptiveRowMinHeight": 84,

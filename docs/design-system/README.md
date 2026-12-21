@@ -37,8 +37,8 @@ AppTheme {
 
 ```kotlin
 KmpTheme(
-    mode = KmpThemeMode.System,                         // System / Light / Dark
-    fonts = KmpFontFamilies(financial = dinFontFamily), // 可选：注入 DIN 金融数字字体
+    mode = KmpThemeMode.System,                 // System / Light / Dark
+    fonts = KmpFontFamilies(sans = brandFontFamily), // 可选：注入自定义字体
 ) { ... }
 ```
 
@@ -99,7 +99,7 @@ token 分三层，业务和组件只能使用语义层和组件层：
 | 单项 | `caption` 12/16/400 · `micro` 10/12/500 · `cardTitle` 15/20/500 |
 
 字号、行高、字距单位为 sp；行高固定并居中，控件高度不受字体自带留白影响。
-字体族：`sans` 正文、`mono` 等宽、`financial` 金融数字（DIN，需通过 `KmpFontFamilies` 注入，默认回退系统字体）。
+字体族：`sans` 正文、`mono` 等宽，默认使用系统字体，可通过 `KmpFontFamilies` 注入自定义字体。
 
 ### 2.5 其它
 

@@ -20,7 +20,6 @@ internal data class KmpColors(
     val brand: BrandColors,
     val community: CommunityColors,
     val contrast: ContrastColors,
-    val brandExternal: BrandExternalColors,
     val icon: IconColors,
     val media: MediaColors,
     val messageBubble: MessageBubbleColors,
@@ -87,21 +86,6 @@ internal data class KmpColors(
         val onSolid: Color,
         val transparent: Color,
         val white: Color,
-    )
-
-    @Immutable
-    internal data class BrandExternalColors(
-        val aiProvider: BrandExternalAiProviderColors,
-    )
-
-    @Immutable
-    internal data class BrandExternalAiProviderColors(
-        val anthropic: Color,
-        val deepseek: Color,
-        val google: Color,
-        val openai: Color,
-        val platform: Color,
-        val zhipu: Color,
     )
 
     @Immutable
@@ -249,16 +233,6 @@ internal val KmpLightColors: KmpColors = KmpColors(
         onSolid = Color(0xFFFFFFFF),
         transparent = Color.Transparent,
         white = Color(0xFFFFFFFF),
-    ),
-    brandExternal = KmpColors.BrandExternalColors(
-        aiProvider = KmpColors.BrandExternalAiProviderColors(
-            anthropic = Color(0xFFF97316),
-            deepseek = Color(0xFF06B6D4),
-            google = Color(0xFF1F72E8),
-            openai = Color(0xFF2EA379),
-            platform = Color(0xFF1457E8),
-            zhipu = Color(0xFFA855F7),
-        ),
     ),
     icon = KmpColors.IconColors(
         danger = Color(0xFFC52231),
@@ -411,16 +385,6 @@ internal val KmpDarkColors: KmpColors = KmpColors(
         onSolid = Color(0xFFFFFFFF),
         transparent = Color.Transparent,
         white = Color(0xFFFFFFFF),
-    ),
-    brandExternal = KmpColors.BrandExternalColors(
-        aiProvider = KmpColors.BrandExternalAiProviderColors(
-            anthropic = Color(0xFFF97316),
-            deepseek = Color(0xFF06B6D4),
-            google = Color(0xFF1F72E8),
-            openai = Color(0xFF2EA379),
-            platform = Color(0xFF1457E8),
-            zhipu = Color(0xFFA855F7),
-        ),
     ),
     icon = KmpColors.IconColors(
         danger = Color(0xFFF16F7B),

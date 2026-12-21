@@ -13,14 +13,12 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 
 /**
- * 字体族：sans 正文、mono 等宽、financial 金融数字（DIN）。
- * DIN 字体文件不随本仓库分发；接入后通过 KmpTheme(fonts = ...) 注入 financial。
+ * 字体族：sans 正文、mono 等宽；可通过 KmpTheme(fonts = ...) 注入自定义字体。
  */
 @Immutable
 internal data class KmpFontFamilies(
     val sans: FontFamily = FontFamily.Default,
     val mono: FontFamily = FontFamily.Monospace,
-    val financial: FontFamily = FontFamily.Default,
 )
 
 /** 排版 token。字号 / 行高 / 字距单位为 sp。 */

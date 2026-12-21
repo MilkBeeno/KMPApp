@@ -138,8 +138,6 @@ internal object KmpSize {
         val xxl: Dp = 48.dp
         val display: Dp = 64.dp
         val header: Dp = 24.dp
-        val fundAction: Dp = 24.dp
-        val fundActionBox: Dp = 40.dp
     }
     internal object IconSurface {
         val micro: Dp = 20.dp
@@ -183,7 +181,6 @@ internal object KmpSize {
         val minHeight: Dp = 200.dp
         val topReservedSpace: Dp = 24.dp
         val topSafeGap: Dp = 48.dp
-        val tradeHeaderMinHeight: Dp = 76.dp
     }
     internal object Menu {
         val descriptiveRowMinHeight: Dp = 84.dp

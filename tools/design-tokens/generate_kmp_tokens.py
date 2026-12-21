@@ -232,14 +232,12 @@ def gen_typography(t: dict) -> str:
            "import androidx.compose.ui.text.style.LineHeightStyle",
            "import androidx.compose.ui.unit.sp", ""]
     out.append("/**")
-    out.append(" * 字体族：sans 正文、mono 等宽、financial 金融数字（DIN）。")
-    out.append(" * DIN 字体文件不随本仓库分发；接入后通过 KmpTheme(fonts = ...) 注入 financial。")
+    out.append(" * 字体族：sans 正文、mono 等宽；可通过 KmpTheme(fonts = ...) 注入自定义字体。")
     out.append(" */")
     out.append("@Immutable")
     out.append(f"{VIS} data class KmpFontFamilies(")
     out.append("    val sans: FontFamily = FontFamily.Default,")
     out.append("    val mono: FontFamily = FontFamily.Monospace,")
-    out.append("    val financial: FontFamily = FontFamily.Default,")
     out.append(")")
     out.append("")
 
