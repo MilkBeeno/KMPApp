@@ -18,3 +18,7 @@ kmp-design:
     active: true
     excludes:
       - '**/designsystem/foundation/**'
+  HardcodedOpacity:
+    active: true
+    excludes:
+      - '**/designsystem/foundation/**'

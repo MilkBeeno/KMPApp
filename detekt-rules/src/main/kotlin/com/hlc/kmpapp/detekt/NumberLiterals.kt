@@ -15,3 +15,11 @@ internal fun KtExpression.isNumberLiteral(): Boolean = when (this) {
     is KtPrefixExpression -> operationToken in SIGNS && baseExpression?.isNumberLiteral() == true
     else -> false
 }
+
+/** 数字字面量的值；不是数字字面量时返回 null。 */
+internal fun KtExpression.numberValue(): Double? = when (this) {
+    is KtConstantExpression -> text.replace("_", "").trimEnd('f', 'F', 'L').toDoubleOrNull()
+    is KtParenthesizedExpression -> expression?.numberValue()
+    is KtPrefixExpression -> baseExpression?.numberValue()?.let { if (operationToken == KtTokens.MINUS) -it else it }
+    else -> null
+}

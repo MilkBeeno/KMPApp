@@ -115,7 +115,7 @@ token 分三层，业务和组件只能使用语义层和组件层：
 
 ## 3. 规则（必须遵守）
 
-1. **只用语义 token**：组件与页面禁止写死十六进制颜色和裸 dp 数值；颜色取 `KmpTheme.colors`，尺寸取 `KmpSpace` / `KmpRadius` / `KmpSize`。颜色、dp、sp 和圆角由 detekt 检查，见下文「规则检查」。
+1. **只用语义 token**：组件与页面禁止写死十六进制颜色和裸 dp 数值；颜色取 `KmpTheme.colors`，尺寸取 `KmpSpace` / `KmpRadius` / `KmpSize`。颜色、dp、sp、圆角和透明度由 detekt 检查，见下文「规则检查」。
 2. **禁止用品牌色表达涨跌 / 盈亏**；涨跌只用 `market.*`，且不要在 `surface.feedback` 上放涨跌色文字。
 3. **实底上的前景必须用同组 `onSolid`**，不要假定永远是白色。
 4. **按钮 intent**：`Brand` 只用于关系建立、公开发布、主动沟通、交易转化；普通主操作用 `Primary`（中性黑）；次级用 `Neutral`（自动 outline）。`Ghost` 只用于图片 / 视频 / banner 上。
@@ -139,8 +139,9 @@ token 分三层，业务和组件只能使用语义层和组件层：
 | `HardcodedDp` | 数字字面量加 `.dp`（含 `0.dp`、`0.5.dp`、`-4.dp`）、`Dp(16f)`；圆角参数里的 dp 交给 `HardcodedCornerRadius` | 变量或计算结果转换（`count.dp`、`px.toDp()`）、`Dp.Unspecified`、`Dp.Hairline`、`Dp` 类型声明 |
 | `HardcodedSp` | 数字字面量加 `.sp` / `.em`（含 `style.copy(fontSize = 18.sp)`、`(-0.5).sp`）、`TextUnit(16f, …)` | 变量或计算结果转换（`size.sp`）、`TextUnit.Unspecified`、`TextUnit` 类型声明 |
 | `HardcodedCornerRadius` | `RoundedCornerShape` / `CutCornerShape`（含 Absolute 版本）/ `CornerSize` 的参数写死：百分比 `(50)`、像素 `(16f)`、`8.dp` | `KmpRadius.*`、`KmpComponentTokens.*` 的圆角、变量参数、`CircleShape`、`RectangleShape` |
+| `HardcodedOpacity` | `Modifier.alpha(0.4f)`、命名参数 `alpha = 0.5f`（`copy`、`graphicsLayer`）、`graphicsLayer { alpha = 0.6f }`；`if` / `when` 分支逐个检查；`0f` 请用 `KmpOpacity.hidden` | `KmpOpacity.*`、`1f`（完全不透明）、变量或动画值 |
 
-生成的 `designsystem/foundation/` 是颜色、尺寸和字号数值的唯一来源，不在检查范围内。
+生成的 `designsystem/foundation/` 是颜色、尺寸、字号和透明度数值的唯一来源，不在检查范围内。
 需要新的尺寸或文字样式时，在 `kmp-tokens.json` 里加 token 后重新生成，不要在页面里写数值。
 
 修改 `detekt-rules/` 里的规则后，先运行 `./gradlew --stop` 再检查：Gradle 后台进程会缓存旧版本的规则。
