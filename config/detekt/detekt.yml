@@ -22,3 +22,7 @@ kmp-design:
     active: true
     excludes:
       - '**/designsystem/foundation/**'
+  HardcodedAnimationDuration:
+    active: true
+    excludes:
+      - '**/designsystem/foundation/**'

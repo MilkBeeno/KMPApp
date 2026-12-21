@@ -1,10 +1,13 @@
 package com.hlc.kmpapp.detekt
 
 import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.psi.KtBlockExpression
 import org.jetbrains.kotlin.psi.KtConstantExpression
 import org.jetbrains.kotlin.psi.KtExpression
+import org.jetbrains.kotlin.psi.KtIfExpression
 import org.jetbrains.kotlin.psi.KtParenthesizedExpression
 import org.jetbrains.kotlin.psi.KtPrefixExpression
+import org.jetbrains.kotlin.psi.KtWhenExpression
 
 private val SIGNS = setOf(KtTokens.MINUS, KtTokens.PLUS)
 
@@ -22,4 +25,13 @@ internal fun KtExpression.numberValue(): Double? = when (this) {
     is KtParenthesizedExpression -> expression?.numberValue()
     is KtPrefixExpression -> baseExpression?.numberValue()?.let { if (operationToken == KtTokens.MINUS) -it else it }
     else -> null
+}
+
+/** 表达式最终可能取到的值：拆开括号、代码块，以及 `if` / `when` 的各个分支。 */
+internal fun KtExpression.candidateValues(): List<KtExpression> = when (this) {
+    is KtParenthesizedExpression -> expression?.candidateValues().orEmpty()
+    is KtBlockExpression -> statements.lastOrNull()?.candidateValues().orEmpty()
+    is KtIfExpression -> listOfNotNull(then, `else`).flatMap { it.candidateValues() }
+    is KtWhenExpression -> entries.mapNotNull { it.expression }.flatMap { it.candidateValues() }
+    else -> listOf(this)
 }

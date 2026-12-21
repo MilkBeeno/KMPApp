@@ -16,6 +16,7 @@ class KmpDesignRuleSetProvider : RuleSetProvider {
             HardcodedSp(config),
             HardcodedCornerRadius(config),
             HardcodedOpacity(config),
+            HardcodedAnimationDuration(config),
         ),
     )
 }

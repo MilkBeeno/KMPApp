@@ -9,14 +9,10 @@ import io.gitlab.arturbosch.detekt.api.Rule
 import io.gitlab.arturbosch.detekt.api.Severity
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtBinaryExpression
-import org.jetbrains.kotlin.psi.KtBlockExpression
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtExpression
-import org.jetbrains.kotlin.psi.KtIfExpression
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
-import org.jetbrains.kotlin.psi.KtParenthesizedExpression
 import org.jetbrains.kotlin.psi.KtValueArgument
-import org.jetbrains.kotlin.psi.KtWhenExpression
 
 /**
  * 禁止写死透明度，透明度必须来自 `KmpOpacity`（disabled / pressed / hover / loading / dragging / hidden）。
@@ -72,15 +68,6 @@ class HardcodedOpacity(config: Config = Config.empty) : Rule(config) {
                     ),
                 )
             }
-    }
-
-    /** 表达式最终可能取到的值：拆开括号、代码块，以及 `if` / `when` 的各个分支。 */
-    private fun KtExpression.candidateValues(): List<KtExpression> = when (this) {
-        is KtParenthesizedExpression -> expression?.candidateValues().orEmpty()
-        is KtBlockExpression -> statements.lastOrNull()?.candidateValues().orEmpty()
-        is KtIfExpression -> listOfNotNull(then, `else`).flatMap { it.candidateValues() }
-        is KtWhenExpression -> entries.mapNotNull { it.expression }.flatMap { it.candidateValues() }
-        else -> listOf(this)
     }
 
     private companion object {
