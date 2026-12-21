@@ -54,7 +54,7 @@ adb shell am start -n com.hlc.kmpapp/.MainActivity
 
 ## iOS
 
-需要安装完整 Xcode（建议 Xcode 16.4，与 Kotlin 2.2.20 对应），选择开发者目录并完成首次启动配置：
+需要安装完整 Xcode，选择开发者目录并完成首次启动配置：
 
 ```bash
 sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
@@ -63,11 +63,19 @@ open iosApp/iosApp.xcodeproj
 
 选择 `iosApp` scheme 和可用的 ARM64 模拟器运行。Xcode 构建阶段会自动调用 `:shared:embedAndSignAppleFrameworkForXcode`。真机调试需在 `iosApp/Configuration/Config.xcconfig` 填写自己的 `TEAM_ID`，并配置 Apple 签名。
 
-只有 Command Line Tools 的机器不能编译 iOS。iOS 工程已配置，但仍需在完整 Xcode 环境验证。
+只有 Command Line Tools 的机器不能编译 iOS。本项目已在本机使用 Xcode 27.3、iPhone 17 Pro / iOS 26.5 模拟器完成编译、安装和启动验证。
+
+可通过命令行检查完整的 SwiftUI 宿主与 Kotlin 框架构建：
+
+```bash
+xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
+  -configuration Debug -destination 'generic/platform=iOS Simulator' \
+  CODE_SIGNING_ALLOWED=NO build
+```
 
 ## 持续集成
 
-GitHub Actions 在 push / pull request 时运行共享 JVM 测试与 Android 单测任务、构建 Android APK，并编译桌面端。手动触发工作流可在 macOS 上编译 iOS 模拟器框架。发布签名和商店上架不包含在初始化中。
+GitHub Actions 在 push / pull request 时运行共享 JVM 测试与 Android 单测任务、构建 Android APK，并编译桌面端。手动触发工作流会在 macOS 上编译 iOS 模拟器框架和完整 SwiftUI 宿主。发布签名和商店上架不包含在初始化中。
 
 平台信息实现的测试放在 `shared/src/jvmTest`；新增平台无关业务测试时放在 `commonTest`。
 
