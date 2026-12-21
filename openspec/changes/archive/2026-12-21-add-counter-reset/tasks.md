@@ -8,5 +8,5 @@
 
 ## 2. 收尾（M1 合入后）
 
-- [ ] 2.1 PRD 状态改为「已发布」，`trace_check.py` 无 error。
-- [ ] 2.2 `openspec archive add-counter-reset -y`，spec 并入 `openspec/specs/`。
+- [x] 2.1 PRD 状态改为「已发布」，`trace_check.py` 无 error。
+- [x] 2.2 `openspec archive add-counter-reset -y`，spec 并入 `openspec/specs/`。

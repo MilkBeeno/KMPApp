@@ -80,7 +80,7 @@ flowchart TD
 
 4. PR 描述写清：目的、改动内容、REQ 覆盖表（REQ-ID → 测试 / 手动验证）、评审收尾（已修的阻断和重要项、遗留的次要项）、验证命令与结果。模板见 [`checklist.md`](checklist.md)。
 5. 合并按 [`AGENTS.md`](../../../AGENTS.md) 的分支与 PR 规则。
-6. 所有里程碑合并后，把 PRD 状态改为「已发布」（`trace_check.py` 随之要求全覆盖），运行 `openspec archive <change-id> -y` 归档，把 spec 并入 `openspec/specs/`，单独提一个 PR。
+6. 所有里程碑合并后，把 PRD 状态改为「已发布」（`trace_check.py` 随之要求全覆盖），运行 `openspec archive <change-id> -y` 归档，把 spec 并入 `openspec/specs/`，单独提一个 PR。归档后还要做几件事：删掉生成的 spec 文件末尾多出的空行（否则 `git diff --check` 不通过）；给新生成的 `openspec/specs/<capability>/spec.md` 写「Purpose」（不少于 50 个字符，否则 `openspec validate --all --strict` 不通过）；把 PRD「关联文档」里指向 change 的路径改成归档后的路径；首次归档的模块在 `docs/product/README.md` 的模块表加一行。
 
 ## 改-评循环（③④ 共用）
 
