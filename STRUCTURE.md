@@ -175,5 +175,3 @@ git 钩子，克隆后执行一次 `./gradlew installGitHooks` 启用。
 - `.gradle/`、`.kotlin/`：构建缓存。
 - `.idea/`：IDE 配置。
 - `local.properties`：本机 Android SDK 路径，需要自己创建。
-
-本地如果还留着 `desktopApp/`，那是桌面端被 Web 端替换之前的构建残留，已不属于项目，可以删除。
