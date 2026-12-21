@@ -62,7 +62,7 @@ flowchart TD
 
 1. 分支：一个 PR 做完的需求沿用第 ② 步的分支；多里程碑的需求，每个里程碑从最新的 `main` 建 `codex/<change-id>-<milestone>`。
 2. 只做当前里程碑的任务。开始写代码时把 PRD 状态改为「开发中」；测试按 [`kmp-test`](../kmp-test/SKILL.md) 写，P0 验收做变异验证。
-3. 本地检查：按 [`spec/workflow.md` 的「什么算完成」](../../workflow.md#什么算完成) 逐项跑，PR 前必须全绿。
+3. 本地检查：按 [`spec/workflow.md` 的「什么算完成」](../../workflow.md#什么算完成) 逐项跑，PR 前必须全绿。git 钩子会在提交和推送时自动跑其中一部分（见同文的「门禁」），不能替代完整检查。
 
 4. **界面改动要在真机或模拟器上看一眼**：至少一端跑起来，按 PRD 验收手动走一遍（Android 模拟器、iOS 模拟器或 `./gradlew :webApp:wasmJsBrowserDevelopmentRun`）。测试全绿不等于界面对。
 5. 派评审对着**本里程碑的验收标准和 tasks.md 逐条**判 diff，每条给状态（done / partial / missing / wrong / na）和 `文件:行` 证据，再走改-评循环。

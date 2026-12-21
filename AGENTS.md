@@ -11,7 +11,7 @@
 
 ## 需求到代码的流程
 
-需求从 PRD 走到代码的完整流程、文件落点和完成标准见 [`spec/workflow.md`](spec/workflow.md)。开工前按任务类型先读：
+需求从 PRD 走到代码的完整流程、文件落点和完成标准见 [`spec/workflow.md`](spec/workflow.md)。克隆后执行一次 `./gradlew installGitHooks` 启用提交前与推送前检查；不要用 `--no-verify` 绕过，除非用户明确要求。开工前按任务类型先读：
 
 - 写或改 PRD：[`spec/skills/kmp-prd/SKILL.md`](spec/skills/kmp-prd/SKILL.md)，新文档从其 `references/prd-template.md` 复制，放到 `docs/product/<module>/`。
 - 写测试或测试计划：[`spec/skills/kmp-test/SKILL.md`](spec/skills/kmp-test/SKILL.md)，测试计划从其 `references/test-plan-template.md` 复制，放在 PRD 旁边。

@@ -89,11 +89,36 @@ python3 -m unittest discover -s tools/spec-check/tests   # 脚本自身的测试
 
 整个需求在全部里程碑合并、change 归档后算完成。
 
-## 门禁现状
+## 门禁
 
-| 层 | 内容 | 现状 |
+| 层 | 内容 | 何时触发 |
 | --- | --- | --- |
-| L1 规范自动加载 | `AGENTS.md` 读取顺序 | 已有 |
-| L2 skill | `kmp-prd`、`kmp-test`、`kmp-delivery` | 已有 |
-| L3 git 钩子 | 提交前跑 detekt 与检查脚本 | 待接入（脚本已有，可手动运行） |
-| L4 CI | detekt、Android 单测、Web 浏览器测试、构建 | 已有；PRD 与追溯检查待接入 |
+| L1 规范自动加载 | `AGENTS.md` 读取顺序 | AI 每次开工 |
+| L2 skill | `kmp-prd`、`kmp-test`、`kmp-delivery` | 按任务类型 |
+| L3 git 钩子 | `.githooks/pre-commit`、`.githooks/pre-push` | 提交、推送时 |
+| L4 CI | `.github/workflows/build.yml` 的 `spec-check` 与 `android-web` 两个 job | push、pull request |
+
+### git 钩子
+
+每个克隆执行一次 `./gradlew installGitHooks`（即 `git config core.hooksPath .githooks`）。
+
+**pre-commit** 只跑与暂存改动相关的快速检查：
+
+| 暂存了什么 | 跑什么 |
+| --- | --- |
+| 任何文件 | `git diff --cached --check` |
+| `docs/product/`、`openspec/`、`tools/spec-check/`、测试源集 | `prd_lint.py`、`trace_check.py` |
+| `tools/spec-check/` | 脚本自身的单元测试 |
+| `openspec/` | `openspec validate --all --strict`（本机没装 openspec 时跳过，CI 会查） |
+| `shared/src/`、`config/detekt/` | `:shared:detekt` |
+| `detekt-rules/` | `:detekt-rules:test :shared:detekt` |
+
+**pre-push** 跑 `prd_lint.py`、`trace_check.py` 和 `:detekt-rules:test :shared:detekt :shared:testDebugUnitTest`。
+
+钩子读的是工作区文件，未暂存的改动也会参与检查。紧急情况可以用 `--no-verify` 跳过，CI 仍会拦住。
+
+### CI
+
+- `spec-check`：脚本自身的单元测试、`prd_lint.py`、`trace_check.py`、`openspec validate --all --strict`（固定 `@fission-ai/openspec@1.3.0`）。
+- `android-web`：detekt 规则测试与设计规则检查、Android 单测、Web 浏览器测试、Android 与 Web 构建。
+- `ios-app`：只在手动触发时编译 iOS。
