@@ -54,6 +54,19 @@ import com.hlc.kmpapp.designsystem.theme.KmpThemeMode
 import com.hlc.kmpapp.resources.Res
 import com.hlc.kmpapp.resources.design_system_back
 import com.hlc.kmpapp.resources.design_system_title
+import com.hlc.kmpapp.resources.gallery_button_add
+import com.hlc.kmpapp.resources.gallery_button_disabled
+import com.hlc.kmpapp.resources.gallery_button_loading
+import com.hlc.kmpapp.resources.gallery_button_next
+import com.hlc.kmpapp.resources.gallery_heading
+import com.hlc.kmpapp.resources.gallery_pill_dismissible
+import com.hlc.kmpapp.resources.gallery_pill_good
+import com.hlc.kmpapp.resources.gallery_pill_pill
+import com.hlc.kmpapp.resources.gallery_pill_serious
+import com.hlc.kmpapp.resources.gallery_pill_small
+import com.hlc.kmpapp.resources.gallery_pill_xs
+import com.hlc.kmpapp.resources.gallery_section_color
+import com.hlc.kmpapp.resources.gallery_section_typography
 import com.hlc.kmpapp.resources.theme_mode_dark
 import com.hlc.kmpapp.resources.theme_mode_light
 import com.hlc.kmpapp.resources.theme_mode_system
@@ -105,7 +118,7 @@ internal fun DesignSystemGallery(
                     .padding(KmpSpace.Page.Padding.X.md),
                 verticalArrangement = Arrangement.spacedBy(KmpSpace.Section.sm),
             ) {
-                Text("KMP Design System", style = KmpTheme.typography.display.sm, color = colors.text.primary)
+                Text(stringResource(Res.string.gallery_heading), style = KmpTheme.typography.display.sm, color = colors.text.primary)
                 ColorSection()
                 TypographySection()
                 ButtonSection()
@@ -166,7 +179,7 @@ private fun SectionTitle(text: String) {
 @Composable
 private fun ColorSection() {
     val c = KmpTheme.colors
-    SectionTitle("Color")
+    SectionTitle(stringResource(Res.string.gallery_section_color))
     val swatches = listOf(
         "brand.solid" to c.brand.solid, "brand.bg" to c.brand.bg, "text.primary" to c.text.primary,
         "text.secondary" to c.text.secondary, "text.link" to c.text.link, "surface.panel" to c.surface.panel,
@@ -199,7 +212,7 @@ private fun Swatch(name: String, color: Color) {
 @Composable
 private fun TypographySection() {
     val t = KmpTheme.typography
-    SectionTitle("Typography")
+    SectionTitle(stringResource(Res.string.gallery_section_typography))
     Column(verticalArrangement = Arrangement.spacedBy(KmpSpace.Stack.xs)) {
         listOf(
             "display.md 32/44" to t.display.md, "title.xl 24/32" to t.title.xl, "title.md 16/22" to t.title.md,
@@ -236,13 +249,23 @@ private fun ButtonSection() {
         horizontalArrangement = Arrangement.spacedBy(KmpSpace.Inline.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ActionButton("Next", onClick = {}, trailingIcon = Icons.AutoMirrored.Filled.ArrowForward)
-        ActionButton("Loading", onClick = {}, loading = true, loadingLabel = "Loading")
-        ActionButton("Disabled", onClick = {}, enabled = false)
-        ActionIconButton(Icons.Default.Add, contentDescription = "Add", onClick = {}, intent = ActionButtonIntent.Brand)
+        ActionButton(
+            stringResource(Res.string.gallery_button_next),
+            onClick = {},
+            trailingIcon = Icons.AutoMirrored.Filled.ArrowForward,
+        )
+        val loading = stringResource(Res.string.gallery_button_loading)
+        ActionButton(loading, onClick = {}, loading = true, loadingLabel = loading)
+        ActionButton(stringResource(Res.string.gallery_button_disabled), onClick = {}, enabled = false)
+        ActionIconButton(
+            Icons.Default.Add,
+            contentDescription = stringResource(Res.string.gallery_button_add),
+            onClick = {},
+            intent = ActionButtonIntent.Brand,
+        )
     }
     ActionButton(
-        label = "Brand / Lg",
+        label = "${ActionButtonIntent.Brand.name} / ${ActionButtonSize.Lg.name}",
         onClick = {},
         intent = ActionButtonIntent.Brand,
         size = ActionButtonSize.Lg,
@@ -265,12 +288,17 @@ private fun PillSection() {
         horizontalArrangement = Arrangement.spacedBy(KmpSpace.Inline.sm),
         verticalArrangement = Arrangement.spacedBy(KmpSpace.Stack.sm),
     ) {
-        StatusPill("Pill", StatusPillTone.Brand, shape = StatusPillShape.Pill, icon = Icons.Default.Check)
-        StatusPill("Small", StatusPillTone.Info, size = StatusPillSize.Sm)
-        StatusPill("XS", StatusPillTone.Success, size = StatusPillSize.Xs)
-        StatusPill("Dismissible", StatusPillTone.Neutral, onDismiss = {})
-        StatusPill("Serious", StatusPillTone.Danger, shape = StatusPillShape.Dot)
-        StatusPill("Good", StatusPillTone.Success, shape = StatusPillShape.Dot)
+        StatusPill(
+            stringResource(Res.string.gallery_pill_pill),
+            StatusPillTone.Brand,
+            shape = StatusPillShape.Pill,
+            icon = Icons.Default.Check,
+        )
+        StatusPill(stringResource(Res.string.gallery_pill_small), StatusPillTone.Info, size = StatusPillSize.Sm)
+        StatusPill(stringResource(Res.string.gallery_pill_xs), StatusPillTone.Success, size = StatusPillSize.Xs)
+        StatusPill(stringResource(Res.string.gallery_pill_dismissible), StatusPillTone.Neutral, onDismiss = {})
+        StatusPill(stringResource(Res.string.gallery_pill_serious), StatusPillTone.Danger, shape = StatusPillShape.Dot)
+        StatusPill(stringResource(Res.string.gallery_pill_good), StatusPillTone.Success, shape = StatusPillShape.Dot)
     }
 }
 

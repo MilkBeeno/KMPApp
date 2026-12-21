@@ -13,4 +13,18 @@
     <string name="theme_mode_light">Light</string>
     <string name="theme_mode_dark">Dark</string>
     <string name="status_pill_remove">Remove %1$s</string>
+
+    <string name="gallery_heading">KMP Design System</string>
+    <string name="gallery_section_color">Color</string>
+    <string name="gallery_section_typography">Typography</string>
+    <string name="gallery_button_next">Next</string>
+    <string name="gallery_button_loading">Loading</string>
+    <string name="gallery_button_disabled">Disabled</string>
+    <string name="gallery_button_add">Add</string>
+    <string name="gallery_pill_pill">Pill</string>
+    <string name="gallery_pill_small">Small</string>
+    <string name="gallery_pill_xs">XS</string>
+    <string name="gallery_pill_dismissible">Dismissible</string>
+    <string name="gallery_pill_serious">Serious</string>
+    <string name="gallery_pill_good">Good</string>
 </resources>
