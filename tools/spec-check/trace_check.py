@@ -43,6 +43,8 @@ PLATFORMS = ("全部", "Android", "iOS", "Web")
 VERIFIES_RE = re.compile(r"@Verifies\s*\(([^)]*)\)", re.S)
 STRING_RE = re.compile(r'"([^"\\]*)"')
 TEST_SOURCE_GLOB = "*/src/*Test/kotlin/**/*.kt"
+UI_TEST_MARKER_RE = re.compile(r"\brunComposeUiTest\b")
+COMMON_TEST_SOURCE_SET = "commonTest"
 EXCLUDED_MODULES = {"detekt-rules"}
 
 
@@ -61,6 +63,7 @@ class TestRef:
     path: Path
     line: int
     ref: str
+    layer: str = ""
 
 
 def coverage_severity(prd: Prd, strict: bool) -> Optional[bool]:
@@ -96,11 +99,19 @@ def scan_verifies(root: Path) -> List[TestRef]:
         if path.relative_to(root).parts[0] in EXCLUDED_MODULES or "build" in path.parts:
             continue
         text = strip_comments(path.read_text(encoding="utf-8"))
+        layer = test_layer(path.relative_to(root), text)
         for match in VERIFIES_RE.finditer(text):
             line = text.count("\n", 0, match.start()) + 1
             for value in STRING_RE.findall(match.group(1)):
-                refs.append(TestRef(path, line, value))
+                refs.append(TestRef(path, line, value, layer))
     return refs
+
+
+def test_layer(relative_path: Path, source: str) -> str:
+    """测试文件属于哪一层：用了 runComposeUiTest 是 ui；其余按源集分，commonTest 是 unit，平台源集是 platform。"""
+    if UI_TEST_MARKER_RE.search(source):
+        return "ui"
+    return "unit" if relative_path.parts[2] == COMMON_TEST_SOURCE_SET else "platform"
 
 
 def strip_comments(source: str) -> str:
@@ -129,7 +140,9 @@ def check(root: Path, strict: bool = False) -> List[Finding]:
     test_refs = scan_verifies(root)
     spec_tokens = scan_openspec(root)
     spec_reqs = {token for token, places in spec_tokens.items() if any("specs" in p.path.relative_to(root).parts for p in places)}
-    verified: Set[str] = {t.ref for t in test_refs}
+    verified_layers: Dict[str, Set[str]] = {}
+    for test_ref in test_refs:
+        verified_layers.setdefault(test_ref.ref, set()).add(test_ref.layer)
     out: List[Finding] = []
 
     for test_ref in test_refs:
@@ -179,8 +192,10 @@ def check(root: Path, strict: bool = False) -> List[Finding]:
                 if plan_path in plans_by_path and ref not in planned:
                     out.append(Finding(prd.path, acceptance.line, "TRACE07", f"{ref} 不在测试计划里", error=severity))
                 for row in planned.get(ref, []):
-                    if row.layer in AUTOMATED_LAYERS and ref not in verified:
-                        out.append(Finding(row.path, row.line, "TRACE08", f"{ref} 计划为 {row.layer} 测试，但没有测试用 @Verifies 引用它", error=severity))
+                    if row.layer in AUTOMATED_LAYERS and row.layer not in verified_layers.get(ref, set()):
+                        others = "、".join(sorted(verified_layers.get(ref, set())))
+                        hint = f"（只有 {others} 层的测试引用了它）" if others else ""
+                        out.append(Finding(row.path, row.line, "TRACE08", f"{ref} 计划为 {row.layer} 测试，但没有 {row.layer} 层的测试用 @Verifies 引用它{hint}", error=severity))
             if req.req_id not in spec_reqs:
                 out.append(Finding(prd.path, req.line, "TRACE09", f"{req.req_id} 没有在 openspec 的任何 spec 里被承接", error=False))
 

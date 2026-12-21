@@ -12,6 +12,7 @@
 
 - 新增 `internal object Counter`（`com.hlc.kmpapp.counter`），提供 `increment(count)`、`reset()`、`canReset(count)` 三个纯函数，初始值为常量 `INITIAL = 0`。计数仍是一个 `Int`，继续用 `rememberSaveable` 保存，旋转后的保留行为不变。相比引入带 `Saver` 的状态类，这样改动最小。
 - `HomeScreen` 新增 `onReset` 回调，「Reset」用 `ActionButton`，`intent = Neutral`（该意图固定为描边样式），与计数按钮区分主次；`enabled = Counter.canReset(count)`。它与卡片下方的「Design system」按钮样式相同，属于同级的次要操作，接受。
+- 首页内容改为可纵向滚动。横屏手机高度不够时，新增的「Reset」会被压扁、下方的「Design system」入口被挤出屏幕；滚动后两者都能到达，内容放得下时仍然居中。
 - 计数按钮与「Reset」加 testTag（`counter.home.incrementButton`、`counter.home.resetButton`），集中定义在 `CounterTestTags`。
 - 界面绑定用 Compose UI 测试验证，放在 `wasmJsTest`，给它加 `compose.uiTest` 依赖。不放进 `commonTest`：那样会被编进 Android 的 JVM 单测，而 Android 侧还没配置 Robolectric。
 - 文案「Reset」放进 `strings.xml` 的 `home_reset`，遵守 `HardcodedUiText` 规则。

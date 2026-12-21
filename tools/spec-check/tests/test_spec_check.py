@@ -311,6 +311,25 @@ class TraceCheckTest(unittest.TestCase):
         self.project.edit(self.project.test, '@Verifies("REQ-APP-COUNTER-INCREMENT/AC1")', '// @Verifies("REQ-APP-COUNTER-INCREMENT/AC1")')
         self.assertEqual(["TRACE08"], self.project.trace_rules())
 
+    def test_ui_row_needs_ui_layer_test(self):
+        self.project.edit(self.project.plan, "| REQ-APP-COUNTER-INCREMENT/AC1 | unit | 全部 | CounterTest |", "| REQ-APP-COUNTER-INCREMENT/AC1 | unit | 全部 | CounterTest |\n| REQ-APP-COUNTER-INCREMENT/AC1 | ui | Web | HomeScreenUiTest |")
+        self.assertEqual(["TRACE08"], self.project.trace_rules())
+        self.assertIn("只有 unit 层", next(f.message for f in self.project.trace() if f.rule == "TRACE08"))
+        self.project.write(
+            "shared/src/wasmJsTest/kotlin/com/hlc/kmpapp/HomeScreenUiTest.kt",
+            'class HomeScreenUiTest {\n    @Test\n    @Verifies("REQ-APP-COUNTER-INCREMENT/AC1")\n    fun showsCount() = runComposeUiTest { }\n}\n',
+        )
+        self.assertEqual([], self.project.trace_rules())
+
+    def test_platform_row_needs_platform_source_set(self):
+        self.project.edit(self.project.plan, "| REQ-APP-COUNTER-INCREMENT/AC1 | unit |", "| REQ-APP-COUNTER-INCREMENT/AC1 | platform |")
+        self.assertEqual(["TRACE08"], self.project.trace_rules())
+        self.project.write(
+            "shared/src/androidUnitTest/kotlin/com/hlc/kmpapp/PlatformCounterTest.kt",
+            'class PlatformCounterTest {\n    @Test\n    @Verifies("REQ-APP-COUNTER-INCREMENT/AC1")\n    fun keepsCount() { }\n}\n',
+        )
+        self.assertEqual([], self.project.trace_rules())
+
     def test_generic_req_id_wording_in_openspec(self):
         self.project.write("openspec/changes/add-counter/design.md", "每个 Requirement 下一行写它承接的 REQ-ID。\n")
         self.assertEqual([], self.project.trace_rules())

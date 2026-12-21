@@ -36,15 +36,19 @@ PRD 里的「- **验收 AC1**：Given…」
 | 层 | 测什么 | 放在哪 | 运行 |
 | --- | --- | --- | --- |
 | `unit` | 状态变化、计算、格式化、校验规则 | `shared/src/commonTest/` | 三端都跑 |
-| `ui` | 要渲染界面才能判的：文案、显示与隐藏、点击后的界面变化 | `shared/src/commonTest/`，用 `runComposeUiTest` | 见下方说明 |
+| `ui` | 要渲染界面才能判的：文案、显示与隐藏、点击后的界面变化 | `shared/src/wasmJsTest/`，用 `runComposeUiTest` | 只在 Web 上跑，见下方说明 |
 | `platform` | `expect`/`actual` 的平台实现 | `androidUnitTest` / `iosTest` / `wasmJsTest` | 对应平台 |
-| `manual` | 依赖真机行为（旋转、系统返回手势、权限弹窗、键盘），或暂时无法自动化 | 测试计划里写步骤 | 人工 |
+| `manual` | 依赖真机行为（旋转、系统返回手势、权限弹窗、键盘），或暂时无法自动化 | 测试计划里写步骤 | 人工，选一个能让验收失败的端 |
 
 选层原则：
 
 - **能往下放就往下放**：能用 `unit` 判的不用 `ui`，能自动化的不用 `manual`。逻辑写在 composable 里导致只能用 `ui` 测时，先把逻辑抽成可单测的函数或状态类。
 - **每层只测自己那一份**：`unit` 测「计数从 3 变成 4」，`ui` 测「按钮上显示 Clicked 4 times」，不在 `ui` 里重复测计算。
-- **`ui` 层的现状**：`shared` 目前只依赖 `kotlin-test`，第一次写界面测试时要在 `commonTest.dependencies` 加 Compose 的 `uiTest` 依赖。`:shared:testDebugUnitTest` 在 JVM 上跑，Android 侧的界面测试还需要 Robolectric 或仪器测试；配好之前，`ui` 层的「端」只写 `Web, iOS`，Android 的同一条验收另加一行 `manual`。
+- **`ui` 层的现状**：界面测试只在 Web 上跑，放 `shared/src/wasmJsTest/`，`:shared:wasmJsBrowserTest` 执行，测试计划的「端」写 `Web`。不放 `commonTest`：那样会被编进 Android 的 JVM 单测，而 Android 侧还没配 Robolectric 或仪器测试；iOS 的界面测试也还没配。照着 `HomeScreenUiTest.kt` 写，注意三点：
+  - 字符串资源在 Web 上靠 fetch 异步加载。`waitUntil` 会占住唯一的 JS 线程，资源永远加载不完；等文案出现要用挂起的轮询（`awaitIdle()` 后 `withContext(Dispatchers.Default) { delay(…) }`）。只判启用状态、不读文案的测试不用等。
+  - 浏览器测试默认取不到资源文件，靠 `shared/karma.config.d/compose-resources.js` 提供，不要删。
+  - 测试类要加 `@OptIn(ExperimentalTestApi::class, ExperimentalWasmJsInterop::class)`，否则 CI 的「警告即错误」会编译失败。
+- **`manual` 选哪一端**：选一个验收不成立时真的会失败的端。旋转后状态保留只在 Android 上走：Android 旋转会重建 Activity，iOS 旋转不重建界面，走了也发现不了回归。
 
 ### 4. 写测试
 
@@ -78,13 +82,13 @@ class CounterStateTest {
 
 ```kotlin
 internal object CounterTestTags {
-    const val IncrementButton = "counter.home.incrementButton"
+    const val INCREMENT_BUTTON = "counter.home.incrementButton"
 }
 
 ActionButton(
     label = stringResource(Res.string.home_click_count, count),
     onClick = onIncrement,
-    modifier = Modifier.testTag(CounterTestTags.IncrementButton),
+    modifier = Modifier.testTag(CounterTestTags.INCREMENT_BUTTON),
 )
 ```
 
@@ -138,7 +142,7 @@ python3 tools/spec-check/trace_check.py  # 追溯检查
 | TRACE05 | manual 行写了步骤与期望 | error |
 | TRACE06 | 有 REQ 的 PRD 有测试计划 | 随状态 |
 | TRACE07 | 每条验收都在测试计划里 | 随状态 |
-| TRACE08 | 计划为自动化的验收有测试用 `@Verifies` 引用 | 随状态 |
+| TRACE08 | 计划为自动化的每一行，都有**同一层**的测试用 `@Verifies` 引用（用了 `runComposeUiTest` 的文件算 `ui`，其余 `commonTest` 算 `unit`、平台源集算 `platform`） | 随状态 |
 | TRACE09 | 每条 REQ 在 OpenSpec 某个 `specs/` 下的 spec 里被承接 | PRD 开发中 / 已发布时报 warning |
 | TRACE10 | OpenSpec 任意文档里提到的 REQ-ID 在 PRD 里存在 | error |
 | TRACE11 | 测试计划里没有遗留 `{占位}` | error |

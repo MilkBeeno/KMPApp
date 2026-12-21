@@ -10,7 +10,7 @@
 | 验收 | 层 | 端 | 说明 |
 | --- | --- | --- | --- |
 | REQ-{SCOPE}-{MODULE}-{FEATURE}/AC1 | unit | 全部 | {测试类名，或一句话说明断言什么} |
-| REQ-{SCOPE}-{MODULE}-{FEATURE}/AC2 | ui | Web, iOS | {测试类名} |
+| REQ-{SCOPE}-{MODULE}-{FEATURE}/AC2 | ui | Web | {测试类名} |
 | REQ-{SCOPE}-{MODULE}-{FEATURE}/AC3 | manual | Android | {操作步骤}；期望：{可判定结果} |
 
 > 📝 每条验收至少一行；同一条验收可以有多行（如 unit 测逻辑、manual 再在真机看一遍）。

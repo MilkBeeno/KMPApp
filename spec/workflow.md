@@ -56,10 +56,10 @@ flowchart LR
 
 做法见 [`kmp-test`](skills/kmp-test/SKILL.md)，要点：
 
-- 每条验收在测试计划里选一层：`unit`（逻辑，`commonTest`）、`ui`（Compose UI 测试）、`platform`（平台源集）、`manual`（写步骤人工走）。
+- 每条验收在测试计划里选一层：`unit`（逻辑，`commonTest`）、`ui`（Compose UI 测试，`wasmJsTest`）、`platform`（平台源集）、`manual`（写步骤人工走）。
 - 自动化测试用 `@Verifies("REQ-…/AC<n>")` 绑定验收；测试函数名只描述行为。
 - P0 验收做变异验证：临时改坏实现，确认测试变红。
-- `ui` 层目前需要先加 Compose `uiTest` 依赖，且 Android 侧要另配 Robolectric 或仪器测试；配好之前 Android 的界面验收走 `manual`。
+- `ui` 层只在 Web 上跑（`shared/src/wasmJsTest/`）；Android 与 iOS 的界面测试还没配，这两端特有的行为（如 Android 旋转）走 `manual`。
 
 ## 检查脚本
 
