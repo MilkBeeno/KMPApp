@@ -44,7 +44,7 @@ KmpTheme(
 ```
 
 `KmpTheme` 同时设置了 `MaterialTheme` 的 colorScheme / typography / shapes，
-页面中的 Material3 组件（如首页的 `Card`、`Button`）也会使用 KMP 的颜色、字阶和圆角。
+页面中的 Material3 组件（`Card`、`Button`、`Surface` 等）也会使用 KMP 的颜色、字阶和圆角。
 新代码优先使用 KMP 组件。
 
 界面文案按项目约定放在 `composeResources/values/strings.xml`，组件不硬编码文案。

@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -17,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.hlc.kmpapp.designsystem.components.ActionButton
 import com.hlc.kmpapp.designsystem.components.ActionButtonIntent
+import com.hlc.kmpapp.designsystem.components.KmpCard
 import com.hlc.kmpapp.designsystem.foundation.KmpSpace
 import com.hlc.kmpapp.resources.Res
 import com.hlc.kmpapp.resources.app_name
@@ -51,16 +50,17 @@ internal fun HomeScreen(
             Spacer(Modifier.height(KmpSpace.Stack.sm))
             Text(stringResource(Res.string.home_platform, platform))
             Spacer(Modifier.height(KmpSpace.Section.lg))
-            Card {
+            KmpCard {
                 Column(
-                    modifier = Modifier.padding(KmpSpace.Inset.lg),
+                    modifier = Modifier.padding(KmpSpace.Inset.md),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(stringResource(Res.string.home_ready), style = MaterialTheme.typography.titleLarge)
                     Spacer(Modifier.height(KmpSpace.Stack.lg))
-                    Button(onClick = onIncrement) {
-                        Text(stringResource(Res.string.home_click_count, count))
-                    }
+                    ActionButton(
+                        label = stringResource(Res.string.home_click_count, count),
+                        onClick = onIncrement,
+                    )
                 }
             }
             Spacer(Modifier.height(KmpSpace.Stack.lg))
