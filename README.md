@@ -70,7 +70,7 @@ open iosApp/iosApp.xcodeproj
 ```bash
 xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
   -configuration Debug -destination 'generic/platform=iOS Simulator' \
-  CODE_SIGNING_ALLOWED=NO build
+  CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build
 ```
 
 ## 持续集成
