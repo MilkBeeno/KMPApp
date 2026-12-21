@@ -88,6 +88,10 @@ GitHub Actions 在 push / pull request 时运行设计规则检查、共享 Andr
 
 平台信息和平台无关业务测试放在 `shared/src/commonTest`，由各平台测试任务执行。应用不再包含 JVM 桌面 target；`detekt-rules` 仍使用 JVM 运行构建检查。
 
+## 协作流程
+
+需求按「PRD → OpenSpec change → 实现与测试 → Draft PR」推进：PRD 放在 `docs/product/`，规则与 AI skill 在 `spec/`。流程、文件落点和完成标准见 [spec/workflow.md](spec/workflow.md)。
+
 ## 来源
 
 iOS 宿主、应用图标和 Gradle Wrapper 基于 [Kotlin 官方 KMP 模板](https://github.com/Kotlin/KMP-App-Template)，保留 Apache 2.0 许可；构建配置与共享示例已针对本项目重新编写。
