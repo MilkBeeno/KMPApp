@@ -21,6 +21,7 @@ class KmpDesignRuleSetProvider : RuleSetProvider {
             HardcodedTextStyle(config),
             RawShadow(config),
             MaterialThemeAccess(config),
+            HardcodedUiText(config),
         ),
     )
 }

@@ -44,3 +44,19 @@ kmp-design:
     active: true
     excludes:
       - '**/designsystem/foundation/**'
+  HardcodedUiText:
+    active: true
+    # 第一个位置参数是文案的组件；新增此类组件时补充
+    textComposables:
+      - 'Text'
+      - 'BasicText'
+      - 'ActionButton'
+      - 'StatusPill'
+    # 文案类命名参数
+    textParameters:
+      - 'text'
+      - 'label'
+      - 'contentDescription'
+      - 'loadingLabel'
+      - 'title'
+      - 'placeholder'

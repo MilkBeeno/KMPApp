@@ -58,6 +58,7 @@ import com.hlc.kmpapp.resources.gallery_button_add
 import com.hlc.kmpapp.resources.gallery_button_disabled
 import com.hlc.kmpapp.resources.gallery_button_loading
 import com.hlc.kmpapp.resources.gallery_button_next
+import com.hlc.kmpapp.resources.gallery_card_surface
 import com.hlc.kmpapp.resources.gallery_heading
 import com.hlc.kmpapp.resources.gallery_pill_dismissible
 import com.hlc.kmpapp.resources.gallery_pill_good
@@ -308,7 +309,7 @@ private fun CardSection() {
     KmpCardSurface.entries.forEach { surface ->
         KmpCard(surface = surface, modifier = Modifier.fillMaxWidth()) {
             Text(
-                "surface = ${surface.name}",
+                stringResource(Res.string.gallery_card_surface, surface.name),
                 style = KmpTheme.typography.cardTitle,
                 color = KmpTheme.colors.text.primary,
                 modifier = Modifier.padding(vertical = KmpSpace.Stack.xs),

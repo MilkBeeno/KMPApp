@@ -8,7 +8,7 @@
 - `androidApp`：Android 入口，最低 Android 7.0 / API 24。
 - `iosApp`：SwiftUI 宿主，支持 Apple Silicon 模拟器和 ARM64 真机，最低 iOS 15.3。
 - `webApp`：Kotlin/Wasm 浏览器入口，通过 ComposeViewport 加载共享 UI。
-- `detekt-rules`：自定义 detekt 规则，禁止界面代码绕过设计 token：颜色、dp、sp、圆角、透明度、动画时长、缓动、文字样式、阴影，以及直接读取 `MaterialTheme`。
+- `detekt-rules`：自定义 detekt 规则，禁止界面代码绕过设计 token：颜色、dp、sp、圆角、透明度、动画时长、缓动、文字样式、阴影，直接读取 `MaterialTheme`，以及写死界面文案。
 - `gradle/libs.versions.toml`：统一依赖版本管理。
 
 共享 UI 的状态保留在 `App` 入口，`ui/HomeScreen` 只接收状态和事件回调，便于预览和复用。

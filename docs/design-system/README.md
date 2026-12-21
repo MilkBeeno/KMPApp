@@ -126,10 +126,11 @@ token 分三层，业务和组件只能使用语义层和组件层：
 9. 新组件只消费语义 token，不读取业务私有主题。
 10. **阴影**统一用 `Modifier.kmpShadow(KmpTheme.shadows.xxx, shape)`，不用 Material 的 `shadow` / `elevation`。
 11. **主题只从 `KmpTheme` 读取**，页面与组件不直接读 `MaterialTheme.colorScheme / typography / shapes`。
+12. **界面文案放在 `strings.xml`**，用 `stringResource(Res.string.xxx)` 读取；token 名、枚举名等代码标识除外。
 
 ## 4. 规则检查
 
-规则 1、10、11 由 `detekt-rules/` 模块里的自定义 detekt 规则强制执行（配置在 `config/detekt/detekt.yml`），CI 会运行它：
+规则 1、10、11、12 由 `detekt-rules/` 模块里的自定义 detekt 规则强制执行（配置在 `config/detekt/detekt.yml`），CI 会运行它：
 
 ```bash
 ./gradlew :shared:detekt
@@ -147,6 +148,7 @@ token 分三层，业务和组件只能使用语义层和组件层：
 | `HardcodedTextStyle` | `TextStyle(…)`、`FontWeight(600)` / `FontWeight.Bold`、`FontFamily.Default / SansSerif / Serif / Monospace / Cursive`（含全限定写法） | `KmpTheme.typography.*`、`FontFamily(Font(…))`（加载字体后注入 `KmpFontFamilies`）、类型声明 |
 | `RawShadow` | `Modifier.shadow / dropShadow / innerShadow`、命名参数 `elevation` / `shadowElevation` / `tonalElevation` | `Modifier.kmpShadow`、`KmpTheme.shadows.*`、带阴影的组件（如 `KmpCard(surface = Emphasis)`）；`KmpShadowModifier.kt` 本身排除 |
 | `MaterialThemeAccess` | `MaterialTheme.colorScheme` / `typography` / `shapes`（含全限定写法） | `KmpTheme.*`；`KmpTheme` 内部用 `MaterialTheme(…)` 桥接 Material3 组件 |
+| `HardcodedUiText` | 写死部分含字母的字符串，出现在 `Text` / `BasicText` / `ActionButton` / `StatusPill` 的第一个位置参数，或 `text` / `label` / `contentDescription` / `loadingLabel` / `title` / `placeholder` 命名参数；`if` / `when` 分支逐个检查 | `stringResource(…)`、变量、纯插值或纯符号（`"$count"`、`"${a} / ${b}"`）；两个列表在 `detekt.yml` 里配置，新增带文案参数的组件时补充 |
 
 生成的 `designsystem/foundation/` 是颜色、尺寸、字号、文字样式、透明度和动效数值的唯一来源，不在检查范围内。
 这些规则只看代码写法，不做类型和数据流分析：先把数值存进变量再传入、或用 `import … as` 起别名，检查不到。

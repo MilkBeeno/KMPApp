@@ -27,4 +27,5 @@
     <string name="gallery_pill_dismissible">Dismissible</string>
     <string name="gallery_pill_serious">Serious</string>
     <string name="gallery_pill_good">Good</string>
+    <string name="gallery_card_surface">surface = %1$s</string>
 </resources>
