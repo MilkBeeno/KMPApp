@@ -1,8 +1,16 @@
 pluginManagement {
-    repositories { google(); mavenCentral(); gradlePluginPortal() }
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
 }
 dependencyResolutionManagement {
-    repositories { google(); mavenCentral() }
+    repositories {
+        google()
+        mavenCentral()
+    }
 }
 rootProject.name = "KMPApp"
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 include(":shared", ":androidApp", ":desktopApp")

@@ -1,3 +1,3 @@
 package com.hlc.kmpapp
 
-expect fun platformName(): String
+internal expect fun platformName(): String

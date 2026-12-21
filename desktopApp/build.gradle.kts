@@ -5,19 +5,28 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
 }
-kotlin { jvmToolchain(17) }
+kotlin {
+    jvmToolchain(libs.versions.jvm.get().toInt())
+    compilerOptions {
+        allWarningsAsErrors.set(providers.environmentVariable("CI").map { it == "true" }.orElse(false))
+    }
+}
+
 dependencies {
-    implementation(project(":shared"))
+    implementation(projects.shared)
     implementation(compose.desktop.currentOs)
 }
+
 compose.desktop {
     application {
         mainClass = "com.hlc.kmpapp.MainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "KMPApp"
-            packageVersion = "1.0.0"
-            macOS { bundleID = "com.hlc.kmpapp" }
+            packageVersion = libs.versions.app.version.get()
+            macOS {
+                bundleID = "com.hlc.kmpapp"
+            }
         }
     }
 }

@@ -1,3 +1,3 @@
 package com.hlc.kmpapp
 
-actual fun platformName(): String = "${System.getProperty("os.name")} (Desktop)"
+internal actual fun platformName(): String = "${System.getProperty("os.name")} (Desktop)"

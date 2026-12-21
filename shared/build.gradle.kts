@@ -8,33 +8,58 @@ plugins {
 }
 
 kotlin {
-    androidTarget { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
+    explicitApi()
+    compilerOptions {
+        allWarningsAsErrors.set(providers.environmentVariable("CI").map { it == "true" }.orElse(false))
+    }
+    androidTarget {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.fromTarget(libs.versions.jvm.get()))
+        }
+    }
     jvm()
-    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+    listOf(
+        iosArm64(),
+        iosSimulatorArm64(),
+    ).forEach { target ->
         target.binaries.framework {
             baseName = "Shared"
             isStatic = true
             binaryOption("bundleId", "com.hlc.kmpapp.shared")
         }
     }
-    jvmToolchain(17)
+    jvmToolchain(libs.versions.jvm.get().toInt())
     sourceSets {
         commonMain.dependencies {
-            implementation(compose.runtime)
+            api(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)
-            implementation(compose.ui)
+            api(compose.ui)
+            implementation(compose.components.resources)
+            implementation(libs.compose.uiToolingPreview)
         }
-        commonTest.dependencies { implementation(libs.kotlin.test) }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
     }
 }
 
 android {
     namespace = "com.hlc.kmpapp.shared"
-    compileSdk = 35
-    defaultConfig { minSdk = 24 }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    defaultConfig {
+        minSdk = libs.versions.android.minSdk.get().toInt()
     }
+    compileOptions {
+        sourceCompatibility = JavaVersion.toVersion(libs.versions.jvm.get())
+        targetCompatibility = JavaVersion.toVersion(libs.versions.jvm.get())
+    }
+}
+
+compose.resources {
+    packageOfResClass = "com.hlc.kmpapp.resources"
+}
+
+dependencies {
+    debugImplementation(libs.compose.uiTooling)
 }

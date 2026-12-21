@@ -10,6 +10,11 @@
 - `desktopApp`：JVM 桌面入口，支持 macOS、Windows、Linux。
 - `gradle/libs.versions.toml`：统一依赖版本管理。
 
+共享 UI 的状态保留在 `App` 入口，`ui/HomeScreen` 只接收状态和事件回调，便于预览和复用。
+界面文案放在 `shared/src/commonMain/composeResources/values/strings.xml`，颜色与间距集中于 `ui/AppTheme.kt`。
+当前计数器是界面本地状态，使用 `rememberSaveable`；后续引入业务状态时再添加 ViewModel。
+`shared` 开启显式 API 检查，CI 将 Kotlin 编译警告视为错误。平台信息函数保持 internal，仅导出应用入口。
+
 ## 环境
 
 JDK 17、Android SDK 35、IntelliJ IDEA 或 Android Studio。项目自带 Gradle 8.14.3 Wrapper，无需单独安装 Gradle。
@@ -28,6 +33,8 @@ sdk.dir=/your/path/to/Android/sdk
 # macOS / Linux；Windows 请使用 gradlew.bat
 ./gradlew :desktopApp:run
 ./gradlew :shared:jvmTest
+./gradlew :shared:testDebugUnitTest
+./gradlew :shared:allTests
 ./gradlew :androidApp:assembleDebug
 ./gradlew :desktopApp:createDistributable
 ```
@@ -60,7 +67,9 @@ open iosApp/iosApp.xcodeproj
 
 ## 持续集成
 
-GitHub Actions 在 push / pull request 时运行共享 JVM 测试、构建 Android APK，并编译桌面端。手动触发工作流可在 macOS 上编译 iOS 模拟器框架。发布签名和商店上架不包含在初始化中。
+GitHub Actions 在 push / pull request 时运行共享 JVM 测试与 Android 单测任务、构建 Android APK，并编译桌面端。手动触发工作流可在 macOS 上编译 iOS 模拟器框架。发布签名和商店上架不包含在初始化中。
+
+平台信息实现的测试放在 `shared/src/jvmTest`；新增平台无关业务测试时放在 `commonTest`。
 
 ## 来源
 
