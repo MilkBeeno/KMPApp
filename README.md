@@ -75,7 +75,7 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
 
 ## 持续集成
 
-GitHub Actions 在 push / pull request 时运行共享 JVM 测试与 Android 单测任务、构建 Android APK，并编译桌面端。手动触发工作流会在 macOS 上编译 iOS 模拟器框架和完整 SwiftUI 宿主。发布签名和商店上架不包含在初始化中。
+GitHub Actions 在 push / pull request 时运行共享 JVM 测试与 Android 单测任务、构建 Android APK，并生成完整 Linux 桌面应用。手动触发工作流会同时在 macOS 上编译 iOS 模拟器框架和完整 SwiftUI 宿主。成功后可在 Actions 的 Artifacts 中下载 Android APK、Linux 桌面应用压缩包，以及手动构建生成的 ARM64 iOS 模拟器应用压缩包。发布签名和商店上架不包含在初始化中。
 
 平台信息实现的测试放在 `shared/src/jvmTest`；新增平台无关业务测试时放在 `commonTest`。
 

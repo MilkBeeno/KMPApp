@@ -21,13 +21,20 @@ jobs:
           packages: platform-tools
       - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :shared:jvmTest :shared:testDebugUnitTest :androidApp:assembleDebug :desktopApp:compileKotlin --console=plain
+      - name: Test shared code and build Android and desktop apps
+        run: ./gradlew :shared:jvmTest :shared:testDebugUnitTest :androidApp:assembleDebug :desktopApp:createDistributable --console=plain
       - uses: actions/upload-artifact@v4
         with:
           name: KMPApp-android-debug
           path: androidApp/build/outputs/apk/debug/*.apk
+      - name: Archive desktop app
+        run: tar -C desktopApp/build/compose/binaries/main -czf desktopApp/build/KMPApp-linux.tar.gz app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KMPApp-linux-desktop
+          path: desktopApp/build/KMPApp-linux.tar.gz
 
-  ios-framework:
+  ios-app:
     if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     steps:
@@ -42,4 +49,14 @@ jobs:
         run: >-
           xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp
           -configuration Debug -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath build/ios
           CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build
+      - name: Archive iOS simulator app
+        run: >-
+          ditto -c -k --keepParent
+          build/ios/Build/Products/Debug-iphonesimulator/KMPApp.app
+          build/KMPApp-ios-simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KMPApp-ios-simulator
+          path: build/KMPApp-ios-simulator.zip
