@@ -163,7 +163,7 @@ git 钩子，克隆后执行一次 `./gradlew installGitHooks` 启用。
 | --- | --- |
 | `README.md` | 项目介绍、环境要求、运行与构建命令 |
 | `AGENTS.md` | 给 AI 助手和协作者的约定：分支与 PR 规则、开工前该读什么 |
-| `FUNCATION.md` | 本文件 |
+| `STRUCTURE.md` | 本文件 |
 | `LICENSE` | 许可证 |
 | `.gitignore` | 不进 Git 的文件 |
 

@@ -4,7 +4,7 @@
 
 ## 项目结构
 
-每个目录的作用见 [FUNCATION.md](FUNCATION.md)，这里只列模块。
+每个目录的作用见 [STRUCTURE.md](STRUCTURE.md)，这里只列模块。
 
 - `shared`：公共界面、业务代码、平台接口和共享测试。
 - `androidApp`：Android 入口，最低 Android 7.0 / API 24。
