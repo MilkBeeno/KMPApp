@@ -1,0 +1,67 @@
+# KMPApp
+
+基于 Kotlin Multiplatform 和 Compose Multiplatform 的 Android、iOS、桌面端项目，包名 `com.hlc.kmpapp`。三端共享界面和业务代码，入口保持独立。
+
+## 项目结构
+
+- `shared`：公共界面、业务代码、平台接口和共享测试。
+- `androidApp`：Android 入口，最低 Android 7.0 / API 24。
+- `iosApp`：SwiftUI 宿主，支持 Apple Silicon 模拟器和 ARM64 真机，最低 iOS 15.3。
+- `desktopApp`：JVM 桌面入口，支持 macOS、Windows、Linux。
+- `gradle/libs.versions.toml`：统一依赖版本管理。
+
+## 环境
+
+JDK 17、Android SDK 35、IntelliJ IDEA 或 Android Studio。项目自带 Gradle 8.14.3 Wrapper，无需单独安装 Gradle。
+
+版本固定为 Kotlin 2.2.20、Compose Multiplatform 1.9.0、Android Gradle Plugin 8.10.1。版本选择参考 [Kotlin 官方兼容表](https://kotlinlang.org/docs/multiplatform/multiplatform-compatibility-guide.html)。
+
+在项目根目录创建 `local.properties`，设置本机 SDK 路径（不提交 Git）：
+
+```properties
+sdk.dir=/your/path/to/Android/sdk
+```
+
+## 运行和构建
+
+```bash
+# macOS / Linux；Windows 请使用 gradlew.bat
+./gradlew :desktopApp:run
+./gradlew :shared:jvmTest
+./gradlew :androidApp:assembleDebug
+./gradlew :desktopApp:createDistributable
+```
+
+Android APK 位于 `androidApp/build/outputs/apk/debug/androidApp-debug.apk`。连接设备或启动模拟器后：
+
+```bash
+./gradlew :androidApp:installDebug
+adb shell am start -n com.hlc.kmpapp/.MainActivity
+```
+
+桌面应用目录位于 `desktopApp/build/compose/binaries/main/app/`。原生安装包需在相应操作系统构建：
+
+```bash
+./gradlew :desktopApp:packageDistributionForCurrentOS
+```
+
+## iOS
+
+需要安装完整 Xcode（建议 Xcode 16.4，与 Kotlin 2.2.20 对应），选择开发者目录并完成首次启动配置：
+
+```bash
+sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+open iosApp/iosApp.xcodeproj
+```
+
+选择 `iosApp` scheme 和可用的 ARM64 模拟器运行。Xcode 构建阶段会自动调用 `:shared:embedAndSignAppleFrameworkForXcode`。真机调试需在 `iosApp/Configuration/Config.xcconfig` 填写自己的 `TEAM_ID`，并配置 Apple 签名。
+
+只有 Command Line Tools 的机器不能编译 iOS。iOS 工程已配置，但仍需在完整 Xcode 环境验证。
+
+## 持续集成
+
+GitHub Actions 在 push / pull request 时运行共享 JVM 测试、构建 Android APK，并编译桌面端。手动触发工作流可在 macOS 上编译 iOS 模拟器框架。发布签名和商店上架不包含在初始化中。
+
+## 来源
+
+iOS 宿主、应用图标和 Gradle Wrapper 基于 [Kotlin 官方 KMP 模板](https://github.com/Kotlin/KMP-App-Template)，保留 Apache 2.0 许可；构建配置与共享示例已针对本项目重新编写。
