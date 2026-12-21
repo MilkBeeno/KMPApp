@@ -18,11 +18,9 @@ internal data class KmpColors(
     val illustration: IllustrationColors,
     val border: BorderColors,
     val brand: BrandColors,
-    val chart: ChartColors,
     val community: CommunityColors,
     val contrast: ContrastColors,
     val brandExternal: BrandExternalColors,
-    val dataViz: DataVizColors,
     val icon: IconColors,
     val media: MediaColors,
     val messageBubble: MessageBubbleColors,
@@ -77,27 +75,6 @@ internal data class KmpColors(
     )
 
     @Immutable
-    internal data class ChartColors(
-        val categorical: List<Color>,
-        val diverging: ChartDivergingColors,
-        val sequential: ChartSequentialColors,
-    )
-
-    @Immutable
-    internal data class ChartDivergingColors(
-        val negative: Color,
-        val neutral: Color,
-        val positive: Color,
-    )
-
-    @Immutable
-    internal data class ChartSequentialColors(
-        val high: Color,
-        val low: Color,
-        val mid: Color,
-    )
-
-    @Immutable
     internal data class CommunityColors(
         val actionDefault: Color,
     )
@@ -125,18 +102,6 @@ internal data class KmpColors(
         val openai: Color,
         val platform: Color,
         val zhipu: Color,
-    )
-
-    @Immutable
-    internal data class DataVizColors(
-        val technicalIndicator: DataVizTechnicalIndicatorColors,
-    )
-
-    @Immutable
-    internal data class DataVizTechnicalIndicatorColors(
-        val fallback: Color,
-        val line: List<Color>,
-        val priceBadgeText: Color,
     )
 
     @Immutable
@@ -274,19 +239,6 @@ internal val KmpLightColors: KmpColors = KmpColors(
         onEmphasis = Color(0xFFFFFFFF),
         onEmphasisMuted = Color(0xFFD8D8D8),
     ),
-    chart = KmpColors.ChartColors(
-        categorical = listOf(Color(0xFF1457E8), Color(0xFF1F72E8), Color(0xFFCC8F00), Color(0xFFA855F7), Color(0xFF2EA379), Color(0xFFDC3A48), Color(0xFF06B6D4), Color(0xFFF97316), Color(0xFFEC4899)),
-        diverging = KmpColors.ChartDivergingColors(
-            negative = Color(0xFFDC3A48),
-            neutral = Color(0xFF8C8C8C),
-            positive = Color(0xFF2EA379),
-        ),
-        sequential = KmpColors.ChartSequentialColors(
-            high = Color(0xFF0037AF),
-            low = Color(0xFFDCE8FF),
-            mid = Color(0xFF1457E8),
-        ),
-    ),
     community = KmpColors.CommunityColors(
         actionDefault = Color(0xFF5A666C),
     ),
@@ -306,13 +258,6 @@ internal val KmpLightColors: KmpColors = KmpColors(
             openai = Color(0xFF2EA379),
             platform = Color(0xFF1457E8),
             zhipu = Color(0xFFA855F7),
-        ),
-    ),
-    dataViz = KmpColors.DataVizColors(
-        technicalIndicator = KmpColors.DataVizTechnicalIndicatorColors(
-            fallback = Color(0xFF8C8C8C),
-            line = listOf(Color(0xFFCC8F00), Color(0xFF1F72E8), Color(0xFFA855F7)),
-            priceBadgeText = Color(0xFFFFFFFF),
         ),
     ),
     icon = KmpColors.IconColors(
@@ -456,19 +401,6 @@ internal val KmpDarkColors: KmpColors = KmpColors(
         onEmphasis = Color(0xFFFFFFFF),
         onEmphasisMuted = Color(0xFFD8D8D8),
     ),
-    chart = KmpColors.ChartColors(
-        categorical = listOf(Color(0xFF1457E8), Color(0xFF1F72E8), Color(0xFFCC8F00), Color(0xFFA855F7), Color(0xFF2EA379), Color(0xFFDC3A48), Color(0xFF06B6D4), Color(0xFFF97316), Color(0xFFEC4899)),
-        diverging = KmpColors.ChartDivergingColors(
-            negative = Color(0xFFDC3A48),
-            neutral = Color(0xFF8C8C8C),
-            positive = Color(0xFF2EA379),
-        ),
-        sequential = KmpColors.ChartSequentialColors(
-            high = Color(0xFF8EB4FC),
-            low = Color(0xFF02113C),
-            mid = Color(0xFF1457E8),
-        ),
-    ),
     community = KmpColors.CommunityColors(
         actionDefault = Color(0xFFBDBDBD),
     ),
@@ -488,13 +420,6 @@ internal val KmpDarkColors: KmpColors = KmpColors(
             openai = Color(0xFF2EA379),
             platform = Color(0xFF1457E8),
             zhipu = Color(0xFFA855F7),
-        ),
-    ),
-    dataViz = KmpColors.DataVizColors(
-        technicalIndicator = KmpColors.DataVizTechnicalIndicatorColors(
-            fallback = Color(0xFF8C8C8C),
-            line = listOf(Color(0xFFCC8F00), Color(0xFF1F72E8), Color(0xFFA855F7)),
-            priceBadgeText = Color(0xFFFFFFFF),
         ),
     ),
     icon = KmpColors.IconColors(

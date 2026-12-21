@@ -42,29 +42,6 @@
         "onEmphasis": "#FFFFFF",
         "onEmphasisMuted": "#D8D8D8"
       },
-      "chart": {
-        "categorical": [
-          "#1457E8",
-          "#1F72E8",
-          "#CC8F00",
-          "#A855F7",
-          "#2EA379",
-          "#DC3A48",
-          "#06B6D4",
-          "#F97316",
-          "#EC4899"
-        ],
-        "diverging": {
-          "negative": "#DC3A48",
-          "neutral": "#8C8C8C",
-          "positive": "#2EA379"
-        },
-        "sequential": {
-          "high": "#0037AF",
-          "low": "#DCE8FF",
-          "mid": "#1457E8"
-        }
-      },
       "community": {
         "actionDefault": "#5A666C"
       },
@@ -84,17 +61,6 @@
           "openai": "#2EA379",
           "platform": "#1457E8",
           "zhipu": "#A855F7"
-        }
-      },
-      "dataViz": {
-        "technicalIndicator": {
-          "fallback": "#8C8C8C",
-          "line": [
-            "#CC8F00",
-            "#1F72E8",
-            "#A855F7"
-          ],
-          "priceBadgeText": "#FFFFFF"
         }
       },
       "icon": {
@@ -236,29 +202,6 @@
         "onEmphasis": "#FFFFFF",
         "onEmphasisMuted": "#D8D8D8"
       },
-      "chart": {
-        "categorical": [
-          "#1457E8",
-          "#1F72E8",
-          "#CC8F00",
-          "#A855F7",
-          "#2EA379",
-          "#DC3A48",
-          "#06B6D4",
-          "#F97316",
-          "#EC4899"
-        ],
-        "diverging": {
-          "negative": "#DC3A48",
-          "neutral": "#8C8C8C",
-          "positive": "#2EA379"
-        },
-        "sequential": {
-          "high": "#8EB4FC",
-          "low": "#02113C",
-          "mid": "#1457E8"
-        }
-      },
       "community": {
         "actionDefault": "#BDBDBD"
       },
@@ -278,17 +221,6 @@
           "openai": "#2EA379",
           "platform": "#1457E8",
           "zhipu": "#A855F7"
-        }
-      },
-      "dataViz": {
-        "technicalIndicator": {
-          "fallback": "#8C8C8C",
-          "line": [
-            "#CC8F00",
-            "#1F72E8",
-            "#A855F7"
-          ],
-          "priceBadgeText": "#FFFFFF"
         }
       },
       "icon": {
@@ -1108,30 +1040,6 @@
       "lineHeight": 20,
       "fontWeight": 500,
       "letterSpacing": 0
-    }
-  },
-  "chartTypography": {
-    "chartLegend": {
-      "fontSize": 12,
-      "fontWeight": 500
-    },
-    "chartTick": {
-      "fontSize": 12
-    },
-    "chartAxisLabel": {
-      "fontSize": 10
-    },
-    "chartOverlayLabel": {
-      "fontSize": 10,
-      "fontWeight": 500
-    },
-    "chartBadge": {
-      "fontSize": 12,
-      "fontWeight": 700
-    },
-    "chartTooltipValue": {
-      "fontSize": 12,
-      "fontWeight": 500
     }
   }
 }

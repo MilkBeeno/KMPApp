@@ -301,13 +301,6 @@ def gen_typography(t: dict) -> str:
     out.append("    lineHeightStyle = KmpLineHeightStyle,")
     out.append(")")
     out.append("")
-    out.append("/** 图表排版 token。 */")
-    out.append(f"{VIS} object KmpChartTypography {{")
-    for k, s in t["chartTypography"].items():
-        w = f", fontWeight = FontWeight({int(s['fontWeight'])})" if "fontWeight" in s else ""
-        out.append(f"    val {ident(k)}: TextStyle = TextStyle(fontSize = {num(s['fontSize'])}.sp{w})")
-    out.append("}")
-    out.append("")
     return "\n".join(out)
 
 

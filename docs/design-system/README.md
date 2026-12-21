@@ -68,7 +68,7 @@ token 分三层，业务和组件只能使用语义层和组件层：
 | `status.{success,warning,danger,info}.{solid,onSolid,bg}` | 状态 |
 | `icon.*` | 图标色（也是 outline / 小字场景的状态色） |
 | `overlay.*`、`media.control.*`、`contrast.*` | 遮罩、媒体按钮、固定黑白 / 反色表面 |
-| `chart.*`、`dataViz.*`、`accent.*`、`illustration.*` | 图表、指标、点缀、插画 |
+| `accent.*`、`illustration.*` | 点缀、插画 |
 
 ### 2.2 间距 `KmpSpace`（4pt Grid）
 

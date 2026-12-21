@@ -127,13 +127,3 @@ private fun kmpTextStyle(
     letterSpacing = letterSpacing.sp,
     lineHeightStyle = KmpLineHeightStyle,
 )
-
-/** 图表排版 token。 */
-internal object KmpChartTypography {
-    val chartLegend: TextStyle = TextStyle(fontSize = 12.sp, fontWeight = FontWeight(500))
-    val chartTick: TextStyle = TextStyle(fontSize = 12.sp)
-    val chartAxisLabel: TextStyle = TextStyle(fontSize = 10.sp)
-    val chartOverlayLabel: TextStyle = TextStyle(fontSize = 10.sp, fontWeight = FontWeight(500))
-    val chartBadge: TextStyle = TextStyle(fontSize = 12.sp, fontWeight = FontWeight(700))
-    val chartTooltipValue: TextStyle = TextStyle(fontSize = 12.sp, fontWeight = FontWeight(500))
-}
