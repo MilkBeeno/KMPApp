@@ -1,0 +1,1197 @@
+{
+  "description": "Cellor 设计 token（语义层）。修改后运行 generate_cellor_tokens.py 生成 Kotlin。",
+  "color": {
+    "light": {
+      "accent": {
+        "blue": {
+          "onSolid": "#FFFFFF",
+          "solid": "#1F72E8"
+        },
+        "cyan": {
+          "onSolid": "#FFFFFF",
+          "solid": "#06B6D4"
+        },
+        "purple": {
+          "onSolid": "#FFFFFF",
+          "solid": "#A855F7"
+        }
+      },
+      "illustration": {
+        "accent": "#1F72E8",
+        "ink": "#242424",
+        "neutral": "#E5E5E5",
+        "highlight": "#FFFFFF",
+        "warm": "#F5B91F",
+        "positive": "#00BF50",
+        "negative": "#DC3A48",
+        "onSolid": "#FFFFFF"
+      },
+      "border": {
+        "secondaryButton": "#D8DADD",
+        "default": "#E5E6E8",
+        "focus": "#333333",
+        "strong": "#BDBFC3",
+        "subtle": "#F0F1F2"
+      },
+      "brand": {
+        "bg": "#F0F5FF",
+        "border": "#BAD2FD",
+        "onSolid": "#FFFFFF",
+        "solid": "#1457E8",
+        "emphasis": "#022B8A",
+        "onEmphasis": "#FFFFFF",
+        "onEmphasisMuted": "#D8D8D8"
+      },
+      "chart": {
+        "categorical": [
+          "#1457E8",
+          "#1F72E8",
+          "#CC8F00",
+          "#A855F7",
+          "#2EA379",
+          "#DC3A48",
+          "#06B6D4",
+          "#F97316",
+          "#EC4899"
+        ],
+        "diverging": {
+          "negative": "#DC3A48",
+          "neutral": "#8C8C8C",
+          "positive": "#2EA379"
+        },
+        "sequential": {
+          "high": "#0037AF",
+          "low": "#DCE8FF",
+          "mid": "#1457E8"
+        }
+      },
+      "community": {
+        "actionDefault": "#5A666C"
+      },
+      "contrast": {
+        "black": "#000000",
+        "inverseSurface": "#000000",
+        "onInverseSurface": "#FFFFFF",
+        "onSolid": "#FFFFFF",
+        "transparent": "transparent",
+        "white": "#FFFFFF"
+      },
+      "brandExternal": {
+        "aiProvider": {
+          "anthropic": "#F97316",
+          "deepseek": "#06B6D4",
+          "google": "#1F72E8",
+          "openai": "#2EA379",
+          "platform": "#1457E8",
+          "zhipu": "#A855F7"
+        }
+      },
+      "dataViz": {
+        "technicalIndicator": {
+          "candle": {
+            "buy": "#2EA379",
+            "sell": "#DC3A48"
+          },
+          "fallback": "#8C8C8C",
+          "line": [
+            "#CC8F00",
+            "#1F72E8",
+            "#A855F7"
+          ],
+          "priceBadgeText": "#FFFFFF"
+        }
+      },
+      "icon": {
+        "danger": "#C52231",
+        "disabled": "#BDBDBD",
+        "info": "#2563EB",
+        "inverse": "#FFFFFF",
+        "primary": "#242424",
+        "secondary": "#4D4D4D",
+        "success": "#1B6D52",
+        "tertiary": "#8C8C8C",
+        "warning": "#7A5600"
+      },
+      "market": {
+        "down": {
+          "bg": "#FEF2F3",
+          "border": "#FCCDD2",
+          "fill": "#DC3A48",
+          "onFill": "#FFFFFF",
+          "onSolid": "#FFFFFF",
+          "solid": "#DC3A48",
+          "text": "#C52231"
+        },
+        "up": {
+          "bg": "#ECFDF4",
+          "border": "#A7F3C7",
+          "fill": "#0EB862",
+          "onFill": "#FFFFFF",
+          "onSolid": "#FFFFFF",
+          "solid": "#0EB862",
+          "text": "#1B6D52"
+        }
+      },
+      "media": {
+        "control": {
+          "default": {
+            "background": "rgba(0, 0, 0, 0.333)",
+            "border": "rgba(255, 255, 255, 0.094)",
+            "foreground": "#FFFFFF"
+          },
+          "inverse": {
+            "background": "rgba(255, 255, 255, 0.333)",
+            "border": "rgba(0, 0, 0, 0.071)",
+            "foreground": "#000000"
+          }
+        }
+      },
+      "messageBubble": {
+        "outgoingBackground": "#D1E3FF"
+      },
+      "overlay": {
+        "backdrop": "rgba(26, 26, 26, 0.4)",
+        "black": {
+          "muted": "rgba(0, 0, 0, 0.094)",
+          "scrim": "rgba(0, 0, 0, 0.4)",
+          "strong": "rgba(0, 0, 0, 0.333)",
+          "subtle": "rgba(0, 0, 0, 0.071)"
+        },
+        "brand": {
+          "muted": "rgba(20, 87, 232, 0.094)",
+          "scrim": "rgba(20, 87, 232, 0.4)",
+          "strong": "rgba(20, 87, 232, 0.333)",
+          "subtle": "rgba(20, 87, 232, 0.071)"
+        },
+        "inverse": {
+          "muted": "rgba(0, 0, 0, 0.094)",
+          "scrim": "rgba(0, 0, 0, 0.4)",
+          "strong": "rgba(0, 0, 0, 0.333)",
+          "subtle": "rgba(0, 0, 0, 0.071)"
+        },
+        "scrim": "rgba(26, 26, 26, 0.502)",
+        "white": {
+          "muted": "rgba(255, 255, 255, 0.094)",
+          "scrim": "rgba(255, 255, 255, 0.4)",
+          "strong": "rgba(255, 255, 255, 0.333)",
+          "subtle": "rgba(255, 255, 255, 0.071)"
+        }
+      },
+      "status": {
+        "danger": {
+          "bg": "#FEF2F3",
+          "onSolid": "#FFFFFF",
+          "solid": "#C52231"
+        },
+        "info": {
+          "bg": "#EFF6FF",
+          "onSolid": "#FFFFFF",
+          "solid": "#2563EB"
+        },
+        "success": {
+          "bg": "#ECFDF4",
+          "onSolid": "#000000",
+          "solid": "#2EA379"
+        },
+        "warning": {
+          "bg": "#FFF9E6",
+          "onSolid": "#000000",
+          "solid": "#CC8F00"
+        }
+      },
+      "text": {
+        "onFeedback": "#FFFFFF",
+        "disabled": "#BDBDBD",
+        "inverse": "#FFFFFF",
+        "link": "#1F72E8",
+        "primary": "#242424",
+        "secondary": "#4D4D4D",
+        "tertiary": "#8C8C8C"
+      },
+      "surface": {
+        "feedback": "#242424",
+        "toast": "#333333",
+        "base": "#FFFFFF",
+        "canvas": "#F0F1F2",
+        "disabled": "#E5E6E8",
+        "panel": "#FFFFFF",
+        "raised": "#F7F8F8",
+        "subtle": "#F0F1F2"
+      }
+    },
+    "dark": {
+      "accent": {
+        "blue": {
+          "onSolid": "#FFFFFF",
+          "solid": "#1F72E8"
+        },
+        "cyan": {
+          "onSolid": "#FFFFFF",
+          "solid": "#06B6D4"
+        },
+        "purple": {
+          "onSolid": "#FFFFFF",
+          "solid": "#A855F7"
+        }
+      },
+      "illustration": {
+        "accent": "#1F72E8",
+        "ink": "#F7F7F7",
+        "neutral": "#333333",
+        "highlight": "#4D4D4D",
+        "warm": "#F5B91F",
+        "positive": "#00BF50",
+        "negative": "#DC3A48",
+        "onSolid": "#FFFFFF"
+      },
+      "border": {
+        "secondaryButton": "#5C606A",
+        "default": "#34363D",
+        "focus": "#8C8C8C",
+        "strong": "#5C606A",
+        "subtle": "#24262B"
+      },
+      "brand": {
+        "bg": "#02113C",
+        "border": "#0037AF",
+        "onSolid": "#FFFFFF",
+        "solid": "#336FEB",
+        "emphasis": "#022B8A",
+        "onEmphasis": "#FFFFFF",
+        "onEmphasisMuted": "#D8D8D8"
+      },
+      "chart": {
+        "categorical": [
+          "#1457E8",
+          "#1F72E8",
+          "#CC8F00",
+          "#A855F7",
+          "#2EA379",
+          "#DC3A48",
+          "#06B6D4",
+          "#F97316",
+          "#EC4899"
+        ],
+        "diverging": {
+          "negative": "#DC3A48",
+          "neutral": "#8C8C8C",
+          "positive": "#2EA379"
+        },
+        "sequential": {
+          "high": "#8EB4FC",
+          "low": "#02113C",
+          "mid": "#1457E8"
+        }
+      },
+      "community": {
+        "actionDefault": "#BDBDBD"
+      },
+      "contrast": {
+        "black": "#000000",
+        "inverseSurface": "#FFFFFF",
+        "onInverseSurface": "#000000",
+        "onSolid": "#FFFFFF",
+        "transparent": "transparent",
+        "white": "#FFFFFF"
+      },
+      "brandExternal": {
+        "aiProvider": {
+          "anthropic": "#F97316",
+          "deepseek": "#06B6D4",
+          "google": "#1F72E8",
+          "openai": "#2EA379",
+          "platform": "#1457E8",
+          "zhipu": "#A855F7"
+        }
+      },
+      "dataViz": {
+        "technicalIndicator": {
+          "candle": {
+            "buy": "#2EA379",
+            "sell": "#DC3A48"
+          },
+          "fallback": "#8C8C8C",
+          "line": [
+            "#CC8F00",
+            "#1F72E8",
+            "#A855F7"
+          ],
+          "priceBadgeText": "#FFFFFF"
+        }
+      },
+      "icon": {
+        "danger": "#F16F7B",
+        "disabled": "#8C8C8C",
+        "info": "#60A5FA",
+        "inverse": "#FFFFFF",
+        "primary": "#F7F7F7",
+        "secondary": "#D8D8D8",
+        "success": "#3CCB8C",
+        "tertiary": "#BDBDBD",
+        "warning": "#F5B91F"
+      },
+      "market": {
+        "down": {
+          "bg": "#430A10",
+          "border": "#A61B28",
+          "fill": "#DC3A48",
+          "onFill": "#FFFFFF",
+          "onSolid": "#FFFFFF",
+          "solid": "#DC3A48",
+          "text": "#F16F7B"
+        },
+        "up": {
+          "bg": "#0A2A22",
+          "border": "#1B6D52",
+          "fill": "#0EB862",
+          "onFill": "#FFFFFF",
+          "onSolid": "#FFFFFF",
+          "solid": "#0EB862",
+          "text": "#3CCB8C"
+        }
+      },
+      "media": {
+        "control": {
+          "default": {
+            "background": "rgba(0, 0, 0, 0.333)",
+            "border": "rgba(255, 255, 255, 0.094)",
+            "foreground": "#FFFFFF"
+          },
+          "inverse": {
+            "background": "rgba(255, 255, 255, 0.333)",
+            "border": "rgba(0, 0, 0, 0.071)",
+            "foreground": "#000000"
+          }
+        }
+      },
+      "messageBubble": {
+        "outgoingBackground": "#172554"
+      },
+      "overlay": {
+        "backdrop": "rgba(0, 0, 0, 0.6)",
+        "black": {
+          "muted": "rgba(0, 0, 0, 0.094)",
+          "scrim": "rgba(0, 0, 0, 0.4)",
+          "strong": "rgba(0, 0, 0, 0.333)",
+          "subtle": "rgba(0, 0, 0, 0.071)"
+        },
+        "brand": {
+          "muted": "rgba(20, 87, 232, 0.094)",
+          "scrim": "rgba(20, 87, 232, 0.4)",
+          "strong": "rgba(20, 87, 232, 0.333)",
+          "subtle": "rgba(20, 87, 232, 0.071)"
+        },
+        "inverse": {
+          "muted": "rgba(255, 255, 255, 0.094)",
+          "scrim": "rgba(255, 255, 255, 0.4)",
+          "strong": "rgba(255, 255, 255, 0.333)",
+          "subtle": "rgba(255, 255, 255, 0.071)"
+        },
+        "scrim": "rgba(0, 0, 0, 0.8)",
+        "white": {
+          "muted": "rgba(255, 255, 255, 0.094)",
+          "scrim": "rgba(255, 255, 255, 0.4)",
+          "strong": "rgba(255, 255, 255, 0.333)",
+          "subtle": "rgba(255, 255, 255, 0.071)"
+        }
+      },
+      "status": {
+        "danger": {
+          "bg": "#430A10",
+          "onSolid": "#FFFFFF",
+          "solid": "#C52231"
+        },
+        "info": {
+          "bg": "#172554",
+          "onSolid": "#000000",
+          "solid": "#60A5FA"
+        },
+        "success": {
+          "bg": "#0A2A22",
+          "onSolid": "#000000",
+          "solid": "#3CCB8C"
+        },
+        "warning": {
+          "bg": "#1F1600",
+          "onSolid": "#000000",
+          "solid": "#F5B91F"
+        }
+      },
+      "text": {
+        "onFeedback": "#FFFFFF",
+        "disabled": "#8C8C8C",
+        "inverse": "#FFFFFF",
+        "link": "#1F72E8",
+        "primary": "#F7F7F7",
+        "secondary": "#D8D8D8",
+        "tertiary": "#BDBDBD"
+      },
+      "surface": {
+        "feedback": "#34363D",
+        "toast": "#34363D",
+        "base": "#000000",
+        "canvas": "#000000",
+        "disabled": "#292B31",
+        "panel": "#1A1B1E",
+        "raised": "#222328",
+        "subtle": "#2A2C32"
+      }
+    }
+  },
+  "shadow": {
+    "light": {
+      "none": [],
+      "card": [
+        {
+          "offsetX": 0.0,
+          "offsetY": 4.0,
+          "blur": 12.0,
+          "color": "rgba(2,6,23,0.08)"
+        }
+      ],
+      "popover": [
+        {
+          "offsetX": 0.0,
+          "offsetY": 8.0,
+          "blur": 24.0,
+          "color": "rgba(2,6,23,0.12)"
+        }
+      ],
+      "drawer": [
+        {
+          "offsetX": 0.0,
+          "offsetY": 16.0,
+          "blur": 48.0,
+          "color": "rgba(2,6,23,0.18)"
+        }
+      ],
+      "modal": [
+        {
+          "offsetX": 0.0,
+          "offsetY": 24.0,
+          "blur": 64.0,
+          "color": "rgba(2,6,23,0.24)"
+        },
+        {
+          "offsetX": 0.0,
+          "offsetY": 8.0,
+          "blur": 24.0,
+          "color": "rgba(2,6,23,0.12)"
+        }
+      ]
+    },
+    "dark": {
+      "none": [],
+      "card": [
+        {
+          "offsetX": 0.0,
+          "offsetY": 4.0,
+          "blur": 16.0,
+          "color": "rgba(0,0,0,0.32)"
+        }
+      ],
+      "popover": [
+        {
+          "offsetX": 0.0,
+          "offsetY": 12.0,
+          "blur": 32.0,
+          "color": "rgba(0,0,0,0.48)"
+        }
+      ],
+      "drawer": [
+        {
+          "offsetX": 0.0,
+          "offsetY": 20.0,
+          "blur": 56.0,
+          "color": "rgba(0,0,0,0.64)"
+        }
+      ],
+      "modal": [
+        {
+          "offsetX": 0.0,
+          "offsetY": 24.0,
+          "blur": 80.0,
+          "color": "rgba(0,0,0,0.64)"
+        },
+        {
+          "offsetX": 0.0,
+          "offsetY": 8.0,
+          "blur": 32.0,
+          "color": "rgba(0,0,0,0.48)"
+        }
+      ]
+    }
+  },
+  "space": {
+    "none": 0,
+    "page": {
+      "padding": {
+        "x": {
+          "sm": 12,
+          "md": 16,
+          "lg": 20
+        },
+        "y": {
+          "sm": 12,
+          "md": 16,
+          "lg": 24
+        }
+      },
+      "reading": {
+        "bottom": 24
+      }
+    },
+    "inset": {
+      "xxs": 4,
+      "xs": 8,
+      "sm": 12,
+      "md": 16,
+      "lg": 24,
+      "xl": 32
+    },
+    "stack": {
+      "xxs": 2,
+      "xs": 4,
+      "sm": 8,
+      "md": 12,
+      "lg": 16,
+      "xl": 24,
+      "2xl": 32
+    },
+    "inline": {
+      "xs": 4,
+      "sm": 8,
+      "md": 12,
+      "lg": 16,
+      "tab": 24,
+      "xl": 24
+    },
+    "section": {
+      "sm": 16,
+      "md": 24,
+      "lg": 32,
+      "xl": 40
+    }
+  },
+  "radius": {
+    "none": 0,
+    "xxs": 2,
+    "xs": 4,
+    "sm": 8,
+    "input": 8,
+    "control": 8,
+    "md": 12,
+    "card": 16,
+    "lg": 16,
+    "button": 999,
+    "circle": 999,
+    "modal": 16,
+    "panel": 16,
+    "pill": 999,
+    "search": 999,
+    "xl": 24,
+    "sheet": 24,
+    "full": 999
+  },
+  "lineWidth": {
+    "none": 0,
+    "divider": 0.5,
+    "border": 1,
+    "icon": 1.5,
+    "iconActive": 2.2,
+    "selected": 2
+  },
+  "size": {
+    "button": {
+      "icon": 40,
+      "xs": 32,
+      "sm": 40,
+      "md": 48,
+      "lg": 56,
+      "minHeight": 48,
+      "textMinTouch": 40
+    },
+    "control": {
+      "xs": 32,
+      "sm": 40,
+      "md": 48,
+      "lg": 56
+    },
+    "form": {
+      "field": {
+        "xs": 24,
+        "sm": 32,
+        "md": 40,
+        "lg": 56
+      },
+      "icon": {
+        "xs": 12,
+        "sm": 16,
+        "md": 20,
+        "lg": 24
+      }
+    },
+    "icon": {
+      "nano": 8,
+      "micro": 12,
+      "mini": 12,
+      "xs": 16,
+      "sm": 20,
+      "md": 24,
+      "lg": 32,
+      "xl": 40,
+      "xxl": 48,
+      "display": 64,
+      "header": 24,
+      "fundAction": 24,
+      "fundActionBox": 40
+    },
+    "iconSurface": {
+      "micro": 20,
+      "xs": 28,
+      "sm": 32,
+      "md": 40,
+      "lg": 48,
+      "xl": 64
+    },
+    "input": {
+      "authOtpCellHeight": 52,
+      "authOtpCellWidth": 40,
+      "badgeSm": 18,
+      "contentMinHeight": 46,
+      "countryBadge": 30,
+      "countryDialWidth": 52,
+      "countryRowMinHeight": 58,
+      "countrySearchMinHeight": 42,
+      "floatingMinHeight": 58,
+      "hiddenInput": 1,
+      "largeContentMinHeight": 54,
+      "largeFloatingMinHeight": 66,
+      "multilineContentMinHeight": 92,
+      "multilineMinHeight": 118,
+      "phoneChipMinHeight": 58,
+      "richTextContentMinHeight": 134,
+      "richTextMinHeight": 160,
+      "singleLineMinHeight": 58,
+      "uploadFieldMinHeight": 152
+    },
+    "card": {
+      "mediaLg": 96,
+      "mediaMd": 64,
+      "mediaSm": 48,
+      "minHeight": 56
+    },
+    "sheet": {
+      "handleHeight": 4,
+      "handleWidth": 48,
+      "headerHeight": 48,
+      "minHeight": 200,
+      "topReservedSpace": 24,
+      "topSafeGap": 48,
+      "tradeHeaderMinHeight": 76
+    },
+    "menu": {
+      "descriptiveRowMinHeight": 84,
+      "rowMinHeight": 48
+    },
+    "listItem": {
+      "chevron": 16,
+      "compactMinHeight": 48,
+      "descriptiveMinHeight": 84,
+      "leadingIcon": 22,
+      "minHeight": 56,
+      "trailingIcon": 24
+    },
+    "emptyState": {
+      "illustration": 100,
+      "minHeight": 280
+    },
+    "tag": {
+      "barMinHeight": 6,
+      "chipMinHeight": 34,
+      "mdMinHeight": 30,
+      "smMinHeight": 24,
+      "xsMinHeight": 16
+    },
+    "avatar": {
+      "xs": 24,
+      "sm": 32,
+      "md": 40,
+      "lg": 48,
+      "xl": 56,
+      "2xl": 64,
+      "2xl+": 72,
+      "3xl": 80,
+      "4xl": 96,
+      "5xl": 120,
+      "6xl": 160
+    },
+    "badge": {
+      "dot": 8,
+      "dotSm": 8,
+      "countMinWidthSm": 16,
+      "countHeightSm": 16,
+      "countMinWidth": 20,
+      "countHeight": 20
+    },
+    "progress": {
+      "trackSm": 4,
+      "trackMd": 6,
+      "trackLg": 8,
+      "ringSm": 36,
+      "ringMd": 52,
+      "ringLg": 72,
+      "ringInline": 40,
+      "ringStroke": 4,
+      "ringStrokeLg": 6,
+      "ringStrokeThin": 2
+    },
+    "skeleton": {
+      "cardHeight": 70,
+      "lineHeight": 12,
+      "titleHeight": 16
+    },
+    "radio": {
+      "md": 20,
+      "sm": 16,
+      "dotMd": 10,
+      "dotSm": 8
+    },
+    "slider": {
+      "trackHeight": 4,
+      "thumb": 24,
+      "thumbSm": 20
+    },
+    "touch": {
+      "min": 40
+    },
+    "indicator": {
+      "dotMd": 12,
+      "dotSm": 8
+    },
+    "visualDot": {
+      "lg": 10,
+      "md": 8,
+      "sm": 7,
+      "xs": 6,
+      "xxs": 5
+    },
+    "tab": {
+      "barHeight": 68,
+      "icon": 20,
+      "indicatorHeight": 2,
+      "indicatorWidth": 30,
+      "itemMinHeight": 44,
+      "paddingBottom": 7,
+      "paddingTop": 6,
+      "pillMinHeight": 40,
+      "underlineMinHeight": 56
+    },
+    "bottomBar": {
+      "fallbackMeasuredHeight": 70,
+      "icon": 24,
+      "iconOnlyHeight": 56,
+      "iconOnlyIcon": 28,
+      "iconContainer": 32,
+      "indicatorHeight": 3,
+      "minHeight": 68,
+      "paddingBottomMin": 4
+    },
+    "stickyFooter": {
+      "contentInset": 160,
+      "keyboardContentInset": 96,
+      "minButtonHeight": 56
+    },
+    "safeAreaLayout": {
+      "androidTopMin": 24,
+      "contentReadingGap": 24,
+      "iosBottomMin": 34,
+      "iosTopMin": 44,
+      "sheetTopGap": 48,
+      "stickyFooterBottomGap": 24
+    }
+  },
+  "opacity": {
+    "disabled": 0.4,
+    "dragging": 0.8,
+    "hidden": 0,
+    "hover": 0.08,
+    "loading": 0.6,
+    "pressed": 0.12,
+    "visible": 1
+  },
+  "zIndex": {
+    "base": 0,
+    "raised": 1,
+    "sticky": 20,
+    "devOverlay": 50,
+    "bottomSheetBackdrop": 1000,
+    "bottomSheet": 1001,
+    "webSelect": 1050,
+    "modalStack": 1100,
+    "modalQueue": 1200,
+    "toast": 10000
+  },
+  "breakpoint": {
+    "desktop": 1024,
+    "mobile": 360,
+    "tablet": 768,
+    "wide": 1280
+  },
+  "component": {
+    "actionButton": {
+      "radiusBySize": {
+        "xs": 8,
+        "sm": 8,
+        "md": 12,
+        "lg": 12
+      }
+    },
+    "card": {
+      "radius": 8,
+      "paddingBySize": {
+        "sm": {
+          "x": 8,
+          "y": 8
+        },
+        "md": {
+          "x": 12,
+          "y": 12
+        }
+      }
+    },
+    "filterDropdown": {
+      "radius": 8,
+      "paddingX": 8,
+      "paddingY": 4
+    },
+    "segmentedTabs": {
+      "railPadding": 4,
+      "itemGap": 4
+    },
+    "toast": {
+      "radius": 12,
+      "iconRadius": 999
+    }
+  },
+  "easing": {
+    "linear": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "standard": [
+      0.2,
+      0,
+      0,
+      1
+    ],
+    "enter": [
+      0,
+      0,
+      0.2,
+      1
+    ],
+    "exit": [
+      0.4,
+      0,
+      1,
+      1
+    ]
+  },
+  "motion": {
+    "instant": {
+      "duration": 0,
+      "easing": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    "fast": {
+      "duration": 150,
+      "easing": [
+        0.2,
+        0,
+        0,
+        1
+      ]
+    },
+    "default": {
+      "duration": 200,
+      "easing": [
+        0.2,
+        0,
+        0,
+        1
+      ]
+    },
+    "slow": {
+      "duration": 300,
+      "easing": [
+        0.2,
+        0,
+        0,
+        1
+      ]
+    },
+    "overlay": {
+      "enter": {
+        "duration": 200,
+        "easing": [
+          0,
+          0,
+          0.2,
+          1
+        ]
+      },
+      "exit": {
+        "duration": 150,
+        "easing": [
+          0.4,
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    "surface": {
+      "enter": {
+        "duration": 250,
+        "easing": [
+          0,
+          0,
+          0.2,
+          1
+        ]
+      },
+      "exit": {
+        "duration": 200,
+        "easing": [
+          0.4,
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    "drawer": {
+      "enter": {
+        "duration": 300,
+        "easing": [
+          0,
+          0,
+          0.2,
+          1
+        ]
+      },
+      "exit": {
+        "duration": 250,
+        "easing": [
+          0.4,
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    "toast": {
+      "enter": {
+        "duration": 200,
+        "easing": [
+          0,
+          0,
+          0.2,
+          1
+        ]
+      },
+      "exit": {
+        "duration": 150,
+        "easing": [
+          0.4,
+          0,
+          1,
+          1
+        ]
+      }
+    }
+  },
+  "typography": {
+    "display": {
+      "lg": {
+        "fontFamily": "sans",
+        "fontSize": 40,
+        "lineHeight": 52,
+        "fontWeight": 700,
+        "letterSpacing": -0.4
+      },
+      "md": {
+        "fontFamily": "sans",
+        "fontSize": 32,
+        "lineHeight": 44,
+        "fontWeight": 700,
+        "letterSpacing": -0.32
+      },
+      "sm": {
+        "fontFamily": "sans",
+        "fontSize": 28,
+        "lineHeight": 36,
+        "fontWeight": 700,
+        "letterSpacing": -0.28
+      }
+    },
+    "title": {
+      "xl": {
+        "fontFamily": "sans",
+        "fontSize": 24,
+        "lineHeight": 32,
+        "fontWeight": 700,
+        "letterSpacing": 0
+      },
+      "lg": {
+        "fontFamily": "sans",
+        "fontSize": 20,
+        "lineHeight": 28,
+        "fontWeight": 500,
+        "letterSpacing": 0
+      },
+      "md": {
+        "fontFamily": "sans",
+        "fontSize": 16,
+        "lineHeight": 22,
+        "fontWeight": 500,
+        "letterSpacing": 0
+      },
+      "sm": {
+        "fontFamily": "sans",
+        "fontSize": 14,
+        "lineHeight": 20,
+        "fontWeight": 500,
+        "letterSpacing": 0
+      }
+    },
+    "body": {
+      "xl": {
+        "fontFamily": "sans",
+        "fontSize": 18,
+        "lineHeight": 28,
+        "fontWeight": 400,
+        "letterSpacing": 0
+      },
+      "lg": {
+        "fontFamily": "sans",
+        "fontSize": 16,
+        "lineHeight": 24,
+        "fontWeight": 400,
+        "letterSpacing": 0
+      },
+      "md": {
+        "fontFamily": "sans",
+        "fontSize": 14,
+        "lineHeight": 20,
+        "fontWeight": 400,
+        "letterSpacing": 0
+      },
+      "sm": {
+        "fontFamily": "sans",
+        "fontSize": 12,
+        "lineHeight": 16,
+        "fontWeight": 400,
+        "letterSpacing": 0
+      }
+    },
+    "label": {
+      "lg": {
+        "fontFamily": "sans",
+        "fontSize": 14,
+        "lineHeight": 20,
+        "fontWeight": 500,
+        "letterSpacing": 0
+      },
+      "md": {
+        "fontFamily": "sans",
+        "fontSize": 12,
+        "lineHeight": 16,
+        "fontWeight": 500,
+        "letterSpacing": 0
+      }
+    },
+    "button": {
+      "sm": {
+        "fontFamily": "sans",
+        "fontSize": 12,
+        "lineHeight": 16,
+        "fontWeight": 500,
+        "letterSpacing": 0
+      },
+      "md": {
+        "fontFamily": "sans",
+        "fontSize": 14,
+        "lineHeight": 20,
+        "fontWeight": 500,
+        "letterSpacing": 0
+      },
+      "lg": {
+        "fontFamily": "sans",
+        "fontSize": 16,
+        "lineHeight": 22,
+        "fontWeight": 500,
+        "letterSpacing": 0
+      },
+      "xl": {
+        "fontFamily": "sans",
+        "fontSize": 18,
+        "lineHeight": 24,
+        "fontWeight": 500,
+        "letterSpacing": 0
+      }
+    },
+    "caption": {
+      "fontFamily": "sans",
+      "fontSize": 12,
+      "lineHeight": 16,
+      "fontWeight": 400,
+      "letterSpacing": 0
+    },
+    "micro": {
+      "fontFamily": "sans",
+      "fontSize": 10,
+      "lineHeight": 12,
+      "fontWeight": 500,
+      "letterSpacing": 0
+    },
+    "cardTitle": {
+      "fontFamily": "sans",
+      "fontSize": 15,
+      "lineHeight": 20,
+      "fontWeight": 500,
+      "letterSpacing": 0
+    }
+  },
+  "chartTypography": {
+    "chartLegend": {
+      "fontSize": 12,
+      "fontWeight": 500
+    },
+    "chartTick": {
+      "fontSize": 12
+    },
+    "chartAxisLabel": {
+      "fontSize": 10
+    },
+    "chartOverlayLabel": {
+      "fontSize": 10,
+      "fontWeight": 500
+    },
+    "chartBadge": {
+      "fontSize": 12,
+      "fontWeight": 700
+    },
+    "chartTooltipValue": {
+      "fontSize": 12,
+      "fontWeight": 500
+    }
+  }
+}

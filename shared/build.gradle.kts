@@ -36,6 +36,7 @@ kotlin {
             implementation(compose.material3)
             api(compose.ui)
             implementation(compose.components.resources)
+            implementation(libs.compose.materialIconsCore)
             implementation(libs.compose.uiToolingPreview)
         }
         commonTest.dependencies {

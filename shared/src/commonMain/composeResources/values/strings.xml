@@ -5,4 +5,12 @@
     <string name="home_ready">Shared UI is ready</string>
     <string name="home_click_count">Clicked %1$d times</string>
     <string name="application_id">com.hlc.kmpapp</string>
+
+    <string name="design_system_entry">Design system</string>
+    <string name="design_system_title">Design system</string>
+    <string name="design_system_back">Back</string>
+    <string name="theme_mode_system">System</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
+    <string name="status_pill_remove">Remove %1$s</string>
 </resources>

@@ -15,9 +15,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.hlc.kmpapp.designsystem.components.ActionButton
+import com.hlc.kmpapp.designsystem.components.ActionButtonIntent
 import com.hlc.kmpapp.resources.Res
 import com.hlc.kmpapp.resources.app_name
 import com.hlc.kmpapp.resources.application_id
+import com.hlc.kmpapp.resources.design_system_entry
 import com.hlc.kmpapp.resources.home_click_count
 import com.hlc.kmpapp.resources.home_platform
 import com.hlc.kmpapp.resources.home_ready
@@ -30,6 +33,7 @@ internal fun HomeScreen(
     count: Int,
     platform: String,
     onIncrement: () -> Unit,
+    onOpenDesignSystem: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -56,6 +60,12 @@ internal fun HomeScreen(
                     }
                 }
             }
+            Spacer(Modifier.height(AppSpacing.MEDIUM))
+            ActionButton(
+                label = stringResource(Res.string.design_system_entry),
+                onClick = onOpenDesignSystem,
+                intent = ActionButtonIntent.Neutral,
+            )
             Spacer(Modifier.height(AppSpacing.SCREEN_PADDING))
             Text(stringResource(Res.string.application_id), style = MaterialTheme.typography.bodySmall)
         }
@@ -66,6 +76,6 @@ internal fun HomeScreen(
 @Composable
 private fun HomeScreenPreview() {
     AppTheme {
-        HomeScreen(count = 3, platform = "Android 13", onIncrement = {})
+        HomeScreen(count = 3, platform = "Android 13", onIncrement = {}, onOpenDesignSystem = {})
     }
 }
