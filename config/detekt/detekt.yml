@@ -1,0 +1,8 @@
+# 只启用项目自定义规则（shared/build.gradle.kts 关闭了 detekt 默认规则集）。
+kmp-design:
+  active: true
+  HardcodedColor:
+    active: true
+    # 生成的 token 文件是颜色值的唯一来源
+    excludes:
+      - '**/designsystem/foundation/**'

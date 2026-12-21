@@ -115,7 +115,7 @@ token 分三层，业务和组件只能使用语义层和组件层：
 
 ## 3. 规则（必须遵守）
 
-1. **只用语义 token**：组件与页面禁止写死十六进制颜色和裸 dp 数值；颜色取 `KmpTheme.colors`，尺寸取 `KmpSpace` / `KmpRadius` / `KmpSize`。
+1. **只用语义 token**：组件与页面禁止写死十六进制颜色和裸 dp 数值；颜色取 `KmpTheme.colors`，尺寸取 `KmpSpace` / `KmpRadius` / `KmpSize`。颜色这一条由 detekt 检查，见下文「规则检查」。
 2. **禁止用品牌色表达涨跌 / 盈亏**；涨跌只用 `market.*`，且不要在 `surface.feedback` 上放涨跌色文字。
 3. **实底上的前景必须用同组 `onSolid`**，不要假定永远是白色。
 4. **按钮 intent**：`Brand` 只用于关系建立、公开发布、主动沟通、交易转化；普通主操作用 `Primary`（中性黑）；次级用 `Neutral`（自动 outline）。`Ghost` 只用于图片 / 视频 / banner 上。
@@ -125,7 +125,19 @@ token 分三层，业务和组件只能使用语义层和组件层：
 8. 图标点击热区 ≥ `KmpSize.Touch.min`（40）；导航栏图标 24、热区 44。
 9. 新组件只消费语义 token，不读取业务私有主题。
 
-## 4. 组件
+## 4. 规则检查
+
+规则 1 中的颜色部分由自定义 detekt 规则 `HardcodedColor` 强制执行（`detekt-rules/` 模块，配置在 `config/detekt/detekt.yml`），CI 会运行它：
+
+```bash
+./gradlew :shared:detekt
+```
+
+会报告 `Color(0xFF…)`、`Color(red, green, blue)`、`Color.hsl/hsv(…)` 和 `Color.Red`、`Color.White` 等具名颜色；
+`Color.Transparent`、`Color.Unspecified`、`Color` 类型声明和 `copy(alpha = …)` 不受限制。
+生成的 `designsystem/foundation/` 是颜色值的唯一来源，不在检查范围内。
+
+## 5. 组件
 
 | 组件 | 说明 |
 | --- | --- |
@@ -136,7 +148,7 @@ token 分三层，业务和组件只能使用语义层和组件层：
 
 图标暂用 material-icons-core 的 `ImageVector`。其余组件（Input、Tabs、BottomSheet、NavBar、Toast、Dialog、Skeleton…）按需补充。
 
-## 5. 更新 token
+## 6. 更新 token
 
 token 数据源是 `tools/design-tokens/kmp-tokens.json`，修改后重新生成 Kotlin：
 
@@ -144,11 +156,11 @@ token 数据源是 `tools/design-tokens/kmp-tokens.json`，修改后重新生成
 python3 tools/design-tokens/generate_kmp_tokens.py
 ```
 
-## 6. 待确认
+## 7. 待确认
 
 - **涨跌色**：token 中 `market.up` 为绿色（`#0EB862`）、`market.down` 为红色，而默认约定名为 `RedUp`，实际效果是绿涨红跌，需要和设计确认。
 - **深色模式 Success / Warning 按钮**：前景使用 `text.inverse`（白色），与规则 3「实底前景用 `onSolid`」不一致，需要和设计确认。
 
-## 7. 预览截图
+## 8. 预览截图
 
 `DesignSystemGallery` 的渲染结果：[light](./gallery-light.png) · [dark](./gallery-dark.png)

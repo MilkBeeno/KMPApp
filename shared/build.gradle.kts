@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.androidLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.detekt)
 }
 
 kotlin {
@@ -64,6 +65,20 @@ compose.resources {
     packageOfResClass = "com.hlc.kmpapp.resources"
 }
 
+detekt {
+    source.setFrom(
+        "src/commonMain/kotlin",
+        "src/androidMain/kotlin",
+        "src/iosMain/kotlin",
+        "src/jvmMain/kotlin",
+    )
+    config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+    // 只运行项目自定义规则（kmp-design），不启用 detekt 默认规则集
+    disableDefaultRuleSets = true
+}
+
 dependencies {
     debugImplementation(libs.compose.uiTooling)
+    // detekt 自带 Kotlin 运行时，不把规则模块的 kotlin-stdlib 带进去
+    detektPlugins(project(":detekt-rules")) { isTransitive = false }
 }
