@@ -16,6 +16,8 @@
 - [ ] change 有 proposal / design / specs / tasks 四样
 - [ ] 每个 spec Requirement 在 SHALL / MUST 句的下一行写了承接的 REQ-ID；每条 REQ 都有 Requirement 承接
 - [ ] tasks.md 按里程碑分组，写明里程碑之间的依赖
+- [ ] 测试计划覆盖每条验收，选层符合 kmp-test 的原则
+- [ ] `prd_lint.py`、`trace_check.py` 无 error
 - [ ] 工作分支已从最新 `main` 建出
 - [ ] Mermaid 图已渲染确认
 - [ ] `openspec validate <change-id> --strict` 通过
@@ -29,7 +31,9 @@
 ## ④ 分阶段开发
 
 - [ ] 分支从最新 `main` 建出，名字以 `codex/` 开头
-- [ ] 只做了本里程碑的任务
+- [ ] 只做了本里程碑的任务；PRD 状态已改为「开发中」
+- [ ] 自动化验收都有 `@Verifies` 测试；P0 验收做过变异验证
+- [ ] `trace_check.py` 无 error
 - [ ] detekt、单测、构建、`openspec validate`、`git diff --check` 全绿（列出命令与结果）
 - [ ] 界面改动已在至少一端的真机或模拟器上按验收走过一遍
 - [ ] 对照本里程碑的验收与任务逐条评审，每条有状态和 `文件:行` 证据
@@ -61,10 +65,14 @@
 
 ## REQ 覆盖
 
-| REQ | 验证方式 |
+测试计划：`docs/product/<module>/<feature>-test-plan.md`
+
+| 验收 | 验证方式 |
 | --- | --- |
-| REQ-APP-XXX-YYY | `shared/src/commonTest/.../XxxTest.kt` 的 `<测试名>` |
-| REQ-APP-XXX-ZZZ | 手动：Android 模拟器按验收走过 |
+| REQ-APP-XXX-YYY/AC1 | `XxxTest.<测试名>`（unit） |
+| REQ-APP-XXX-YYY/AC2 | 手动：Android 模拟器按测试计划走过 |
+
+变异验证：<怎么改坏的> → <哪个测试变红>
 
 ## 评审收尾
 
@@ -78,6 +86,7 @@
 - `./gradlew :shared:testDebugUnitTest :shared:wasmJsBrowserTest` 通过（N 个测试，0 失败）
 - `./gradlew :androidApp:assembleDebug :webApp:wasmJsBrowserDistribution` 通过
 - `openspec validate <change-id> --strict` 通过，`git diff --check` 无输出
+- `prd_lint.py`、`trace_check.py` 无 error（warning：<列出或「无」>）
 
 ## 下一步
 

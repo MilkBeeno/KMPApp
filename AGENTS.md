@@ -14,7 +14,8 @@
 需求从 PRD 走到代码的完整流程、文件落点和完成标准见 [`spec/workflow.md`](spec/workflow.md)。开工前按任务类型先读：
 
 - 写或改 PRD：[`spec/skills/kmp-prd/SKILL.md`](spec/skills/kmp-prd/SKILL.md)，新文档从其 `references/prd-template.md` 复制，放到 `docs/product/<module>/`。
+- 写测试或测试计划：[`spec/skills/kmp-test/SKILL.md`](spec/skills/kmp-test/SKILL.md)，测试计划从其 `references/test-plan-template.md` 复制，放在 PRD 旁边。
 - 交付一个需求（从需求到 PR）：[`spec/skills/kmp-delivery/SKILL.md`](spec/skills/kmp-delivery/SKILL.md) 与同目录的 `checklist.md`。
 - 改界面：[`docs/design-system/README.md`](docs/design-system/README.md)，以及相关 PRD 的验收标准。
 
-需求统一用 `REQ-<SCOPE>-<MODULE>-<FEATURE>` 编号；OpenSpec spec 的 Requirement 和 PR 描述的 REQ 覆盖表都引用这个编号。
+需求统一用 `REQ-<SCOPE>-<MODULE>-<FEATURE>` 编号，验收用 `<REQ-ID>/AC<n>`；OpenSpec spec、测试计划和测试代码的 `@Verifies` 都引用这些编号。改了 PRD、测试计划或测试后运行 `python3 tools/spec-check/prd_lint.py` 与 `python3 tools/spec-check/trace_check.py`。

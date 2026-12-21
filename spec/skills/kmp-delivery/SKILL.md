@@ -48,19 +48,20 @@ flowchart TD
    - `design.md`：方案、取舍、页面状态与事件、平台差异（`expect`/`actual` 放哪）。
    - `specs/<capability>/spec.md`：`### Requirement:` 下用 `#### Scenario:` + WHEN / THEN。**每个 Requirement 先写含 SHALL / MUST 的那句，下一行写它承接的 REQ-ID**，例如 `承接 REQ-APP-COUNTER-INCREMENT。`（REQ-ID 放在第一行，`openspec validate --strict` 会报缺 SHALL）
    - `tasks.md`：**按里程碑分组**的 `- [ ]` 任务清单，标明里程碑之间的依赖。
-3. 运行 `openspec validate <change-id> --strict`。
-4. 图用 Mermaid，提交前在 GitHub 预览或本地渲染确认能出图，不只看文本。
+3. **测试计划**：按 [`kmp-test`](../kmp-test/SKILL.md) 写 `docs/product/<module>/<feature>-test-plan.md`，给每条验收选测试层。
+4. 运行 `openspec validate <change-id> --strict`、`python3 tools/spec-check/prd_lint.py`、`python3 tools/spec-check/trace_check.py`。
+5. 图用 Mermaid，提交前在 GitHub 预览或本地渲染确认能出图，不只看文本。
 
 > 需求很小（一个里程碑能做完）时，PRD、change 和实现可以放在同一个 PR。跨多个里程碑的，先把 PRD + change 单独提一个 PR，合并即视为范围冻结，之后每个里程碑一个 PR。
 
 ### ③ 评审 PRD 与 change
 
-走下面的「改-评循环」。评审维度至少包括：需求可测性（kmp-prd 自检）、PRD ↔ spec 一致（每条 REQ 都有 Requirement 承接、没有 spec 里多出来的需求）、方案可行性（三端能否实现、平台差异）、任务拆分是否可独立交付。
+走下面的「改-评循环」。评审维度至少包括：需求可测性（kmp-prd 自检）、测试计划的选层是否合理（kmp-test）、PRD ↔ spec 一致（每条 REQ 都有 Requirement 承接、没有 spec 里多出来的需求）、方案可行性（三端能否实现、平台差异）、任务拆分是否可独立交付。
 
 ### ④ 分阶段开发
 
 1. 分支：一个 PR 做完的需求沿用第 ② 步的分支；多里程碑的需求，每个里程碑从最新的 `main` 建 `codex/<change-id>-<milestone>`。
-2. 只做当前里程碑的任务。
+2. 只做当前里程碑的任务。开始写代码时把 PRD 状态改为「开发中」；测试按 [`kmp-test`](../kmp-test/SKILL.md) 写，P0 验收做变异验证。
 3. 本地检查：按 [`spec/workflow.md` 的「什么算完成」](../../workflow.md#什么算完成) 逐项跑，PR 前必须全绿。
 
 4. **界面改动要在真机或模拟器上看一眼**：至少一端跑起来，按 PRD 验收手动走一遍（Android 模拟器、iOS 模拟器或 `./gradlew :webApp:wasmJsBrowserDevelopmentRun`）。测试全绿不等于界面对。
@@ -79,7 +80,7 @@ flowchart TD
 
 4. PR 描述写清：目的、改动内容、REQ 覆盖表（REQ-ID → 测试 / 手动验证）、评审收尾（已修的阻断和重要项、遗留的次要项）、验证命令与结果。模板见 [`checklist.md`](checklist.md)。
 5. 合并按 [`AGENTS.md`](../../../AGENTS.md) 的分支与 PR 规则。
-6. 所有里程碑合并后，运行 `openspec archive <change-id> -y` 归档，把 spec 并入 `openspec/specs/`，单独提一个 PR。
+6. 所有里程碑合并后，把 PRD 状态改为「已发布」（`trace_check.py` 随之要求全覆盖），运行 `openspec archive <change-id> -y` 归档，把 spec 并入 `openspec/specs/`，单独提一个 PR。
 
 ## 改-评循环（③④ 共用）
 
