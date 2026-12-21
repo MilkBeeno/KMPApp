@@ -10,3 +10,7 @@ kmp-design:
     active: true
     excludes:
       - '**/designsystem/foundation/**'
+  HardcodedSp:
+    active: true
+    excludes:
+      - '**/designsystem/foundation/**'

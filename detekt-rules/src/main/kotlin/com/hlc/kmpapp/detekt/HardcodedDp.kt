@@ -7,14 +7,10 @@ import io.gitlab.arturbosch.detekt.api.Entity
 import io.gitlab.arturbosch.detekt.api.Issue
 import io.gitlab.arturbosch.detekt.api.Rule
 import io.gitlab.arturbosch.detekt.api.Severity
-import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtCallExpression
-import org.jetbrains.kotlin.psi.KtConstantExpression
 import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
-import org.jetbrains.kotlin.psi.KtParenthesizedExpression
-import org.jetbrains.kotlin.psi.KtPrefixExpression
 
 /**
  * 禁止在页面和组件里写死 dp 数值，尺寸必须来自 `KmpSpace`、`KmpRadius`、`KmpSize`、`KmpLineWidth` 等 token。
@@ -58,17 +54,8 @@ class HardcodedDp(config: Config = Config.empty) : Rule(config) {
         )
     }
 
-    /** `16`、`0.5`、`16f`、`-4`、`(8)` 这类纯数字字面量。 */
-    private fun KtExpression.isNumberLiteral(): Boolean = when (this) {
-        is KtConstantExpression -> true
-        is KtParenthesizedExpression -> expression?.isNumberLiteral() == true
-        is KtPrefixExpression -> operationToken in SIGNS && baseExpression?.isNumberLiteral() == true
-        else -> false
-    }
-
     private companion object {
         const val DP = "dp"
         const val DP_CLASS = "Dp"
-        val SIGNS = setOf(KtTokens.MINUS, KtTokens.PLUS)
     }
 }
