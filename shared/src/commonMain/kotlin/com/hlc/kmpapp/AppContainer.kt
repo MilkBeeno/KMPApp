@@ -39,11 +39,10 @@ public class AppContainer internal constructor(
     platform: PlatformIdentity = platformIdentity(),
     http: HttpClient = platformHttpClient { apiClientDefaults() },
     captcha: CaptchaHost = CaptchaHost { null },
-    requiresSignIn: Boolean = platformRequiresSignIn(),
     now: () -> Long = ::getTimeMillis,
 ) {
     private val background = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val navigation = SessionNavigation(requiresSignIn)
+    private val navigation = SessionNavigation()
     private var started = false
 
     internal val messages: UiMessages = UiMessages()

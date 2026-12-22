@@ -36,9 +36,9 @@ class AppNavigatorTest {
         assertTrue(left.cleared)
         assertFalse(kept.cleared)
 
-        navigator.resetTo(listOf(AppRoute.Home))
+        navigator.resetTo(listOf(AppRoute.Account))
         assertTrue(kept.cleared)
-        assertEquals(listOf(AppRoute.Home), navigator.routes)
+        assertEquals(listOf(AppRoute.Account), navigator.routes)
     }
 
     private class TrackedViewModel : ViewModel() {

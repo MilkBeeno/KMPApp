@@ -61,7 +61,7 @@ internal fun runAppTest(backend: FakeBackend, block: suspend ComposeUiTest.(Fake
         block(backend)
     } finally {
         // 清掉各页面的 ViewModel。它们的协程在 main 上收尾，main 是单线程的，排在后面的空任务跑到时前面的已经做完
-        backend.container.navigator.resetTo(listOf(AppRoute.Home))
+        backend.container.navigator.resetTo(listOf(AppRoute.Welcome))
         repeat(2) { withContext(main) {} }
         Dispatchers.resetMain()
     }

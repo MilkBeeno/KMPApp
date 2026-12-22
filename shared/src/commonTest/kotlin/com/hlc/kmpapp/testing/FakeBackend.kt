@@ -30,7 +30,6 @@ internal class FakeBackend(
     configured: Boolean = true,
     captcha: CaptchaHost = CaptchaHost { null },
     canSendCookie: Boolean = true,
-    requiresSignIn: Boolean = true,
     private val respond: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData = { reply() },
 ) {
     var now: Long = 1_000_000_000L
@@ -58,7 +57,6 @@ internal class FakeBackend(
             }
         },
         captcha = captcha,
-        requiresSignIn = requiresSignIn,
         now = { now },
     )
     val sessions = container.sessions

@@ -17,7 +17,7 @@ designsystem/
 │   └── KmpShadowModifier.kt  Modifier.kmpShadow
 ├── components/          ← 按钮、卡片、输入框、顶栏、面板、确认框、提示、加载
 ├── icons/               ← KmpIcons：应用用到的全部图标
-└── gallery/             ← 设计系统预览页（首页「Design system」入口）
+└── gallery/             ← 设计系统预览页（Welcome 右上角「Design system」入口）
 ```
 
 设计系统全部是 `internal`：`shared` 开启了 `explicitApi()`，且只对外导出 `App`。

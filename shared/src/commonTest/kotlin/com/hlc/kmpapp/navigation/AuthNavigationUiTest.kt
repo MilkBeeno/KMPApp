@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -50,12 +51,12 @@ class AuthNavigationUiTest : UiTestBase() {
 
     @Test
     @Verifies("REQ-APP-AUTH-LOGIN-EMAIL/AC2")
-    fun signingInShowsHomeWithNothingBehindIt() = runAppTest(FakeBackend { replySignedIn(it) }) { backend ->
+    fun signingInShowsAccountWithNothingBehindIt() = runAppTest(FakeBackend { replySignedIn(it) }) { backend ->
         openEmailLogin()
         submitLogin()
 
-        awaitNode(hasTestTag(AccountTestTags.HOME_ENTRY))
-        assertEquals(listOf(AppRoute.Home), backend.container.navigator.routes)
+        awaitNode(hasTestTag(AccountTestTags.SIGN_OUT))
+        assertEquals(listOf(AppRoute.Account), backend.container.navigator.routes)
     }
 
     @Test
@@ -71,8 +72,7 @@ class AuthNavigationUiTest : UiTestBase() {
     @Test
     @Verifies("REQ-APP-ACCOUNT-LOGOUT/AC3")
     fun signingOutShowsWelcomeWithNothingBehindIt() = runAppTest(FakeBackend(testSession()) { replySignedIn(it) }) { backend ->
-        awaitNode(hasTestTag(AccountTestTags.HOME_ENTRY))
-        onNodeWithTag(AccountTestTags.HOME_ENTRY).performScrollTo().performClick()
+        awaitNode(hasTestTag(AccountTestTags.SIGN_OUT))
         awaitNode(hasTestTag(AccountTestTags.SIGN_OUT))
         onNodeWithTag(AccountTestTags.SIGN_OUT).performScrollTo().performClick()
         awaitNode(hasText("Confirm"))
@@ -92,11 +92,17 @@ class AuthNavigationUiTest : UiTestBase() {
     }
 
     @Test
-    fun withoutTheGateHomeIsOpenAndTheAccountEntryLeadsToWelcome() = runAppTest(FakeBackend(requiresSignIn = false)) { backend ->
-        awaitNode(hasTestTag(AccountTestTags.HOME_ENTRY))
-        onNodeWithTag(AccountTestTags.HOME_ENTRY).performScrollTo().performClick()
-
+    @Verifies("REQ-APP-STARTUP-GALLERY/AC1", "REQ-APP-STARTUP-GALLERY/AC2", "REQ-APP-STARTUP-CLEAN/AC1")
+    fun welcomeOpensGalleryAndReturnsWithoutLosingSignIn() = runAppTest(FakeBackend()) { backend ->
+        awaitNode(hasTestTag(AuthTestTags.WELCOME_DESIGN_SYSTEM))
+        onNodeWithText("Clicked 0 times").assertDoesNotExist()
+        onNodeWithTag(AuthTestTags.WELCOME_DESIGN_SYSTEM).performClick()
+        awaitNode(hasText("Design system"))
+        assertEquals(listOf(AppRoute.Welcome, AppRoute.DesignSystem), backend.container.navigator.routes)
+        onNodeWithText("Sign In").assertDoesNotExist()
+        onNodeWithContentDescription("Back").performClick()
         awaitNode(hasTestTag(AuthTestTags.WELCOME_SIGN_IN))
-        assertEquals(listOf(AppRoute.Home, AppRoute.Welcome), backend.container.navigator.routes)
+        openEmailLogin()
+        assertEquals(listOf(AppRoute.Welcome, AppRoute.EmailLogin), backend.container.navigator.routes)
     }
 }

@@ -19,10 +19,10 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 文档版本 | 1.0 |
-| 状态 | 已发布 |
+| 文档版本 | 1.1 |
+| 状态 | 归档 |
 | 创建日期 | 2026-12-21 |
-| 最后更新 | 2026-12-21 |
+| 最后更新 | 2026-12-22 |
 | 作者 | hulinchun |
 | 评审人 | Claude（AI 评审） |
 | 模块 | counter |
@@ -31,6 +31,8 @@
 | 原型 | 暂无原型（仅文字需求），以当前首页为基础 |
 
 ---
+
+> 已退役：计数演示已由用户要求移除，替代需求为 REQ-APP-STARTUP-CLEAN。下文保留历史验收，不再要求运行计数器测试。
 
 ## 背景与目标
 
@@ -92,13 +94,13 @@ flowchart LR
 
 ## 详细功能需求
 
-### REQ-APP-COUNTER-INCREMENT 点击计数
+### REQ-APP-COUNTER-INCREMENT 点击计数 [Deprecated]
 
 - **功能描述**：主线 **INCREMENT** 的一步——体验者点计数按钮，计数加一。
 - **验收 AC1**：Given 计数按钮显示「Clicked 0 times」；When 点击计数按钮 1 次；Then 计数按钮显示「Clicked 1 times」。
 - **验收 AC2**（Android / iOS）：Given 计数按钮显示「Clicked 3 times」；When 旋转屏幕；Then 计数按钮仍显示「Clicked 3 times」。
 
-### REQ-APP-COUNTER-RESET 重置计数
+### REQ-APP-COUNTER-RESET 重置计数 [Deprecated]
 
 - **功能描述**：主线 **RESET** 的一步——体验者点「Reset」，计数回到 0。
 - **验收 AC1**：Given 计数按钮显示「Clicked 3 times」；When 点击「Reset」；Then 计数按钮显示「Clicked 0 times」。
@@ -152,5 +154,6 @@ flowchart LR
 
 | 版本 | 日期 | 变更类型 | 变更摘要 |
 | --- | --- | --- | --- |
+| 1.1 | 2026-12-22 | 范围级 | 计数演示退役，替代需求为 REQ-APP-STARTUP-CLEAN，历史验收保留 |
 | 1.0 | 2026-12-21 | 细节级 | 实现完成并发布；评审后删去 RESET 的 AC4，旋转验收改在 Android 上验证 |
 | 0.1 | 2026-12-21 | 范围级 | 初稿：补写点击计数，新增重置 |

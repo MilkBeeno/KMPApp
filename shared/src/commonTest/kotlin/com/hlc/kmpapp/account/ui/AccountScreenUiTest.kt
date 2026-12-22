@@ -27,8 +27,6 @@ class AccountScreenUiTest : UiTestBase() {
     private fun backend(session: Session) = FakeBackend(session) { error("offline") }
 
     private suspend fun ComposeUiTest.openAccount() {
-        awaitNode(hasText("Account"))
-        onNodeWithTag(AccountTestTags.HOME_ENTRY).performScrollTo().performClick()
         awaitNode(hasText("Account Info"))
     }
 
@@ -40,7 +38,7 @@ class AccountScreenUiTest : UiTestBase() {
 
     @Test
     @Verifies("REQ-APP-ACCOUNT-OVERVIEW/AC1")
-    fun homeEntryOpensTheProfileOfTheSession() = runAppTest(backend(Session("t", signedInProfile))) {
+    fun signedInStartupShowsTheProfileOfTheSession() = runAppTest(backend(Session("t", signedInProfile))) {
         openAccount()
 
         onNodeWithTag(AccountTestTags.NICKNAME).assertTextEquals("Nick Name", "new")

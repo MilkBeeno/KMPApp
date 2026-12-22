@@ -3,6 +3,7 @@ package com.hlc.kmpapp.ui
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +35,7 @@ internal fun FormPage(
     title: String? = null,
     onBack: (() -> Unit)? = null,
     loading: Boolean = false,
+    actions: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
@@ -46,7 +48,9 @@ internal fun FormPage(
                     .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } }
                     .safeDrawingPadding(),
             ) {
-                if (title != null || onBack != null) KmpNavBar(title = title, onBack = onBack)
+                if (title != null || onBack != null || actions != null) {
+                    KmpNavBar(title = title, onBack = onBack, actions = actions ?: {})
+                }
                 Column(
                     content = content,
                     modifier = Modifier

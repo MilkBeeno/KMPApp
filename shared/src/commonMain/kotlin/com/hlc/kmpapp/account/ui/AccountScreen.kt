@@ -45,7 +45,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 internal fun AccountScreen(
     state: AccountUiState,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     onSignOut: () -> Unit,
     onConfirmSignOut: () -> Unit,
     onCancelSignOut: () -> Unit,

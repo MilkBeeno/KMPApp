@@ -46,10 +46,9 @@ KMPApp/
 | --- | --- |
 | `composeResources/values/` | 界面文案 `strings.xml`，文案不允许写死在代码里 |
 | `kotlin/com/hlc/kmpapp/` | 应用入口 `App.kt`、依赖组装 `AppContainer.kt`，以及平台接口的声明 |
-| `…/ui/` | 页面：首页 `HomeScreen`、应用主题包装 `AppTheme` |
+| `…/ui/` | 页面骨架 `FormPage`、消息与应用主题包装 `AppTheme` |
 | `…/core/` | 与业务无关的底层：`config` 构建配置、`crypto` 请求加密、`network` 接口请求与人机验证重试、`storage` 本地存储 |
 | `…/auth/` | 登录注册模块。`data/` 是接口、会话保存与会话管理 |
-| `…/counter/` | 计数器模块：计数规则 `Counter`、测试用的元素标识 `CounterTestTags` |
 | `…/designsystem/foundation/` | 设计 token：颜色、间距、字体、阴影。由 `tools/design-tokens` 生成，是这些数值的唯一来源 |
 | `…/designsystem/theme/` | 主题 `KmpTheme` 和阴影修饰符 |
 | `…/designsystem/components/` | 通用组件：按钮、卡片、输入框、顶栏、底部面板、确认框、提示、加载 |
@@ -121,7 +120,7 @@ git 钩子，克隆后执行一次 `./gradlew installGitHooks` 启用。
 | 目录 | 作用 |
 | --- | --- |
 | `product/` | 产品需求文档，每个模块一个子目录。`README.md` 说明放置规则并登记模块 |
-| `product/counter/` | 计数器模块的 PRD（`prd.md`）和测试计划（`test-plan.md`） |
+| `product/counter/` | 已退役计数器的历史 PRD 和测试计划 |
 | `design-system/` | 设计规范说明和展示页截图 |
 
 ### `contract/`

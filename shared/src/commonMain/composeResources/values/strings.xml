@@ -1,12 +1,5 @@
 <resources>
     <string name="app_name">KMPApp</string>
-    <string name="home_tagline">One codebase. Three platforms.</string>
-    <string name="home_platform">Running on %1$s</string>
-    <string name="home_ready">Shared UI is ready</string>
-    <string name="home_click_count">Clicked %1$d times</string>
-    <string name="home_reset">Reset</string>
-    <string name="home_account">Account</string>
-    <string name="application_id">com.hlc.kmpapp</string>
 
     <string name="common_back">Back</string>
     <string name="common_close">Close</string>

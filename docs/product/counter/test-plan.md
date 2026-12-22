@@ -1,5 +1,7 @@
 # 计数器 测试计划
 
+> 历史计划：计数器已退役，相关测试代码已删除，不再执行。当前启动行为见 `docs/product/startup/test-plan.md`。
+
 对应 PRD：[`prd.md`](./prd.md)
 
 | 验收 | 层 | 端 | 说明 |
