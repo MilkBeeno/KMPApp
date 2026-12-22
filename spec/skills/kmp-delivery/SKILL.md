@@ -41,7 +41,7 @@ flowchart TD
 
 ### ② 写 PRD 与 OpenSpec change
 
-0. **建分支**：动笔前从最新的 `main` 建分支 `git switch -c codex/<change-id> main`（`AGENTS.md` 要求任何改动先建分支）。
+0. **建分支**：检查工作区并保留已有改动，确认工作区干净后执行 `git fetch origin --prune`，再从最新的 `origin/main` 建分支 `git switch -c codex/<change-id> origin/main`（`AGENTS.md` 要求任何改动先建分支）。
 1. **PRD**：按 kmp-prd 写到 `docs/product/<module>/<feature>-prd.md`。
 2. **OpenSpec change**：`openspec new change <change-id>` 建目录，在 `openspec/changes/<change-id>/` 下写四样东西（写法参考已归档的 `openspec/changes/archive/2026-12-21-add-counter-reset/`）：
    - `proposal.md`：Why / What Changes / Capabilities / Impact。
@@ -60,7 +60,7 @@ flowchart TD
 
 ### ④ 分阶段开发
 
-1. 分支：一个 PR 做完的需求沿用第 ② 步的分支；多里程碑的需求，每个里程碑从最新的 `main` 建 `codex/<change-id>-<milestone>`。
+1. 分支：一个 PR 做完的需求沿用第 ② 步的分支；多里程碑的需求，每个里程碑先 fetch，再从最新的 `origin/main` 建 `codex/<change-id>-<milestone>`。不经过 `dev`，不创建 `dev` 与 `main` 之间的同步 PR。
 2. 只做当前里程碑的任务。开始写代码时把 PRD 状态改为「开发中」；测试按 [`kmp-test`](../kmp-test/SKILL.md) 写，P0 验收做变异验证。
 3. 本地检查：按 [`spec/workflow.md` 的「什么算完成」](../../workflow.md#什么算完成) 逐项跑，PR 前必须全绿。git 钩子会在提交和推送时自动跑其中一部分（见同文的「门禁」），不能替代完整检查。
 

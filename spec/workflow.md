@@ -2,6 +2,25 @@
 
 本文说明一个需求在 KMPApp 里怎么从 PRD 走到合并进 `main` 的代码：每一步的产物放在哪、谁读什么、怎么验证、什么算完成。流程改编自 cellor-core，去掉了 TypeScript 专用的部分（Prism 契约层、bun 脚本、jest），换成 Kotlin Multiplatform 的对应做法。
 
+## 分支流程
+
+`main` 是唯一集成分支，每个任务从最新的远端主线建立功能分支，通过 PR 合并回 `main`：
+
+```text
+main → codex/<task> → Draft PR → 评审与 CI → main
+```
+
+开始任务前检查工作区，保留已有未提交改动；确认工作区干净后执行：
+
+```bash
+git fetch origin --prune
+git switch -c codex/<task> origin/main
+```
+
+只向功能分支提交和推送，PR 目标固定为 `main`。通过审核和 CI 后，仅在用户明确要求合并时执行远端 PR 合并；禁止直接提交或推送到 `main`。每个后续任务或里程碑都从最新的 `origin/main` 另建分支。
+
+`dev` 不再承担集成或中转职责，不再进行 `dev → main`、`main → dev` 的往返合并。历史 `dev` 分支的保留不影响此流程，无需继续同步它。功能分支需要主线更新时，只同步 `origin/main`。
+
 ## 全链路
 
 ```mermaid

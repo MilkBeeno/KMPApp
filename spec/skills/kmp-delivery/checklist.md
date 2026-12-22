@@ -18,7 +18,7 @@
 - [ ] tasks.md 按里程碑分组，写明里程碑之间的依赖
 - [ ] 测试计划覆盖每条验收，选层符合 kmp-test 的原则
 - [ ] `prd_lint.py`、`trace_check.py` 无 error
-- [ ] 工作分支已从最新 `main` 建出
+- [ ] 工作分支已在 fetch 后从最新 `origin/main` 建出，未经过 `dev`
 - [ ] Mermaid 图已渲染确认
 - [ ] `openspec validate <change-id> --strict` 通过
 
@@ -30,7 +30,7 @@
 
 ## ④ 分阶段开发
 
-- [ ] 分支从最新 `main` 建出，名字以 `codex/` 开头
+- [ ] 分支在 fetch 后从最新 `origin/main` 建出，名字以 `codex/` 开头
 - [ ] 只做了本里程碑的任务；PRD 状态已改为「开发中」
 - [ ] 自动化验收都有 `@Verifies` 测试；P0 验收做过变异验证
 - [ ] `trace_check.py` 无 error
@@ -43,7 +43,7 @@
 
 - [ ] 提 PR 前检查再跑一遍
 - [ ] tasks.md 只勾了本里程碑
-- [ ] Draft PR 目标是 `main`
+- [ ] Draft PR 从功能分支合入 `main`，没有 `dev` 与 `main` 之间的同步 PR
 - [ ] PR 描述含目的、改动、REQ 覆盖表、评审收尾、验证结果
 - [ ] 有后续里程碑的，写明下一阶段的解锁条件
 

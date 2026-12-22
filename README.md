@@ -96,6 +96,8 @@ GitHub Actions 在 push / pull request 时运行需求检查（PRD 形式、需�
 
 ## 协作流程
 
+分支统一为 `main → codex/<task> → PR → main`：先执行 `git fetch origin --prune`，再用 `git switch -c codex/<task> origin/main` 建立功能分支。PR 默认 Draft，目标为 `main`，经审核和 CI 后按授权合并。`dev` 不再作为集成分支，也不再与 `main` 往返合并。
+
 需求按「PRD → OpenSpec change → 实现与测试 → Draft PR」推进：PRD 放在 `docs/product/`，规则与 AI skill 在 `spec/`。流程、文件落点和完成标准见 [spec/workflow.md](spec/workflow.md)。
 
 克隆后执行一次 `./gradlew installGitHooks`，启用提交前和推送前检查（见 spec/workflow.md 的「门禁」一节）。
