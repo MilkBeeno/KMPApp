@@ -22,7 +22,7 @@ internal class SessionNavigation {
 
     /**
      * 进程被系统回收后恢复返回栈。与当前会话不符的状态丢弃，改用 [start]。
-     * 设置密码页要用的验证凭证只在内存里，所以它和它后面的页面不恢复，回到邮箱注册页重新验证。
+     * 设置密码页要用的验证凭证只在内存里，所以它和它后面的页面不恢复，回到它前面的验证码页（邮箱注册或找回密码）重新验证。
      */
     fun restore(names: List<String>, isSignedIn: Boolean): List<AppRoute>? {
         val saved = names.map { name -> AppRoute.entries.find { it.name == name } ?: return null }
@@ -35,7 +35,8 @@ internal class SessionNavigation {
     private companion object {
         val SIGNED_IN = setOf(AppRoute.Account, AppRoute.ProfileSetup)
         val GUEST = setOf(
-            AppRoute.Welcome, AppRoute.EmailLogin, AppRoute.DesignSystem, AppRoute.RegisterEntry, AppRoute.EmailRegister,
+            AppRoute.Welcome, AppRoute.EmailLogin, AppRoute.PhoneLogin, AppRoute.ResetPassword, AppRoute.DesignSystem,
+            AppRoute.RegisterEntry, AppRoute.EmailRegister,
         )
     }
 }

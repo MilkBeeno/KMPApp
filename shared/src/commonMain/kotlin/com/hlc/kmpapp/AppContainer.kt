@@ -5,9 +5,10 @@ import com.hlc.kmpapp.auth.data.AuthApi
 import com.hlc.kmpapp.auth.data.AuthRepository
 import com.hlc.kmpapp.auth.data.SessionManager
 import com.hlc.kmpapp.auth.data.SessionStore
+import com.hlc.kmpapp.auth.data.DialCodeStore
 import com.hlc.kmpapp.auth.data.ProfileRepository
 import com.hlc.kmpapp.auth.data.SessionChange
-import com.hlc.kmpapp.auth.ui.PendingRegistrationHolder
+import com.hlc.kmpapp.auth.ui.VerifiedContactHolder
 import com.hlc.kmpapp.core.config.AppConfig
 import com.hlc.kmpapp.core.network.ApiClient
 import com.hlc.kmpapp.core.network.CaptchaGate
@@ -66,10 +67,11 @@ public class AppContainer internal constructor(
     internal val authRepository: AuthRepository = AuthRepository(
         AuthApi(api, client, config.passwordCipher(), config.codeRequestCipher(), now),
         sessions,
+        DialCodeStore(stores.preferences),
         background,
     )
     internal val profileRepository: ProfileRepository = ProfileRepository(AccountApi(api, now), sessions)
-    internal val pendingRegistration: PendingRegistrationHolder = PendingRegistrationHolder()
+    internal val verifiedContact: VerifiedContactHolder = VerifiedContactHolder()
     internal val userAgreementUrl: String = config.userAgreementUrl
     internal val privacyPolicyUrl: String = config.privacyPolicyUrl
     internal val clock: () -> Long = now

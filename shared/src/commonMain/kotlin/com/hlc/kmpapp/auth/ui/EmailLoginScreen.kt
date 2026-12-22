@@ -118,7 +118,7 @@ private fun OtherEntries(links: EmailLoginLinks) {
             intent = ActionButtonIntent.Neutral,
             size = ActionButtonSize.Md,
             leadingIcon = KmpIcons.Phone,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag(AuthTestTags.EMAIL_LOGIN_PHONE),
         )
     }
     if (links.onSignUp != null) {
@@ -147,6 +147,7 @@ private fun OtherEntries(links: EmailLoginLinks) {
                 stringResource(Res.string.login_forgot_password),
                 onClick = links.onForgotPassword,
                 color = KmpTheme.colors.text.secondary,
+                modifier = Modifier.testTag(AuthTestTags.EMAIL_LOGIN_FORGOT),
             )
         }
     }

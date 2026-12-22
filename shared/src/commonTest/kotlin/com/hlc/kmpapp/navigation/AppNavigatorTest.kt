@@ -46,6 +46,30 @@ class AppNavigatorTest {
     }
 
     @Test
+    fun backFromSetPasswordAfterResetReturnsToEmailLogin() {
+        val fromEmailLogin = listOf(AppRoute.Welcome, AppRoute.EmailLogin, AppRoute.ResetPassword, AppRoute.SetPassword)
+        val fromPhoneLogin = listOf(
+            AppRoute.Welcome, AppRoute.EmailLogin, AppRoute.PhoneLogin, AppRoute.ResetPassword, AppRoute.SetPassword,
+        )
+        for (stack in listOf(fromEmailLogin, fromPhoneLogin)) {
+            navigator.resetTo(stack)
+
+            navigator.back()
+
+            assertEquals(listOf(AppRoute.Welcome, AppRoute.EmailLogin), navigator.routes)
+        }
+    }
+
+    @Test
+    fun backFromPhoneLoginItselfGoesOneStep() {
+        listOf(AppRoute.EmailLogin, AppRoute.PhoneLogin).forEach(navigator::push)
+
+        navigator.back()
+
+        assertEquals(listOf(AppRoute.Welcome, AppRoute.EmailLogin), navigator.routes)
+    }
+
+    @Test
     fun backFromTheCodePageItselfGoesOneStep() {
         listOf(AppRoute.RegisterEntry, AppRoute.EmailRegister).forEach(navigator::push)
 

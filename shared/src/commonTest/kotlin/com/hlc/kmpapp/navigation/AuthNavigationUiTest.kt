@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performTextInput
 import com.hlc.kmpapp.account.ui.AccountTestTags
 import com.hlc.kmpapp.auth.ui.AuthTestTags
 import com.hlc.kmpapp.testing.FakeBackend
+import com.hlc.kmpapp.testing.RESET_PASSWORD_PATH
 import com.hlc.kmpapp.testing.UiTestBase
 import com.hlc.kmpapp.testing.Verifies
 import com.hlc.kmpapp.testing.awaitNoNode
@@ -25,6 +26,7 @@ import com.hlc.kmpapp.testing.replyRegistration
 import com.hlc.kmpapp.testing.replySignedIn
 import com.hlc.kmpapp.testing.runAppTest
 import com.hlc.kmpapp.testing.testSession
+import io.ktor.http.encodedPath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -124,6 +126,65 @@ class AuthNavigationUiTest : UiTestBase() {
 
         awaitNode(hasTestTag(AuthTestTags.REGISTER_ENTRY_EMAIL))
         assertEquals(listOf(AppRoute.Welcome, AppRoute.RegisterEntry), backend.container.navigator.routes)
+    }
+
+    @Test
+    @Verifies("REQ-APP-AUTH-LOGIN-EMAIL/AC7")
+    fun emailLoginLeadsToPhoneLoginRegisterEntryAndResetPassword() = runAppTest(FakeBackend()) { backend ->
+        openEmailLogin()
+        tap(AuthTestTags.EMAIL_LOGIN_PHONE)
+        awaitNode(hasTestTag(AuthTestTags.PHONE_LOGIN_PHONE))
+        assertEquals(listOf(AppRoute.Welcome, AppRoute.EmailLogin, AppRoute.PhoneLogin), backend.container.navigator.routes)
+        onNodeWithContentDescription("Back").performClick()
+
+        tap(AuthTestTags.EMAIL_LOGIN_FORGOT)
+        awaitNode(hasTestTag(AuthTestTags.RESET_EMAIL))
+        assertEquals(
+            listOf(AppRoute.Welcome, AppRoute.EmailLogin, AppRoute.ResetPassword), backend.container.navigator.routes,
+        )
+        onNodeWithContentDescription("Back").performClick()
+
+        tap(AuthTestTags.EMAIL_LOGIN_SIGN_UP)
+        awaitNode(hasTestTag(AuthTestTags.REGISTER_ENTRY_EMAIL))
+        assertEquals(listOf(AppRoute.Welcome, AppRoute.RegisterEntry), backend.container.navigator.routes)
+    }
+
+    @Test
+    @Verifies("REQ-APP-AUTH-SET-PASSWORD/AC6")
+    fun backFromSetPasswordAfterResetReturnsToEmailLogin() =
+        runAppTest(FakeBackend { replyRegistration(it) }) { backend ->
+            openEmailLogin()
+            tap(AuthTestTags.EMAIL_LOGIN_PHONE)
+            tap(AuthTestTags.PHONE_LOGIN_FORGOT)
+            awaitNode(hasTestTag(AuthTestTags.RESET_EMAIL))
+            onNodeWithTag(AuthTestTags.RESET_EMAIL).performTextInput("a@b.com")
+            onNodeWithTag(AuthTestTags.RESET_CODE).performTextInput("1234")
+            tap(AuthTestTags.RESET_SUBMIT)
+            awaitNode(hasTestTag(AuthTestTags.SET_PASSWORD_FIELD))
+
+            onNodeWithContentDescription("Back").performClick()
+
+            // 即使是从手机登录页进的找回密码，也回到邮箱登录页
+            awaitNode(hasTestTag(AuthTestTags.EMAIL_LOGIN_EMAIL))
+            assertEquals(listOf(AppRoute.Welcome, AppRoute.EmailLogin), backend.container.navigator.routes)
+        }
+
+    @Test
+    fun resetPasswordEndsOnWelcome() = runAppTest(
+        FakeBackend { if (it.url.encodedPath == RESET_PASSWORD_PATH) reply("""{"flag":true}""") else replyRegistration(it) },
+    ) { backend ->
+        openEmailLogin()
+        tap(AuthTestTags.EMAIL_LOGIN_FORGOT)
+        awaitNode(hasTestTag(AuthTestTags.RESET_EMAIL))
+        onNodeWithTag(AuthTestTags.RESET_EMAIL).performTextInput("a@b.com")
+        onNodeWithTag(AuthTestTags.RESET_CODE).performTextInput("1234")
+        tap(AuthTestTags.RESET_SUBMIT)
+        awaitNode(hasTestTag(AuthTestTags.SET_PASSWORD_FIELD))
+        onNodeWithTag(AuthTestTags.SET_PASSWORD_FIELD).performTextInput("abcd1234")
+        tap(AuthTestTags.SET_PASSWORD_SUBMIT)
+
+        awaitNode(hasTestTag(AuthTestTags.WELCOME_SIGN_IN))
+        assertEquals(listOf(AppRoute.Welcome), backend.container.navigator.routes)
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.hlc.kmpapp.auth.data
 
+import com.hlc.kmpapp.auth.domain.Contact
 import com.hlc.kmpapp.core.crypto.CodeRequestCipher
 import com.hlc.kmpapp.core.crypto.PasswordCipher
 import com.hlc.kmpapp.core.network.ApiClient
@@ -83,11 +84,16 @@ internal class AuthApi(
         }
     }
 
-    /** 校验邮箱验证码，成功时返回一次性凭证。 */
-    suspend fun verifyEmailCode(email: String, code: String): ApiResult<String> {
-        val body = VerifyCodeInput(email = email, mobile = "", nation = 0, code = code)
-        val request =
-            post("/api/next/c/auth/action/code/verify", VerifyCodeInput.serializer(), body, mapOf("m" to email))
+    /** 校验验证码，成功时返回一次性凭证。邮箱和手机号只填用到的那个，另一个传空。 */
+    suspend fun verifyCode(contact: Contact, code: String): ApiResult<String> {
+        val body = when (contact) {
+            is Contact.Email -> VerifyCodeInput(email = contact.address, mobile = "", nation = 0, code = code)
+            is Contact.Phone ->
+                VerifyCodeInput(email = "", mobile = contact.number, nation = contact.dialCode.toIntOrNull() ?: 0, code = code)
+        }
+        val request = post(
+            "/api/next/c/auth/action/code/verify", VerifyCodeInput.serializer(), body, mapOf("m" to contact.account),
+        )
         return when (val result = api.request(request, VerifyCodeResult.serializer())) {
             is ApiResult.Success -> {
                 val ticket = result.data.ticket
@@ -112,6 +118,30 @@ internal class AuthApi(
             post("/api/next/c/user/v2/auth/register/email", EmailRegisterInput.serializer(), body),
         )
     }
+
+    /** 用验证码换来的凭证重设密码。响应里 `flag` 为 true 才算成功。 */
+    suspend fun resetPassword(contact: Contact, password: String, ticket: String): ApiResult<Unit> {
+        val cipher = passwordCipher ?: return ApiResult.NetworkError
+        val body = ResetPasswordInput(
+            account = contact.account,
+            password = cipher.encrypt(password),
+            type = if (contact is Contact.Email) "email" else "mobile",
+            ticket = ticket,
+            nation = (contact as? Contact.Phone)?.dialCode?.toIntOrNull() ?: 0,
+        )
+        val request = post("/api/next/c/user/user/passwordNew", ResetPasswordInput.serializer(), body)
+        return when (val result = api.request(request, FlagResult.serializer())) {
+            is ApiResult.Success -> if (result.data.flag) ApiResult.Success(Unit) else unusable()
+            is ApiResult.Failure -> result
+            ApiResult.NetworkError -> ApiResult.NetworkError
+        }
+    }
+
+    /** 按来源 IP 判断的地区，返回它的电话区号；不是纯数字时当作没有。 */
+    suspend fun regionDialCode(): ApiResult<String> = api.request(
+        ApiRequest(HttpMethod.Get, "/api/next/c/aggregate/region/getRegionInfo"),
+        RegionInfo.serializer(),
+    ).map { info -> info.nation.orEmpty().takeIf { code -> code.all { it in '0'..'9' } }.orEmpty() }
 
     private fun <T> post(
         path: String,
@@ -170,6 +200,18 @@ private class SendCodeResult(val isOk: Boolean = false)
 
 @Serializable
 private class VerifyCodeInput(val email: String, val mobile: String, val nation: Int, val code: String)
+
+@Serializable
+private class ResetPasswordInput(
+    val account: String,
+    val password: String,
+    val type: String,
+    val ticket: String,
+    val nation: Int,
+)
+
+@Serializable
+private class RegionInfo(val nation: String? = null)
 
 @Serializable
 private class VerifyCodeResult(val flag: Boolean = false, val ticket: String? = null)

@@ -63,6 +63,20 @@
     <string name="crop_title">Move and scale</string>
     <string name="crop_done">Done</string>
 
+    <string name="phone_login_title">Log in with your phone number</string>
+    <string name="phone_number">Phone Number</string>
+    <string name="area_title">Select Country/Region</string>
+    <string name="area_search">Search</string>
+    <string name="area_no_results">No results related to %1$s</string>
+    <string name="area_dial_code">Country/Region code</string>
+    <string name="area_dial_code_value">+%1$s</string>
+    <string name="reset_title">Reset Password</string>
+    <string name="reset_email_description">Secure your account with email verification</string>
+    <string name="reset_phone_description">Secure your account with phone verification</string>
+    <string name="reset_via_phone">Via Phone</string>
+    <string name="reset_via_email">Via email</string>
+    <string name="reset_continue">Continue</string>
+
     <string name="auth_session_expired">Login expired, please login again</string>
 
     <string name="account_title">Account Info</string>

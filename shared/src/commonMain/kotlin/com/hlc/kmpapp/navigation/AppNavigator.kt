@@ -12,6 +12,8 @@ internal enum class AppRoute {
     DesignSystem,
     Welcome,
     EmailLogin,
+    PhoneLogin,
+    ResetPassword,
     RegisterEntry,
     EmailRegister,
     SetPassword,
@@ -40,13 +42,14 @@ internal class AppNavigator(initial: List<AppRoute>) {
     fun replaceTop(route: AppRoute) = change { if (it.last().route == route) it else it.dropLast(1) + AppEntry(route) }
 
     /**
-     * 已经在最底层时不动。从设置密码页返回时跳过它前面的验证码页：
-     * 验证码已经用掉，回去也不能再用。
+     * 已经在最底层时不动。从设置密码页返回时跳过它前面的验证码页（邮箱注册、找回密码）：
+     * 验证码已经用掉，回去也不能再用。找回密码若是从手机登录页进去的，手机登录页也一并跳过，
+     * 回到邮箱登录页，与 followme 一致。
      */
     fun back() = change { stack ->
         val leaving = stack.last().route
         val rest = stack.dropLast(1)
-        val kept = if (leaving == AppRoute.SetPassword) rest.dropLastWhile { it.route in CODE_PAGES } else rest
+        val kept = if (leaving == AppRoute.SetPassword) rest.dropLastWhile { it.route in SKIPPED_AFTER_PASSWORD } else rest
         kept.ifEmpty { stack }
     }
 
@@ -60,6 +63,6 @@ internal class AppNavigator(initial: List<AppRoute>) {
     }
 
     private companion object {
-        val CODE_PAGES = setOf(AppRoute.EmailRegister)
+        val SKIPPED_AFTER_PASSWORD = setOf(AppRoute.EmailRegister, AppRoute.ResetPassword, AppRoute.PhoneLogin)
     }
 }

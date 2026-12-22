@@ -41,6 +41,8 @@ internal const val REGISTER_PATH = "/api/next/c/user/v2/auth/register/email"
 internal const val NICKNAME_PATH = "/api/next/c/user/v2/user/create/nickname"
 internal const val UPLOAD_AVATAR_PATH = "/api/next/c/filegateway/uploadAvatar"
 internal const val UPDATE_PROFILE_PATH = "/api/next/c/user/user/updateUserAfterRegister"
+internal const val RESET_PASSWORD_PATH = "/api/next/c/user/user/passwordNew"
+internal const val REGION_PATH = "/api/next/c/aggregate/region/getRegionInfo"
 internal const val SIGN_IN_STATE_PATH = "/api/next/c/user/auth/signinStatusV1"
 
 /** 正式的 [AppContainer]，只把网络换成假服务端、存储换成内存。密钥都是测试专用值。 */
@@ -54,11 +56,12 @@ internal class FakeBackend(
     @Volatile
     var now: Long = 1_000_000_000L
     val requests = mutableListOf<HttpRequestData>()
+    val preferences = InMemoryKeyValueStore()
     private val secureStore = InMemoryKeyValueStore().apply { set("deviceId", "device-1") }
     val sessionStore = SessionStore(secureStore).also { store -> savedSession?.let(store::save) }
 
     val container = AppContainer(
-        stores = PlatformStores(preferences = InMemoryKeyValueStore(), secure = secureStore),
+        stores = PlatformStores(preferences = preferences, secure = secureStore),
         config = AppConfig(
             apiBaseUrl = if (configured) "https://api.test" else "",
             apiEnvironment = "beta",

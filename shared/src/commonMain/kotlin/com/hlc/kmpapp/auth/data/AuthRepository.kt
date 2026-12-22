@@ -1,5 +1,6 @@
 package com.hlc.kmpapp.auth.data
 
+import com.hlc.kmpapp.auth.domain.Contact
 import com.hlc.kmpapp.core.network.ApiReply
 import com.hlc.kmpapp.core.network.ApiResult
 import kotlinx.coroutines.CoroutineScope
@@ -22,6 +23,7 @@ internal sealed interface RegisterOutcome {
 internal class AuthRepository(
     private val api: AuthApi,
     private val sessions: SessionManager,
+    private val dialCodes: DialCodeStore,
     private val background: CoroutineScope,
 ) {
     suspend fun signIn(account: String, password: String, dialCode: Int = NO_DIAL_CODE): ApiResult<Unit> =
@@ -31,13 +33,35 @@ internal class AuthRepository(
             ApiResult.NetworkError -> ApiResult.NetworkError
         }
 
+    /** 用手机号登录，成功后记住这次的区号，下次默认用它。 */
+    suspend fun signInWithPhone(phone: Contact.Phone, password: String): ApiResult<Unit> {
+        val dialCode = phone.dialCode.toIntOrNull() ?: return unusable()
+        val result = signIn(phone.number, password, dialCode)
+        if (result is ApiResult.Success) dialCodes.lastUsed = phone.dialCode
+        return result
+    }
+
+    /** 手机号输入框默认的区号：上次登录成功用的；没有就按所在地区取；都没有为空，由用户自己选。 */
+    suspend fun defaultDialCode(): String =
+        dialCodes.lastUsed ?: (api.regionDialCode() as? ApiResult.Success)?.data.orEmpty()
+
     suspend fun emailExists(email: String): ApiResult<Boolean> = api.emailExists(email)
 
-    suspend fun sendEmailCode(email: String, purpose: VerifyPurpose): ApiResult<Unit> =
-        api.sendCode(target = email, dialCode = "", purpose = purpose)
+    suspend fun sendCode(contact: Contact, purpose: VerifyPurpose): ApiResult<Unit> = api.sendCode(
+        target = contact.account,
+        dialCode = (contact as? Contact.Phone)?.dialCode.orEmpty(),
+        purpose = purpose,
+    )
 
     /** 成功时返回注册或重设密码要用的一次性凭证。 */
-    suspend fun verifyEmailCode(email: String, code: String): ApiResult<String> = api.verifyEmailCode(email, code)
+    suspend fun verifyCode(contact: Contact, code: String): ApiResult<String> = api.verifyCode(contact, code)
+
+    /** 重设密码成功后，本机不论原来登没登录都回到未登录，用新密码重新登录。 */
+    suspend fun resetPassword(contact: Contact, password: String, ticket: String): ApiResult<Unit> {
+        val result = api.resetPassword(contact, password, ticket)
+        if (result is ApiResult.Success) sessions.end(SessionChange.PasswordReset)
+        return result
+    }
 
     /**
      * 注册并登录。注册接口不保证把 token 交给客户端（浏览器读不到响应头），

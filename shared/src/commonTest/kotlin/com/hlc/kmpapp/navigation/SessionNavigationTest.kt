@@ -34,6 +34,10 @@ class SessionNavigationTest {
             navigation.restore(listOf("Account", "ProfileSetup"), isSignedIn = true),
         )
         assertNull(navigation.restore(listOf("Welcome", "ProfileSetup"), isSignedIn = false))
+        assertEquals(
+            listOf(AppRoute.Welcome, AppRoute.EmailLogin, AppRoute.PhoneLogin, AppRoute.ResetPassword),
+            navigation.restore(listOf("Welcome", "EmailLogin", "PhoneLogin", "ResetPassword", "SetPassword"), false),
+        )
     }
 
     @Test

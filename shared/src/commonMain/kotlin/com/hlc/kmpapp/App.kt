@@ -22,9 +22,14 @@ import com.hlc.kmpapp.auth.ui.EmailLoginLinks
 import com.hlc.kmpapp.auth.ui.EmailLoginScreen
 import com.hlc.kmpapp.auth.ui.EmailRegisterScreen
 import com.hlc.kmpapp.auth.ui.EmailRegisterViewModel
+import com.hlc.kmpapp.auth.ui.PhoneLoginScreen
+import com.hlc.kmpapp.auth.ui.PhoneLoginViewModel
 import com.hlc.kmpapp.auth.ui.ProfileSetupScreen
 import com.hlc.kmpapp.auth.ui.ProfileSetupViewModel
 import com.hlc.kmpapp.auth.ui.RegisterEntryScreen
+import com.hlc.kmpapp.auth.ui.ResetPasswordActions
+import com.hlc.kmpapp.auth.ui.ResetPasswordScreen
+import com.hlc.kmpapp.auth.ui.ResetPasswordViewModel
 import com.hlc.kmpapp.auth.ui.SetPasswordScreen
 import com.hlc.kmpapp.auth.ui.SetPasswordViewModel
 import com.hlc.kmpapp.auth.ui.EmailLoginViewModel
@@ -64,6 +69,8 @@ public fun App(container: AppContainer, modifier: Modifier = Modifier): Unit {
                         onOpenDesignSystem = { navigator.push(AppRoute.DesignSystem) },
                     )
                     AppRoute.EmailLogin -> EmailLoginRoute(container, entry)
+                    AppRoute.PhoneLogin -> PhoneLoginRoute(container, entry)
+                    AppRoute.ResetPassword -> ResetPasswordRoute(container, entry)
                     AppRoute.RegisterEntry -> RegisterEntryScreen(
                         userAgreementUrl = container.userAgreementUrl,
                         privacyPolicyUrl = container.privacyPolicyUrl,
@@ -92,8 +99,53 @@ private fun EmailLoginRoute(container: AppContainer, entry: AppEntry) {
         onPasswordChange = viewModel::onPasswordChange,
         onSubmit = viewModel::submit,
         onBack = container.navigator::back,
-        links = EmailLoginLinks(onSignUp = { container.navigator.replaceTop(AppRoute.RegisterEntry) }),
+        links = EmailLoginLinks(
+            onPhone = { container.navigator.push(AppRoute.PhoneLogin) },
+            onSignUp = { container.navigator.replaceTop(AppRoute.RegisterEntry) },
+            onForgotPassword = { container.navigator.push(AppRoute.ResetPassword) },
+        ),
     )
+}
+
+@Composable
+private fun PhoneLoginRoute(container: AppContainer, entry: AppEntry) {
+    val viewModel = viewModel(entry) { PhoneLoginViewModel(container.authRepository, container.messages) }
+    val state by viewModel.state.collectAsState()
+    PhoneLoginScreen(
+        state = state,
+        onDialCodeChange = viewModel::onDialCodeChange,
+        onPhoneChange = viewModel::onPhoneChange,
+        onPasswordChange = viewModel::onPasswordChange,
+        onSubmit = viewModel::submit,
+        onForgotPassword = { container.navigator.push(AppRoute.ResetPassword) },
+        onBack = container.navigator::back,
+    )
+}
+
+@Composable
+private fun ResetPasswordRoute(container: AppContainer, entry: AppEntry) {
+    val viewModel = viewModel(entry) {
+        ResetPasswordViewModel(
+            container.authRepository,
+            container.messages,
+            container.navigator,
+            container.verifiedContact,
+            container.clock,
+        )
+    }
+    val state by viewModel.state.collectAsState()
+    val actions = remember(viewModel) {
+        ResetPasswordActions(
+            onEmailChange = viewModel::onEmailChange,
+            onDialCodeChange = viewModel::onDialCodeChange,
+            onPhoneChange = viewModel::onPhoneChange,
+            onCodeChange = viewModel::onCodeChange,
+            onSendCode = viewModel::sendCode,
+            onVerify = viewModel::verify,
+            onSwitchMethod = viewModel::switchMethod,
+        )
+    }
+    ResetPasswordScreen(state = state, actions = actions, onBack = container.navigator::back)
 }
 
 @Composable
@@ -103,7 +155,7 @@ private fun EmailRegisterRoute(container: AppContainer, entry: AppEntry) {
             container.authRepository,
             container.messages,
             container.navigator,
-            container.pendingRegistration,
+            container.verifiedContact,
             container.clock,
         )
     }
@@ -121,7 +173,7 @@ private fun EmailRegisterRoute(container: AppContainer, entry: AppEntry) {
 @Composable
 private fun SetPasswordRoute(container: AppContainer, entry: AppEntry) {
     // 凭证只在内存里；没有它（不该发生）就回到上一步重新验证
-    val registration = remember(entry) { container.pendingRegistration.value }
+    val registration = remember(entry) { container.verifiedContact.value }
     if (registration == null) {
         LaunchedEffect(entry) { container.navigator.back() }
         return
@@ -131,7 +183,7 @@ private fun SetPasswordRoute(container: AppContainer, entry: AppEntry) {
             container.authRepository,
             container.messages,
             container.navigator,
-            container.pendingRegistration,
+            container.verifiedContact,
             registration,
         )
     }

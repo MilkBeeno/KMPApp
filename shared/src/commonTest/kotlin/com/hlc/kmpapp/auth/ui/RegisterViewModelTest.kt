@@ -1,5 +1,6 @@
 package com.hlc.kmpapp.auth.ui
 
+import com.hlc.kmpapp.auth.domain.Contact
 import com.hlc.kmpapp.core.crypto.CodeRequestCipher
 import com.hlc.kmpapp.designsystem.components.KmpCodeSendState
 import com.hlc.kmpapp.navigation.AppRoute
@@ -35,7 +36,7 @@ class RegisterViewModelTest {
             backend.repository,
             backend.container.messages,
             backend.container.navigator,
-            backend.container.pendingRegistration,
+            backend.container.verifiedContact,
             backend.container.clock,
         ),
     )
@@ -116,8 +117,9 @@ class RegisterViewModelTest {
         viewModel.verify()
         backend.container.navigator.stack.first { it.last().route == AppRoute.SetPassword }
 
-        val pending = backend.container.pendingRegistration.value
-        assertEquals("a@b.com", pending?.email)
+        val pending = backend.container.verifiedContact.value
+        assertEquals(Contact.Email("a@b.com"), pending?.contact)
+        assertEquals(PasswordSetupPurpose.Register, pending?.purpose)
         assertEquals("ticket-1", pending?.ticket)
         val request = backend.requestsTo(VERIFY_CODE_PATH).single()
         assertEquals("a@b.com", request.url.parameters["m"])
@@ -141,7 +143,7 @@ class RegisterViewModelTest {
         val state = viewModel.state.first { !it.verifying }
         assertEquals("", state.code)
         assertEquals("a@b.com", state.email)
-        assertNull(backend.container.pendingRegistration.value)
+        assertNull(backend.container.verifiedContact.value)
     }
 
     @Test
@@ -195,7 +197,7 @@ class RegisterViewModelTest {
         viewModel.verify()
 
         assertEquals(Res.string.common_request_failed, assertIs<UiMessage.Resource>(backend.message()).value)
-        assertNull(backend.container.pendingRegistration.value)
+        assertNull(backend.container.verifiedContact.value)
     }
 
     @Test

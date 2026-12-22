@@ -44,10 +44,10 @@
 
 ## 5. M5 手机登录与找回密码（依赖 M4，P1）
 
-- [ ] 5.1 区号数据、搜索、国家 / 地区面板（REQ-APP-AUTH-AREA-PICKER）；数据与 followme 一致，并核对有疑问的区号（如阿尔巴尼亚登记为 335）。
-- [ ] 5.2 手机登录与默认区号（REQ-APP-AUTH-LOGIN-PHONE）。
-- [ ] 5.3 找回密码与设置密码页的重设分支（REQ-APP-AUTH-RESET-PASSWORD）。
-- [ ] 5.4 补齐 `AuthNavigationUiTest`。
+- [x] 5.1 区号数据、搜索、国家 / 地区面板（REQ-APP-AUTH-AREA-PICKER）；数据与 followme 一致，并核对有疑问的区号（如阿尔巴尼亚登记为 335）。（数据照搬未改；有疑问的条目记为 `Q-AREA-CODES`，待后端确认。）
+- [x] 5.2 手机登录与默认区号（REQ-APP-AUTH-LOGIN-PHONE）。
+- [x] 5.3 找回密码与设置密码页的重设分支（REQ-APP-AUTH-RESET-PASSWORD）。
+- [x] 5.4 补齐 `AuthNavigationUiTest`。
 
 ## 6. M6 修改密码与联系方式（依赖 M5，P1）
 

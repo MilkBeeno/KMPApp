@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.hlc.kmpapp.auth.data.AuthRepository
 import com.hlc.kmpapp.auth.data.VerifyPurpose
 import com.hlc.kmpapp.auth.domain.AuthValidation
-import com.hlc.kmpapp.auth.domain.CodeCountdown
+import com.hlc.kmpapp.auth.domain.Contact
 import com.hlc.kmpapp.core.network.ApiResult
 import com.hlc.kmpapp.designsystem.components.KMP_CODE_LENGTH
 import com.hlc.kmpapp.designsystem.components.KmpCodeSendState
@@ -15,8 +15,6 @@ import com.hlc.kmpapp.resources.Res
 import com.hlc.kmpapp.resources.register_email_used
 import com.hlc.kmpapp.ui.UiMessage
 import com.hlc.kmpapp.ui.UiMessages
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,30 +37,31 @@ internal data class EmailRegisterUiState(
     override fun toString(): String = "EmailRegisterUiState(sendState=$sendState)"
 }
 
-/** 通过验证的邮箱和它的一次性凭证，只放内存，设置密码页用完即弃。 */
-internal class PendingRegistration(val email: String, val ticket: String)
+/** 设置密码页是在注册，还是在重设密码。 */
+internal enum class PasswordSetupPurpose { Register, Reset }
 
-internal class PendingRegistrationHolder {
-    var value: PendingRegistration? = null
+/** 通过验证的联系方式和它的一次性凭证，只放内存，设置密码页用完即弃。 */
+internal class VerifiedContact(val contact: Contact, val ticket: String, val purpose: PasswordSetupPurpose)
+
+internal class VerifiedContactHolder {
+    var value: VerifiedContact? = null
 }
 
 internal class EmailRegisterViewModel(
     private val repository: AuthRepository,
     private val messages: UiMessages,
     private val navigator: AppNavigator,
-    private val pending: PendingRegistrationHolder,
+    private val pending: VerifiedContactHolder,
     now: () -> Long,
 ) : ViewModel() {
-    private val countdown = CodeCountdown(now)
-    private var hasSent = false
-    private var ticker: Job? = null
+    private val sender = CodeSender(viewModelScope, now) { mutableState.update { it.copy(sendState = sendState()) } }
 
     private val mutableState = MutableStateFlow(EmailRegisterUiState())
     val state: StateFlow<EmailRegisterUiState> = mutableState.asStateFlow()
 
     fun onEmailChange(value: String) {
         // 改成无效邮箱就停掉倒计时；改成另一个有效邮箱时继续，验证码对不对由服务端判
-        if (!AuthValidation.isEmail(value)) countdown.stop()
+        if (!AuthValidation.isEmail(value)) sender.stop()
         mutableState.update { it.copy(email = value, sendState = sendState()) }
     }
 
@@ -88,13 +87,11 @@ internal class EmailRegisterViewModel(
     private suspend fun requestCode(email: String) {
         // 检查期间邮箱被改掉了，就不再往旧邮箱发
         if (mutableState.value.email != email) return
-        hasSent = true
-        countdown.start()
-        startTicker()
-        val result = repository.sendEmailCode(email, VerifyPurpose.Register)
+        sender.started()
+        val result = repository.sendCode(Contact.Email(email), VerifyPurpose.Register)
         if (result !is ApiResult.Success) {
             // 没发出去就不让用户白等一分钟
-            countdown.stop()
+            sender.stop()
             messages.showFailure(result)
         }
     }
@@ -103,9 +100,10 @@ internal class EmailRegisterViewModel(
         val input = mutableState.value.takeIf { it.canVerify } ?: return
         mutableState.update { it.copy(verifying = true) }
         viewModelScope.launch {
-            when (val result = repository.verifyEmailCode(input.email, input.code)) {
+            val contact = Contact.Email(input.email)
+            when (val result = repository.verifyCode(contact, input.code)) {
                 is ApiResult.Success -> {
-                    pending.value = PendingRegistration(input.email, result.data)
+                    pending.value = VerifiedContact(contact, result.data, PasswordSetupPurpose.Register)
                     navigator.push(AppRoute.SetPassword)
                     mutableState.update { it.copy(verifying = false) }
                 }
@@ -119,25 +117,5 @@ internal class EmailRegisterViewModel(
         }
     }
 
-    private fun sendState(): KmpCodeSendState = when {
-        countdown.isRunning -> KmpCodeSendState.Counting(countdown.remainingSeconds())
-        hasSent -> KmpCodeSendState.Resend
-        else -> KmpCodeSendState.Ready
-    }
-
-    private fun startTicker() {
-        if (ticker?.isActive == true) return
-        ticker = viewModelScope.launch {
-            while (countdown.isRunning) {
-                mutableState.update { it.copy(sendState = sendState()) }
-                delay(TICK_MS)
-            }
-            mutableState.update { it.copy(sendState = sendState()) }
-        }
-    }
-
-    private companion object {
-        /** 比一秒短，秒数才不会跳着走。 */
-        const val TICK_MS = 250L
-    }
+    private fun sendState(): KmpCodeSendState = sender.state
 }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -58,7 +59,8 @@ internal fun KmpBottomSheet(
     }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        modifier = modifier,
+        // 内容再多也不顶到状态栏下面：留出状态栏，再留一段能看见后面页面的空隙
+        modifier = modifier.statusBarsPadding().padding(top = KmpSize.Sheet.topReservedSpace),
         sheetState = state,
         shape = RoundedCornerShape(topStart = KmpRadius.sheet, topEnd = KmpRadius.sheet),
         containerColor = colors.surface.raised,
