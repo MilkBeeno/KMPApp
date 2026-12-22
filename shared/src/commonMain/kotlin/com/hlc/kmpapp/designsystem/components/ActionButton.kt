@@ -61,6 +61,7 @@ internal enum class ActionButtonSize { Xxs, Xs, Sm, Md, Lg }
  * KMP 主按钮。
  *
  * - [leadingIcon] 表达动作（编辑、上传…），[trailingIcon] 表达方向（继续、下一步…）
+ * - [leadingIconTint] 只给自带颜色的品牌标识用（传 `Color.Unspecified` 保留原色）
  * - [loading] 时显示加载指示并禁止点击，可用 [loadingLabel] 替换文案
  * - 只有图标、没有文字时使用 [ActionIconButton]
  */
@@ -79,6 +80,7 @@ internal fun ActionButton(
     trailingIcon: ImageVector? = null,
     mediaContrast: ActionButtonMediaContrast = ActionButtonMediaContrast.Light,
     foregroundColor: Color? = null,
+    leadingIconTint: Color? = null,
 ) {
     val config = sizeConfig(size, KmpTheme.typography)
     val style = resolveStyle(KmpTheme.colors, intent, variant, mediaContrast, foregroundColor)
@@ -108,7 +110,7 @@ internal fun ActionButton(
             if (loading) {
                 Spinner(style.spinner, config.iconSize)
             } else if (leadingIcon != null) {
-                Icon(leadingIcon, contentDescription = null, tint = style.foreground, modifier = Modifier.size(config.iconSize))
+                Icon(leadingIcon, contentDescription = null, tint = leadingIconTint ?: style.foreground, modifier = Modifier.size(config.iconSize))
             }
             if (visibleLabel != null) {
                 Text(

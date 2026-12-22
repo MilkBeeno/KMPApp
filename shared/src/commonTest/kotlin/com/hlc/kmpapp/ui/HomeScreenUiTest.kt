@@ -14,10 +14,8 @@ import com.hlc.kmpapp.App
 import com.hlc.kmpapp.counter.CounterTestTags
 import com.hlc.kmpapp.testing.UiTestBase
 import com.hlc.kmpapp.testing.Verifies
+import com.hlc.kmpapp.testing.awaitNode
 import kotlin.test.Test
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalTestApi::class)
 class HomeScreenUiTest : UiTestBase() {
@@ -65,24 +63,6 @@ class HomeScreenUiTest : UiTestBase() {
         onNodeWithTag(CounterTestTags.RESET_BUTTON).assertIsEnabled()
     }
 
-    /**
-     * Web 上字符串资源靠 fetch 异步加载。waitUntil 会占住唯一的 JS 线程、让 fetch 永远完不成，
-     * 所以这里每轮让出真实时间（Dispatchers.Default 在浏览器里走 setTimeout）再查一次。
-     */
-    private suspend fun ComposeUiTest.awaitCounterText(text: String) {
-        repeat(MAX_POLLS) {
-            awaitIdle()
-            val shown = onAllNodes(hasTestTag(CounterTestTags.INCREMENT_BUTTON) and hasText(text))
-                .fetchSemanticsNodes()
-                .isNotEmpty()
-            if (shown) return
-            withContext(Dispatchers.Default) { delay(POLL_INTERVAL_MS) }
-        }
-        throw AssertionError("计数按钮在 ${MAX_POLLS * POLL_INTERVAL_MS} ms 内没有显示「$text」")
-    }
-
-    private companion object {
-        const val MAX_POLLS = 100
-        const val POLL_INTERVAL_MS = 50L
-    }
+    private suspend fun ComposeUiTest.awaitCounterText(text: String) =
+        awaitNode(hasTestTag(CounterTestTags.INCREMENT_BUTTON) and hasText(text))
 }

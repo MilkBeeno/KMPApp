@@ -1,0 +1,36 @@
+package com.hlc.kmpapp.designsystem.icons
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.hlc.kmpapp.resources.Res
+import com.hlc.kmpapp.resources.ic_camera
+import com.hlc.kmpapp.resources.ic_google
+import com.hlc.kmpapp.resources.ic_visibility
+import com.hlc.kmpapp.resources.ic_visibility_off
+import org.jetbrains.compose.resources.vectorResource
+
+/**
+ * 应用用到的图标，页面只从这里取。
+ *
+ * material-icons-core 里有的直接用；没有的（眼睛、相机、Google）放在 `composeResources/drawable/`。
+ */
+internal object KmpIcons {
+    val Back: ImageVector get() = Icons.AutoMirrored.Filled.ArrowBack
+    val Close: ImageVector get() = Icons.Filled.Close
+    val Email: ImageVector get() = Icons.Filled.Email
+    val Phone: ImageVector get() = Icons.Filled.Phone
+    val Refresh: ImageVector get() = Icons.Filled.Refresh
+
+    val Visibility: ImageVector @Composable get() = vectorResource(Res.drawable.ic_visibility)
+    val VisibilityOff: ImageVector @Composable get() = vectorResource(Res.drawable.ic_visibility_off)
+    val Camera: ImageVector @Composable get() = vectorResource(Res.drawable.ic_camera)
+
+    /** Google 官方四色标识，显示时不要着色（tint 用 `Color.Unspecified`）。 */
+    val Google: ImageVector @Composable get() = vectorResource(Res.drawable.ic_google)
+}

@@ -46,7 +46,7 @@ PRD 里的「- **验收 AC1**：Given…」
 - **每层只测自己那一份**：`unit` 测「计数从 3 变成 4」，`ui` 测「按钮上显示 Clicked 4 times」，不在 `ui` 里重复测计算。
 - **`ui` 层怎么写**：界面测试写在 `shared/src/commonTest/`，三端都跑，测试计划的「端」写 `全部`。Android 用 Robolectric 在 JVM 上跑（`:shared:testDebugUnitTest`，不需要模拟器），iOS 在模拟器上跑（`:shared:iosSimulatorArm64Test`），Web 在浏览器里跑（`:shared:wasmJsBrowserTest`）。照着 `HomeScreenUiTest.kt` 写，注意四点：
   - 测试类继承 `UiTestBase`。Android 需要的准备（Robolectric 运行器、登记宿主 Activity、启动 Compose 资源的 ContentProvider）都在它的 Android 实现里，不继承的话 Android 上读不到字符串。
-  - 字符串资源在 Web 上靠 fetch 异步加载。`waitUntil` 会占住唯一的 JS 线程，资源永远加载不完；等文案出现要用挂起的轮询（`awaitIdle()` 后 `withContext(Dispatchers.Default) { delay(…) }`）。只判启用状态、不读文案的测试不用等。
+  - 字符串资源在 Web 上靠 fetch 异步加载。`waitUntil` 会占住唯一的 JS 线程，资源永远加载不完；等文案出现用 `testing/AwaitNode.kt` 的 `awaitNode(matcher)`，它每轮让出真实时间再查。只判启用状态、不读文案的测试不用等。
   - 浏览器测试默认取不到资源文件，靠 `shared/karma.config.d/compose-resources.js` 提供，不要删。
   - 只在某一端成立的界面测试放那一端的源集，「端」写那一端。例如「界面销毁重建后状态保留」用 `StateRestorationTester`，只有 Android 的测试环境支持，见 `androidUnitTest` 里的 `HomeScreenRestorationTest.kt`。
 - **选哪一端**：平台相关的验收，选一个验收不成立时真的会失败的端。旋转后状态保留只在 Android 上测：Android 旋转会重建界面，iOS 旋转不重建，测了也发现不了回归。

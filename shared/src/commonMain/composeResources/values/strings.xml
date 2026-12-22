@@ -7,9 +7,18 @@
     <string name="home_reset">Reset</string>
     <string name="application_id">com.hlc.kmpapp</string>
 
+    <string name="common_back">Back</string>
+    <string name="common_close">Close</string>
+    <string name="common_loading">Loading</string>
+    <string name="field_clear">Clear</string>
+    <string name="field_show_password">Show password</string>
+    <string name="field_hide_password">Hide password</string>
+    <string name="code_send">Send Code</string>
+    <string name="code_resend">Resend code</string>
+    <string name="code_countdown">%1$ds</string>
+
     <string name="design_system_entry">Design system</string>
     <string name="design_system_title">Design system</string>
-    <string name="design_system_back">Back</string>
     <string name="theme_mode_system">System</string>
     <string name="theme_mode_light">Light</string>
     <string name="theme_mode_dark">Dark</string>
@@ -22,4 +31,24 @@
     <string name="gallery_button_disabled">Disabled</string>
     <string name="gallery_button_add">Add</string>
     <string name="gallery_card_surface">surface = %1$s</string>
+
+    <string name="gallery_email">Email</string>
+    <string name="gallery_phone">Phone number</string>
+    <string name="gallery_password">Password</string>
+    <string name="gallery_error_field">Username</string>
+    <string name="gallery_error_text">Username must have between 3 and 30 characters</string>
+    <string name="gallery_disabled_field">Disabled field</string>
+    <string name="gallery_code">Verification code</string>
+    <string name="gallery_open_sheet">Bottom sheet</string>
+    <string name="gallery_open_dialog">Dialog</string>
+    <string name="gallery_open_toast">Toast</string>
+    <string name="gallery_open_loading">Loading overlay</string>
+    <string name="gallery_sheet_title">Sheet title</string>
+    <string name="gallery_sheet_body">Sheet content</string>
+    <string name="gallery_dialog_message">Are you sure you want to continue?</string>
+    <string name="gallery_dialog_confirm">Confirm</string>
+    <string name="gallery_dialog_dismiss">Cancel</string>
+    <string name="gallery_toast_message">This is a toast message</string>
+    <string name="gallery_section_icons">Icons</string>
+    <string name="gallery_google">Continue with Google</string>
 </resources>

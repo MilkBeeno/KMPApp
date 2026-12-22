@@ -15,7 +15,8 @@ designsystem/
 ├── theme/
 │   ├── KmpTheme.kt       主题入口与访问器
 │   └── KmpShadowModifier.kt  Modifier.kmpShadow
-├── components/          ← ActionButton / ActionIconButton / KmpCard
+├── components/          ← 按钮、卡片、输入框、顶栏、面板、确认框、提示、加载
+├── icons/               ← KmpIcons：应用用到的全部图标
 └── gallery/             ← 设计系统预览页（首页「Design system」入口）
 ```
 
@@ -144,7 +145,7 @@ token 分三层，业务和组件只能使用语义层和组件层：
 | `HardcodedTextStyle` | `TextStyle(…)`、`FontWeight(600)` / `FontWeight.Bold`、`FontFamily.Default / SansSerif / Serif / Monospace / Cursive`（含全限定写法） | `KmpTheme.typography.*`、`FontFamily(Font(…))`（加载字体后注入 `KmpFontFamilies`）、类型声明 |
 | `RawShadow` | `Modifier.shadow / dropShadow / innerShadow`、命名参数 `elevation` / `shadowElevation` / `tonalElevation` | `Modifier.kmpShadow`、`KmpTheme.shadows.*`、带阴影的组件（如 `KmpCard(surface = Emphasis)`）；`KmpShadowModifier.kt` 本身排除 |
 | `MaterialThemeAccess` | `MaterialTheme.colorScheme` / `typography` / `shapes`（含全限定写法） | `KmpTheme.*`；`KmpTheme` 内部用 `MaterialTheme(…)` 桥接 Material3 组件 |
-| `HardcodedUiText` | 写死部分含字母的字符串，出现在 `Text` / `BasicText` / `ActionButton` 的第一个位置参数，或 `text` / `label` / `contentDescription` / `loadingLabel` / `title` / `placeholder` 命名参数；`if` / `when` 分支逐个检查 | `stringResource(…)`、变量、纯插值或纯符号（`"$count"`、`"${a} / ${b}"`）；两个列表在 `detekt.yml` 里配置，新增带文案参数的组件时补充 |
+| `HardcodedUiText` | 写死部分含字母的字符串，出现在 `Text` / `BasicText` / `ActionButton` / `KmpTextButton` 的第一个位置参数，或 `text` / `label` / `contentDescription` / `loadingLabel` / `title` / `placeholder` / `message` / `errorText` / `confirmLabel` / `dismissLabel` 命名参数；`if` / `when` 分支逐个检查 | `stringResource(…)`、变量、纯插值或纯符号（`"$count"`、`"${a} / ${b}"`）；两个列表在 `detekt.yml` 里配置，新增带文案参数的组件时补充 |
 
 生成的 `designsystem/foundation/` 是颜色、尺寸、字号、文字样式、透明度和动效数值的唯一来源，不在检查范围内。
 这些规则只看代码写法，不做类型和数据流分析：先把数值存进变量再传入、或用 `import … as` 起别名，检查不到。
@@ -159,8 +160,16 @@ token 分三层，业务和组件只能使用语义层和组件层：
 | `ActionButton` | 7 种 intent × filled / outline / ghost × xxs 24 / xs 32 / sm 40 / md 48 / lg 56；支持 loading、disabled、前后图标 |
 | `ActionIconButton` | 纯图标圆形按钮，`contentDescription` 必填 |
 | `KmpCard` | default / emphasis（带阴影）/ list / plain / raised，sm / md |
+| `KmpTextButton` | 无底色的文字按钮，用于次要入口 |
+| `KmpTextField` | 单行输入，名称在聚焦或有内容时上移；支持密码遮挡与明文切换、清空、错误文案、前后插槽 |
+| `KmpCodeField` | 4 位数字验证码，右侧发送按钮显示 Send Code / 剩余秒数 / Resend code |
+| `KmpNavBar` | 高 60 的顶栏：返回、标题、右侧操作 |
+| `KmpBottomSheet` | 带标题和关闭按钮的底部面板 |
+| `KmpDialog` | 确认框；`dismissible = false` 时只能点按钮关闭 |
+| `KmpToast` | `KmpToastState.show(…)` + `KmpToastHost`；同时只显示一条，3.5 秒后消失 |
+| `KmpLoadingOverlay` | 盖住整页的加载状态，拦截下层点击 |
 
-图标暂用 material-icons-core 的 `ImageVector`。其余组件（Input、Tabs、BottomSheet、NavBar、Toast、Dialog、Skeleton…）按需补充。
+图标统一从 `KmpIcons` 取：material-icons-core 有的直接用，没有的放 `composeResources/drawable/`。Google 标识用官方四色，不要着色。其余组件（Tabs、Skeleton…）按需补充。
 
 ## 6. 更新 token
 
@@ -176,4 +185,4 @@ python3 tools/design-tokens/generate_kmp_tokens.py
 
 ## 8. 预览截图
 
-`DesignSystemGallery` 的渲染结果：[light](./gallery-light.png) · [dark](./gallery-dark.png)
+`DesignSystemGallery` 的渲染结果：[light](./gallery-light.png) · [dark](./gallery-dark.png)；输入框与反馈组件：[inputs](./gallery-inputs.png)

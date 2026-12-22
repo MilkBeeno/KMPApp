@@ -10,11 +10,11 @@
 
 ## 1. M1 组件与依赖（依赖 M0）
 
-- [ ] 1.1 加入网络、序列化、ViewModel、图片加载依赖，三端构建通过。
-- [ ] 1.2 PRD 状态改为「开发中」；实现 `KmpTextField`（含明文切换、错误文案）、`KmpCodeField`、`KmpTextButton`。
-- [ ] 1.3 实现 `KmpNavBar`、`KmpBottomSheet`、`KmpDialog`、`KmpToast`、`KmpLoadingOverlay`。
-- [ ] 1.4 补图标：Google、手机、邮箱、眼睛开合、相机、刷新、关闭、返回。
-- [ ] 1.5 预览页展示新组件的各种状态，更新设计规范文档；`KmpTextFieldUiTest`、`CodeFieldUiTest`。
+- [x] 1.1 加入网络、序列化、ViewModel、图片加载依赖，三端构建通过。
+- [x] 1.2 PRD 状态改为「开发中」；（登录 PRD；账号 PRD 在 M3 开工时改）实现 `KmpTextField`（含明文切换、错误文案）、`KmpCodeField`、`KmpTextButton`。
+- [x] 1.3 实现 `KmpNavBar`、`KmpBottomSheet`、`KmpDialog`、`KmpToast`、`KmpLoadingOverlay`。
+- [x] 1.4 补图标：Google、手机、邮箱、眼睛开合、相机、刷新、关闭、返回。
+- [x] 1.5 预览页展示新组件的各种状态，更新设计规范文档；`KmpTextFieldUiTest`、`CodeFieldUiTest`。
 
 ## 2. M2 网络、加密与会话（依赖 M1）
 

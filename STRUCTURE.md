@@ -50,7 +50,8 @@ KMPApp/
 | `…/counter/` | 计数器模块：计数规则 `Counter`、测试用的元素标识 `CounterTestTags` |
 | `…/designsystem/foundation/` | 设计 token：颜色、间距、字体、阴影。由 `tools/design-tokens` 生成，是这些数值的唯一来源 |
 | `…/designsystem/theme/` | 主题 `KmpTheme` 和阴影修饰符 |
-| `…/designsystem/components/` | 通用组件：按钮 `ActionButton`、卡片 `KmpCard` |
+| `…/designsystem/components/` | 通用组件：按钮、卡片、输入框、顶栏、底部面板、确认框、提示、加载 |
+| `…/designsystem/icons/` | `KmpIcons`：应用用到的全部图标 |
 | `…/designsystem/gallery/` | 设计系统展示页，从首页的「Design system」进入 |
 
 `src/commonTest/` 里的 `testing/` 放测试辅助代码：`@Verifies` 注解用来把测试绑到 PRD 的验收编号上，`UiTestBase` 是界面测试的基类。
