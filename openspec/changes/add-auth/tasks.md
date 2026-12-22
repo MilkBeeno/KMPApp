@@ -1,0 +1,74 @@
+每个里程碑一个分支、一个 PR，都从最新的 `origin/main` 建出，做完都要跑 `spec/workflow.md`「什么算完成」的全部检查，并走完测试计划里属于本里程碑的 manual 行。
+
+依赖：M1 → M2 → M3 → M4 → M5 → M6；M7 依赖 M3 和外部配置，可以与 M4–M6 并行；M8 依赖 M5、M7 和后端放行跨域。
+
+## 0. M0 文档冻结（当前）
+
+- [x] 0.1 写 PRD、测试计划、接口契约和本 change。
+- [x] 0.2 用户确认逻辑与待确认项，PRD 状态改为「已确认」。
+- [ ] 0.3 定下仓库可见性后推送，文档单独提一个 PR。
+
+## 1. M1 组件与依赖（依赖 M0）
+
+- [ ] 1.1 加入网络、序列化、ViewModel、图片加载依赖，三端构建通过。
+- [ ] 1.2 PRD 状态改为「开发中」；实现 `KmpTextField`（含明文切换、错误文案）、`KmpCodeField`、`KmpTextButton`。
+- [ ] 1.3 实现 `KmpNavBar`、`KmpBottomSheet`、`KmpDialog`、`KmpToast`、`KmpLoadingOverlay`。
+- [ ] 1.4 补图标：Google、手机、邮箱、眼睛开合、相机、刷新、关闭、返回。
+- [ ] 1.5 预览页展示新组件的各种状态，更新设计规范文档；`KmpTextFieldUiTest`、`CodeFieldUiTest`。
+
+## 2. M2 网络、加密与会话（依赖 M1）
+
+- [ ] 2.1 `AppConfig` 生成任务，README 写明本地要配哪些项；没有配置时能编译。
+- [ ] 2.2 `Des` 与两个加密器，标准向量测试与 JVM 对比测试。
+- [ ] 2.3 `KeyValueStore`、`SecureStore` 三端实现与 `KeyValueStoreTest`；Android 备份排除规则；iOS 重装清理。
+- [ ] 2.4 `ApiClient`、`ApiResult`、请求头、外壳解析，MockEngine 测试。
+- [ ] 2.5 `SessionStore`、`SessionManager`：续期、并发失效、冷启动同步，覆盖 REQ-APP-AUTH-SESSION 的 unit 行。
+- [ ] 2.6 人机验证重试逻辑（先接一个直接返回关闭的宿主），覆盖 REQ-APP-AUTH-CAPTCHA 的 unit 行。
+- [ ] 2.7 用测试环境与测试账号对契约里的接口做一次冒烟，差异改回契约。
+
+## 3. M3 欢迎页、邮箱登录与退出（依赖 M2，P0）
+
+- [ ] 3.1 `AppNavigator` 与返回栈，三端系统返回；登录门槛开关（默认关闭）；`App` 接收 `AppContainer`，现有首页测试注入已登录会话。
+- [ ] 3.2 `AuthValidation` 的邮箱规则；欢迎页、邮箱登录页（REQ-APP-AUTH-WELCOME、REQ-APP-AUTH-LOGIN-EMAIL）；还没做的入口先隐藏，对应验收（WELCOME/AC2、LOGIN-EMAIL/AC7）在 M4、M5 补齐。
+- [ ] 3.3 首页账号入口、账号信息页（手机、邮箱先只读）、退出（REQ-APP-ACCOUNT-OVERVIEW、REQ-APP-ACCOUNT-LOGOUT）。
+- [ ] 3.4 会话失效回欢迎页；`AuthNavigationUiTest` 的登录、退出、失效部分。
+- [ ] 3.5 P0 验收变异验证；Android 与 iOS 模拟器走一遍登录、重启、退出。
+- [ ] 3.6 Web 本地开发代理，用来在浏览器里调试接口。
+
+## 4. M4 邮箱注册与完善资料（依赖 M3，P0）
+
+- [ ] 4.1 `CodeCountdown`；注册方式页、邮箱注册页（REQ-APP-AUTH-REGISTER-ENTRY、REQ-APP-AUTH-REGISTER-EMAIL、REQ-APP-AUTH-VERIFY-CODE）。
+- [ ] 4.2 密码规则与设置密码页的注册分支（REQ-APP-AUTH-SET-PASSWORD）。
+- [ ] 4.3 三端选图、共享裁剪界面、完善资料页（REQ-APP-AUTH-PROFILE-SETUP）。
+- [ ] 4.4 P0 验收变异验证；用测试邮箱完整注册一次。
+
+## 5. M5 手机登录与找回密码（依赖 M4，P1）
+
+- [ ] 5.1 区号数据、搜索、国家 / 地区面板（REQ-APP-AUTH-AREA-PICKER）；数据与 followme 一致，并核对有疑问的区号（如阿尔巴尼亚登记为 335）。
+- [ ] 5.2 手机登录与默认区号（REQ-APP-AUTH-LOGIN-PHONE）。
+- [ ] 5.3 找回密码与设置密码页的重设分支（REQ-APP-AUTH-RESET-PASSWORD）。
+- [ ] 5.4 Android 与 iOS 打开登录门槛，补齐 `AuthNavigationUiTest`。
+
+## 6. M6 修改密码与联系方式（依赖 M5，P1）
+
+- [ ] 6.1 修改密码（REQ-APP-ACCOUNT-CHANGE-PASSWORD），联调确认新旧密码字段。
+- [ ] 6.2 `ContactChangePlan`、身份核实、验证码页（REQ-APP-ACCOUNT-VERIFY-IDENTITY）。
+- [ ] 6.3 输入并绑定新联系方式（REQ-APP-ACCOUNT-BIND-CONTACT）。
+
+## 7. M7 Google、人机验证与注销（依赖 M3，需要客户端 ID 与网页地址）
+
+- [ ] 7.1 Android、iOS 的 Google 授权与登录（REQ-APP-AUTH-LOGIN-GOOGLE）。
+- [ ] 7.2 Android、iOS 的滑块网页宿主（REQ-APP-AUTH-CAPTCHA）。
+- [ ] 7.3 注销网页与完成页（REQ-APP-ACCOUNT-DELETE）。
+
+## 8. M8 Web 端接通真实后端（依赖 M5、M7，需要后端放行跨域）
+
+- [ ] 8.1 Web 端登录、注册走通，打开 Web 的登录门槛。
+- [ ] 8.2 按后端给的方案实现 token 续期；补 Web 的 REQ-APP-AUTH-SESSION 验收与测试。
+- [ ] 8.3 Web 的 Google 授权、滑块宿主。
+
+## 9. 收尾（全部合入后）
+
+- [ ] 9.1 三端完整回归一遍主流程。
+- [ ] 9.2 PRD 状态改为「已发布」，`trace_check.py` 无 error。
+- [ ] 9.3 `openspec archive add-auth -y`，spec 并入 `openspec/specs/`。

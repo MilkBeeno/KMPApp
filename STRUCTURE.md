@@ -14,6 +14,7 @@ KMPApp/
 ├── config/            检查工具的配置
 ├── tools/             Python 脚本：设计 token 生成、需求检查
 ├── docs/              产品需求文档和设计规范
+├── contract/          后端接口契约（Prism）
 ├── openspec/          技术方案与行为规格
 ├── spec/              流程说明和 AI skill
 ├── .claude/           让 Claude Code 能找到 skill 的链接
@@ -119,6 +120,10 @@ git 钩子，克隆后执行一次 `./gradlew installGitHooks` 启用。
 | `product/` | 产品需求文档，每个模块一个子目录。`README.md` 说明放置规则并登记模块 |
 | `product/counter/` | 计数器模块的 PRD（`prd.md`）和测试计划（`test-plan.md`） |
 | `design-system/` | 设计规范说明和展示页截图 |
+
+### `contract/`
+
+用 Prism 声明应用调用的后端接口：路径、字段、错误码。只用来写协议和生成接口文档，应用代码不依赖它。安装依赖需要公司包源账号，所以只在本机检查。写法与接口清单见 [`contract/README.md`](contract/README.md)。
 
 ### `openspec/`
 

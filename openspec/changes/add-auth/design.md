@@ -1,0 +1,109 @@
+## Context
+
+`App` 用两个 `rememberSaveable` 状态切换首页和设计系统预览页，没有网络、存储和 ViewModel。后端是 followme 现有接口，协议见 `contract/`，不能改。仓库是公开的，密钥、服务器地址不能进仓库。
+
+## Goals / Non-Goals
+
+**Goals:** 三端共用一套界面、流程和业务代码；平台差异收在少数接口后面；所有业务规则能用假服务端在 `commonTest` 里测。
+
+**Non-Goals:** 不做 PRD「非目标」里的内容；不从契约自动生成 Kotlin；不搬 followme 的埋点、机构列表和聊天连接。
+
+## Decisions
+
+### 代码结构
+
+```text
+shared/src/commonMain/kotlin/com/hlc/kmpapp/
+├── core/
+│   ├── config/     AppConfig（构建时生成）
+│   ├── crypto/     Des、Base64 封装、PasswordCipher、CodeRequestCipher
+│   ├── network/    ApiClient、ApiResult、拦截逻辑
+│   ├── storage/    KeyValueStore、SecureStore（expect/actual）
+│   └── platform/   ImagePicker、GoogleAuthorizer、CaptchaHost、UrlOpener（接口）
+├── auth/
+│   ├── data/       AuthApi、AccountApi、SessionStore、SessionManager、数据类
+│   ├── domain/     AuthValidation、CodeCountdown、AreaCatalog、ContactChangePlan
+│   └── ui/         每个页面一个 Screen、ViewModel、TestTags
+├── account/ui/
+└── navigation/     AppRoute、AppNavigator
+```
+
+### 分层与状态
+
+- 每个页面一个 ViewModel，对外给一个不可变的 `UiState`（`StateFlow`）和一次性事件（进入某页、提示）。界面只渲染状态、上报操作。
+- ViewModel 用 JetBrains 的多平台 lifecycle 库：Android 旋转会销毁界面，表单与倒计时要跨旋转保留，而密码不能写进 `rememberSaveable`（会落到系统保存的状态里）。
+- 依赖用手写的 `AppContainer` 组装，不引入依赖注入框架：依赖只有十来个，框架的好处抵不过多一个库。
+
+### 导航
+
+自写 `AppNavigator`：一个 `AppRoute` 列表当返回栈，支持前进、返回、清栈后进入。不用导航库，因为流程需要的只是「登录成功后清栈」「设置密码返回时跳过验证码页」这类栈操作，自写更容易单测。栈保存时只存路由名和非敏感参数；注册凭证放在 ViewModel 里，进程被杀后回到邮箱注册页重新验证。Web 端把返回栈和浏览器历史同步。
+
+### 网络
+
+- Ktor 客户端：Android 用 OkHttp 引擎，iOS 用 Darwin 引擎，Web 用浏览器 fetch。`commonTest` 用 MockEngine。
+- `ApiClient.request` 返回 `ApiResult`：`Success(data)`、`Failure(code, message)`、`NetworkError`。调用方不接触异常，提示口径在一处实现。
+- 一次请求依次经过：加请求头 → 发送 → 处理新 token → 判断会话失效 → 判断人机验证 → 解外壳。
+- 人机验证：`CaptchaGate` 用互斥锁保证同时只弹一次；拿到凭证后只重发一次。
+- 不打印请求体；调试日志只含方法、路径、状态码和业务码。
+
+### 加密
+
+三端没有共同的 DES 实现（浏览器的 Web Crypto 不提供 DES），所以在 `commonMain` 写纯 Kotlin 的 DES/CBC/PKCS5，用公开标准测试向量验证，再用一组测试专用密钥与 JVM 的 `javax.crypto` 对比结果。DES 本身已不安全，这里只为兼容后端，不用于本地存储。
+
+### 配置与密钥
+
+Gradle 任务从 `local.properties`（已被 git 忽略）或环境变量读取服务器地址、两组密钥、Google 客户端 ID、协议与滑块页地址，生成 `AppConfig` 到 `build/`。缺项时生成空值：编译与测试照常，请求返回 `NetworkError`，Google 按钮隐藏。CI 不配置真实值。Web 包里的密钥任何人都能读到，这一点无法避免，只能由后端把它当作公开值看待。
+
+### 会话
+
+- `SessionStore` 存 token 与资料；`SessionManager` 是唯一能改会话的地方，对外给 `StateFlow<SessionState>` 和带原因的变更事件。
+- 去向由原因决定，不由「有没有会话」决定：登录进首页，注册进完善资料，注销进完成页，退出、改密码、重设密码、失效进欢迎页。
+- 存储：token 在 iOS 放钥匙串；Android 放应用私有 SharedPreferences 并从备份规则里排除（与 followme 的存法一致，多了排除备份）；Web 放 localStorage。
+- iOS 钥匙串在卸载后仍保留：首次启动标记放在 NSUserDefaults，标记不存在时先清钥匙串，避免重装后自动登录旧账号。
+- 续期：已登录时响应头带来的新 token 在本次启动内 2 小时最多换一次，计时只放内存；登录、注册响应和登录状态响应体的 token 立即生效。
+- 失效：多个并发 401 只处理一次，用会话版本号判断，旧会话的迟到响应不会清掉新会话。
+- 退出：先记下 token、清本地会话并跳转，再在后台用记下的 token 通知服务端，网络失败不影响退出。
+
+### 平台能力
+
+| 能力 | Android | iOS | Web |
+| --- | --- | --- | --- |
+| Google 授权 | Credential Manager | ASWebAuthenticationSession + OAuth PKCE | Google Identity Services 渲染的官方按钮，叠在画布上 |
+| 选头像 | 系统照片选择器 | PHPicker | 文件选择框 |
+| 滑块与注销网页 | WebView | WKWebView | iframe |
+| 系统返回 | 现有 `SystemBackHandler` | 边缘返回手势 | 浏览器后退 |
+
+裁剪界面写在共享代码里，输出边长不超过 1024 的 JPEG。三端都只从相册选图（followme 也没有拍照入口），系统照片选择器不需要相册权限。Web 的 Google 凭证只能由官方按钮触发，所以 Web 上不用自绘按钮；它不通知取消，取消时页面本来就没有变化。滑块页与注销页用一层桥接传递消息，网页能调用的方法只有「交回凭证」「通知注销已提交」，并只接受配置里的域名。
+
+### 三端差异
+
+- Web 读不到 `Set-Cookie`，也不能设置 `Cookie`。登录后改用登录响应体里的 `user.token`（是否必有要后端确认）；注册响应没有已知的 token，注册后怎样取得、以及怎样续期，都等 `Q-WEB-ACCESS` 定下来。续期做好之前，token 过期就重新登录。
+- Web 开发时用 webpack 开发服务器把接口代理到测试环境，绕过跨域；这只用于本地开发。
+- `x-app-info` 的终端标识、注册来源等值按端不同，放在 `ClientInfo` 的平台实现里。
+
+### 设计系统
+
+新增 `KmpTextField`、`KmpCodeField`、`KmpNavBar`、`KmpBottomSheet`、`KmpDialog`、`KmpToast`、`KmpLoadingOverlay`、`KmpTextButton`，全部只用现有 token，并在预览页展示各种状态。按设计规范，「Sign in」「Continue」这类主操作用 `Primary` 意图，不用 `Brand`。图标用矢量资源自绘或取自 Material 图标；Google 标识按 Google 的品牌规范使用官方配色。
+
+### 登录门槛开关
+
+构建配置里按端设一个「必须登录」开关。关闭时冷启动仍进首页，点账号入口才进欢迎页；打开后按 PRD 执行。Android 和 iOS 在 M5 结束时打开（那时登录、注册、找回密码都齐了），Web 在 M8 打开。这样中途合并的每个里程碑都不会把人挡在应用外。`App` 接收可替换的 `AppContainer`，现有首页测试注入已登录会话，不受开关影响。
+
+## Risks / Trade-offs
+
+- [公开仓库含私有接口信息] → 仓库转为私有之前不推送本分支。
+- [Web 跨域未放行] → Web 端先靠代理开发与测试；上线依赖后端，单独作为最后一个里程碑。
+- [测试环境触发人机验证后登录不了] → 滑块地址未定前按失败提示处理；联调时请后端把测试账号加入白名单。
+- [契约取自源码，没有经过后端确认] → M2 结束时用测试账号逐个接口冒烟，差异先改契约。
+- [改密码的字段疑似写反] → 按 followme 的发送方式实现，联调用测试账号验证旧密码失效、新密码可用。
+- [iOS 模拟器的单测进程可能没有钥匙串权限] → M2 先验证；不行就只在宿主应用里手动验证 `SecureStore`。
+- [自写 DES 出错会导致全部登录失败] → 标准向量加 JVM 实现对比双重验证。
+- [新增依赖与 Kotlin 2.2.20、Compose 1.9.0 不兼容] → M1 第一步就把依赖加进来，三端都构建通过再往下做。
+
+## Migration Plan
+
+按 `tasks.md` 的里程碑逐个 PR 合并。登录门槛由开关控制，回滚时关掉开关即可恢复成不用登录的首页。没有存量数据迁移。
+
+## Open Questions
+
+见两份 PRD 的「待确认 Open Items」。对应的里程碑：`Q-CLIENT-ID-VALUES` 影响 M2 的 iOS 冒烟，`Q-OLD-PASSWORD-FIELD` 影响 M6，`Q-GOOGLE-CLIENT`、`Q-H5-URL`、`Q-DELETE-URL` 影响 M7，`Q-WEB-ACCESS`、`Q-CAPTCHA-WEB` 影响 M8。

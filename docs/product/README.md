@@ -23,5 +23,6 @@ docs/product/
 | 模块 | 目录 | 说明 |
 | --- | --- | --- |
 | 计数器 | [`counter/`](counter/prd.md) | 首页点击计数与重置 |
+| 账号与登录 | [`auth/`](auth/prd.md) | 登录、注册、找回密码、会话与账号管理 |
 
 > 新增模块时在这里加一行。这张表不登记 MODULE 码：码以模块 PRD 里的 REQ 标题为准，取码规则见 PRD skill 的「需求 ID」一节。
