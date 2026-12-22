@@ -88,6 +88,35 @@
     <string name="account_sign_out">Sign Out</string>
     <string name="account_sign_out_message">Are you sure to log out of Followme?</string>
 
+    <string name="account_password">Password</string>
+    <string name="change_password_title">Change Password</string>
+    <string name="change_password_current">Current Password</string>
+    <string name="change_password_new">Set New Password</string>
+    <string name="change_password_confirm">Confirm Password</string>
+    <string name="change_password_forgot">Forgot Password?</string>
+    <string name="change_password_save">Save</string>
+    <string name="change_password_mismatch">Passwords do not match.</string>
+    <string name="change_password_too_short">Password cannot be less than 8 characters</string>
+    <string name="change_password_too_long">Password must be shorter than 32 characters.</string>
+    <string name="change_password_characters">Password requires letters, symbols and numbers, at least two of them</string>
+    <string name="change_password_updated">Password updated successfully</string>
+    <string name="change_password_failed">Password update failed</string>
+
+    <string name="identity_phone_title">Verify Your Phone</string>
+    <string name="identity_email_title">Verify Your Email</string>
+    <string name="identity_use_phone">Verify phone</string>
+    <string name="identity_use_email">Verify E-mail</string>
+    <string name="contact_next">Next</string>
+    <string name="contact_code_title">Please enter the confirmation code.</string>
+    <string name="contact_code_sent_phone">We've sent a text message with your confirmation code to %1$s.</string>
+    <string name="contact_code_sent_email">We've sent an email with your confirmation code to %1$s.</string>
+    <string name="contact_code_resend">Resend</string>
+    <string name="contact_code_resend_in">Resend (%1$ds)</string>
+    <string name="contact_add_phone">Add phone number</string>
+    <string name="contact_add_email">Add E-mail address</string>
+    <string name="contact_exists">The account already exists, please re-enter!</string>
+    <string name="contact_phone_value">+%1$s %2$s</string>
+
     <string name="design_system_entry">Design system</string>
     <string name="design_system_title">Design system</string>
     <string name="theme_mode_system">System</string>

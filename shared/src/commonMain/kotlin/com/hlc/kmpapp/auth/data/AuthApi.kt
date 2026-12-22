@@ -49,11 +49,15 @@ internal class AuthApi(
         SignInState.serializer(),
     )
 
-    /** 邮箱是否已注册。 */
-    suspend fun emailExists(email: String): ApiResult<Boolean> = api.request(
-        post("/api/next/c/user/v2/user/exist", ExistInput.serializer(), ExistInput(email = email)),
-        FlagResult.serializer(),
-    ).map { it.flag }
+    /** 邮箱或手机号是否已被某个账号使用。 */
+    suspend fun contactExists(contact: Contact): ApiResult<Boolean> {
+        val request = when (contact) {
+            is Contact.Email -> post(EXISTS_PATH, ExistInput.serializer(), ExistInput(contact.address))
+            is Contact.Phone ->
+                post(EXISTS_PATH, PhoneExistInput.serializer(), PhoneExistInput(contact.number, contact.dialCode))
+        }
+        return api.request(request, FlagResult.serializer()).map { it.flag }
+    }
 
     /**
      * 发送验证码。
@@ -156,6 +160,10 @@ internal class AuthApi(
     suspend fun logout(token: String): ApiResult<Unit> = api.requestIgnoringData(
         ApiRequest(HttpMethod.Post, "/api/next/c/user/auth/logout", tokenOverride = token),
     ).result
+
+    private companion object {
+        const val EXISTS_PATH = "/api/next/c/user/v2/user/exist"
+    }
 }
 
 @Serializable
@@ -180,7 +188,11 @@ internal enum class VerifyPurpose(val action: String) {
 private class ExistInput(val email: String)
 
 @Serializable
-private class FlagResult(val flag: Boolean)
+private class PhoneExistInput(val mobile: String, val nation: String)
+
+/** 多个接口共用的结果：检查是否存在时 true 表示已存在，其余接口 true 表示成功。 */
+@Serializable
+internal class FlagResult(val flag: Boolean = false)
 
 /** 字段名是接口规定的单个字母，含义见 `contract/` 的 SendCodeInput。 */
 @Serializable

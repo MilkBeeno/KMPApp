@@ -15,8 +15,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.hlc.kmpapp.account.ui.AccountLinks
 import com.hlc.kmpapp.account.ui.AccountScreen
 import com.hlc.kmpapp.account.ui.AccountViewModel
+import com.hlc.kmpapp.account.ui.ChangePasswordActions
+import com.hlc.kmpapp.account.ui.ChangePasswordScreen
+import com.hlc.kmpapp.account.ui.ChangePasswordViewModel
+import com.hlc.kmpapp.account.ui.ContactChangeFlow
+import com.hlc.kmpapp.account.ui.ContactCodeScreen
+import com.hlc.kmpapp.account.ui.ContactCodeViewModel
+import com.hlc.kmpapp.account.ui.ContactInputActions
+import com.hlc.kmpapp.account.ui.ContactInputScreen
+import com.hlc.kmpapp.account.ui.ContactInputViewModel
+import com.hlc.kmpapp.account.ui.VerifyIdentityScreen
+import com.hlc.kmpapp.account.ui.VerifyIdentityViewModel
+import com.hlc.kmpapp.auth.domain.ContactType
 import com.hlc.kmpapp.auth.ui.AvatarCropScreen
 import com.hlc.kmpapp.auth.ui.EmailLoginLinks
 import com.hlc.kmpapp.auth.ui.EmailLoginScreen
@@ -82,6 +95,10 @@ public fun App(container: AppContainer, modifier: Modifier = Modifier): Unit {
                     AppRoute.SetPassword -> SetPasswordRoute(container, entry)
                     AppRoute.ProfileSetup -> ProfileSetupRoute(container, entry)
                     AppRoute.Account -> AccountRoute(container, entry)
+                    AppRoute.ChangePassword -> ChangePasswordRoute(container, entry)
+                    AppRoute.VerifyIdentity -> VerifyIdentityRoute(container, entry)
+                    AppRoute.ContactInput -> ContactInputRoute(container, entry)
+                    AppRoute.ContactCode -> ContactCodeRoute(container, entry)
                 }
             }
             MessageToast(container.messages)
@@ -247,7 +264,119 @@ private fun AccountRoute(container: AppContainer, entry: AppEntry) {
         onSignOut = viewModel::askSignOut,
         onConfirmSignOut = viewModel::confirmSignOut,
         onCancelSignOut = viewModel::cancelSignOut,
+        links = AccountLinks(
+            onPhone = { startContactChange(container, ContactType.Phone) },
+            onEmail = { startContactChange(container, ContactType.Email) },
+            onPassword = { container.navigator.push(AppRoute.ChangePassword) },
+        ),
     )
+}
+
+/** 绑了联系方式的先核实本人，都没绑的直接输入新的。 */
+private fun startContactChange(container: AppContainer, target: ContactType) {
+    val user = container.sessions.session.value?.user ?: return
+    val plan = container.contactChange.start(target, user)
+    container.navigator.push(if (plan.needsIdentityCheck) AppRoute.VerifyIdentity else AppRoute.ContactInput)
+}
+
+@Composable
+private fun ChangePasswordRoute(container: AppContainer, entry: AppEntry) {
+    val viewModel = viewModel(entry) { ChangePasswordViewModel(container.accountRepository, container.messages) }
+    val state by viewModel.state.collectAsState()
+    val actions = remember(viewModel) {
+        ChangePasswordActions(
+            onCurrentChange = viewModel::onCurrentChange,
+            onNewChange = viewModel::onNewChange,
+            onConfirmChange = viewModel::onConfirmChange,
+            onNewFocusLost = viewModel::onNewFocusLost,
+            onSave = viewModel::save,
+            onForgotPassword = { container.navigator.push(AppRoute.ResetPassword) },
+        )
+    }
+    ChangePasswordScreen(state = state, actions = actions, onBack = container.navigator::back)
+}
+
+/** 换绑的几页都靠内存里的进度；没有它（不该发生）就回上一页。 */
+@Composable
+private fun <T : Any> MemoryOnlyRoute(
+    container: AppContainer,
+    entry: AppEntry,
+    value: () -> T?,
+    content: @Composable (T) -> Unit,
+) {
+    val current = remember(entry) { value() }
+    if (current == null) {
+        LaunchedEffect(entry) { container.navigator.back() }
+    } else {
+        content(current)
+    }
+}
+
+@Composable
+private fun VerifyIdentityRoute(container: AppContainer, entry: AppEntry) {
+    MemoryOnlyRoute(container, entry, { container.contactChange.plan?.takeIf { it.needsIdentityCheck } }) { plan ->
+        val viewModel = viewModel(entry) {
+            VerifyIdentityViewModel(plan.identityOptions, container.contactChange, container.navigator)
+        }
+        val state by viewModel.state.collectAsState()
+        VerifyIdentityScreen(
+            state = state,
+            onNext = viewModel::next,
+            onSwitch = viewModel::switchContact,
+            onBack = container.navigator::back,
+        )
+    }
+}
+
+@Composable
+private fun ContactInputRoute(container: AppContainer, entry: AppEntry) {
+    MemoryOnlyRoute(container, entry, { container.contactChange.plan }) { plan ->
+        val viewModel = viewModel(entry) {
+            ContactInputViewModel(
+                type = plan.target,
+                currentDialCode = container.sessions.session.value?.user?.let(ContactChangeFlow::boundDialCode),
+                auth = container.authRepository,
+                messages = container.messages,
+                navigator = container.navigator,
+                flow = container.contactChange,
+            )
+        }
+        val state by viewModel.state.collectAsState()
+        val actions = remember(viewModel) {
+            ContactInputActions(
+                onEmailChange = viewModel::onEmailChange,
+                onDialCodeChange = viewModel::onDialCodeChange,
+                onPhoneChange = viewModel::onPhoneChange,
+                onNext = viewModel::next,
+            )
+        }
+        ContactInputScreen(state = state, actions = actions, onBack = container.navigator::back)
+    }
+}
+
+@Composable
+private fun ContactCodeRoute(container: AppContainer, entry: AppEntry) {
+    MemoryOnlyRoute(container, entry, { container.contactChange.codeStep }) { step ->
+        val viewModel = viewModel(entry) {
+            ContactCodeViewModel(
+                step = step,
+                auth = container.authRepository,
+                account = container.accountRepository,
+                messages = container.messages,
+                navigator = container.navigator,
+                flow = container.contactChange,
+                now = container.clock,
+            )
+        }
+        val state by viewModel.state.collectAsState()
+        ContactCodeScreen(
+            state = state,
+            onCodeChange = viewModel::onCodeChange,
+            onResend = viewModel::sendCode,
+            onBack = container.navigator::back,
+            onSubmit = viewModel::submit,
+        )
+    }
 }
 
 /** 只保存页面名字，不含任何输入。 */

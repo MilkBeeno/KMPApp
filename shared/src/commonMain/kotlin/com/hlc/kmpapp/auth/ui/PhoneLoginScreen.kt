@@ -110,9 +110,11 @@ internal fun PhoneField(
     dialCodeTestTag: String,
     fieldTestTag: String,
     modifier: Modifier = Modifier,
+    errorText: String? = null,
 ) {
     KmpTextField(
         value = phone,
+        errorText = errorText,
         onValueChange = onPhoneChange,
         label = stringResource(Res.string.phone_number),
         clearable = true,

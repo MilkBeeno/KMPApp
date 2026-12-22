@@ -34,6 +34,17 @@ class SessionNavigationTest {
             navigation.restore(listOf("Account", "ProfileSetup"), isSignedIn = true),
         )
         assertNull(navigation.restore(listOf("Welcome", "ProfileSetup"), isSignedIn = false))
+        // 换绑的进度只在内存里，恢复到账号信息页；修改密码页和从它进的找回密码页可以恢复
+        assertEquals(
+            listOf(AppRoute.Account),
+            navigation.restore(listOf("Account", "VerifyIdentity", "ContactCode"), isSignedIn = true),
+        )
+        assertEquals(listOf(AppRoute.Account), navigation.restore(listOf("Account", "ContactInput"), isSignedIn = true))
+        assertEquals(
+            listOf(AppRoute.Account, AppRoute.ChangePassword, AppRoute.ResetPassword),
+            navigation.restore(listOf("Account", "ChangePassword", "ResetPassword", "SetPassword"), isSignedIn = true),
+        )
+        assertNull(navigation.restore(listOf("Welcome", "ChangePassword"), isSignedIn = false))
         assertEquals(
             listOf(AppRoute.Welcome, AppRoute.EmailLogin, AppRoute.PhoneLogin, AppRoute.ResetPassword),
             navigation.restore(listOf("Welcome", "EmailLogin", "PhoneLogin", "ResetPassword", "SetPassword"), false),

@@ -17,7 +17,9 @@
 | REQ-APP-ACCOUNT-LOGOUT/AC5 | unit | 全部 | `SessionStoreTest`：清空后重建，状态为未登录 |
 | REQ-APP-ACCOUNT-CHANGE-PASSWORD/AC1 | unit | 全部 | `ChangePasswordViewModelTest`：三个条件各缺一个时不可保存，都满足时可保存 |
 | REQ-APP-ACCOUNT-CHANGE-PASSWORD/AC2 | unit | 全部 | `ChangePasswordViewModelTest`：输入不同内容时出现错误，改成相同后消失 |
+| REQ-APP-ACCOUNT-CHANGE-PASSWORD/AC2 | ui | 全部 | `ChangePasswordScreenUiTest`：输入不同内容时出现「Passwords do not match.」，改成相同后消失且「Save」可点 |
 | REQ-APP-ACCOUNT-CHANGE-PASSWORD/AC3 | unit | 全部 | `ChangePasswordViewModelTest`：失焦时，7 位、33 位、单一种类、「abcd 1234」各得到对应错误 |
+| REQ-APP-ACCOUNT-CHANGE-PASSWORD/AC3 | ui | 全部 | `ChangePasswordScreenUiTest`：离开新密码输入框后出现三种错误文案，重新输入时消失；点眼睛按钮不算离开 |
 | REQ-APP-ACCOUNT-CHANGE-PASSWORD/AC4 | unit | 全部 | `ChangePasswordViewModelTest`：成功后会话清空并提示成功 |
 | REQ-APP-ACCOUNT-CHANGE-PASSWORD/AC4 | manual | Android | 用测试账号改密码后重新登录；期望：旧密码登录失败，新密码登录成功 |
 | REQ-APP-ACCOUNT-CHANGE-PASSWORD/AC5 | unit | 全部 | `ChangePasswordViewModelTest`：有原因时显示原因，无原因与网络失败时显示「Password update failed」 |
@@ -25,6 +27,9 @@
 | REQ-APP-ACCOUNT-VERIFY-IDENTITY/AC1 | unit | 全部 | `ContactChangePlanTest`：都未绑定时第一步是输入新联系方式 |
 | REQ-APP-ACCOUNT-VERIFY-IDENTITY/AC2 | unit | 全部 | `ContactChangePlanTest`：只有邮箱、只有手机，各点两项，共四种组合 |
 | REQ-APP-ACCOUNT-VERIFY-IDENTITY/AC3 | unit | 全部 | `ContactChangePlanTest`：都已绑定时默认与目标同类，可切换 |
+| REQ-APP-ACCOUNT-VERIFY-IDENTITY/AC1 | ui | 全部 | `VerifyIdentityUiTest`：都未绑定时点邮箱直接进入输入页 |
+| REQ-APP-ACCOUNT-VERIFY-IDENTITY/AC2 | ui | 全部 | `VerifyIdentityUiTest`：只绑邮箱时用邮箱核实，没有切换按钮 |
+| REQ-APP-ACCOUNT-VERIFY-IDENTITY/AC3 | ui | 全部 | `VerifyIdentityUiTest`：都已绑定时默认与所点一项同类，切换后标题、联系方式和按钮文案都换 |
 | REQ-APP-ACCOUNT-VERIFY-IDENTITY/AC4 | unit | 全部 | `ContactCodeViewModelTest`：进入时恰好发送 1 次核实用途的验证码 |
 | REQ-APP-ACCOUNT-VERIFY-IDENTITY/AC4 | ui | 全部 | `ContactCodeScreenUiTest`：显示收码的联系方式 |
 | REQ-APP-ACCOUNT-VERIFY-IDENTITY/AC5 | unit | 全部 | `ContactCodeViewModelTest`：输入第 4 位时发出 1 次校验请求 |

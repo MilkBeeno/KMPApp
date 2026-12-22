@@ -51,9 +51,9 @@
 
 ## 6. M6 修改密码与联系方式（依赖 M5，P1）
 
-- [ ] 6.1 修改密码（REQ-APP-ACCOUNT-CHANGE-PASSWORD），联调确认新旧密码字段。
-- [ ] 6.2 `ContactChangePlan`、身份核实、验证码页（REQ-APP-ACCOUNT-VERIFY-IDENTITY）。
-- [ ] 6.3 输入并绑定新联系方式（REQ-APP-ACCOUNT-BIND-CONTACT）。
+- [ ] 6.1 修改密码（REQ-APP-ACCOUNT-CHANGE-PASSWORD），联调确认新旧密码字段。（功能已做，字段按 followme 的填法；联调确认等配好测试环境。）
+- [x] 6.2 `ContactChangePlan`、身份核实、验证码页（REQ-APP-ACCOUNT-VERIFY-IDENTITY）。
+- [x] 6.3 输入并绑定新联系方式（REQ-APP-ACCOUNT-BIND-CONTACT）。
 
 ## 7. M7 Google、人机验证与注销（依赖 M3，需要客户端 ID 与网页地址）
 

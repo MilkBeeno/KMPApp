@@ -49,7 +49,7 @@ KMPApp/
 | `…/ui/` | 页面骨架 `FormPage`、消息与应用主题包装 `AppTheme` |
 | `…/core/` | 与业务无关的底层：`config` 构建配置、`crypto` 请求加密、`network` 接口请求与人机验证重试、`storage` 本地存储、`platform` 各端的系统能力（从相册选图、图片编码） |
 | `…/auth/` | 登录注册模块。`data/` 是接口、会话保存与会话管理，`domain/` 是输入校验、验证码倒计时、头像裁剪的计算和国家 / 地区列表，`ui/` 是欢迎、登录、注册、找回密码、设置密码、完善资料各页 |
-| `…/account/ui/` | 账号信息页与退出 |
+| `…/account/ui/` | 账号信息页、退出、修改密码，以及绑定或更换手机与邮箱的几页（核实本人、验证码、输入新联系方式） |
 | `…/navigation/` | 返回栈 `AppNavigator`，以及会话变化后去哪一页的规则 |
 | `…/designsystem/foundation/` | 设计 token：颜色、间距、字体、阴影。由 `tools/design-tokens` 生成，是这些数值的唯一来源 |
 | `…/designsystem/theme/` | 主题 `KmpTheme` 和阴影修饰符 |

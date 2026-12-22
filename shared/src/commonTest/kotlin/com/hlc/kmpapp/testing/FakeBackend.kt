@@ -43,6 +43,8 @@ internal const val UPLOAD_AVATAR_PATH = "/api/next/c/filegateway/uploadAvatar"
 internal const val UPDATE_PROFILE_PATH = "/api/next/c/user/user/updateUserAfterRegister"
 internal const val RESET_PASSWORD_PATH = "/api/next/c/user/user/passwordNew"
 internal const val REGION_PATH = "/api/next/c/aggregate/region/getRegionInfo"
+internal const val CHANGE_PASSWORD_PATH = "/api/next/c/user/user/passwordUpdateByOld"
+internal const val BIND_CONTACT_PATH = "/api/next/c/user/v2/auth/concat/bind"
 internal const val SIGN_IN_STATE_PATH = "/api/next/c/user/auth/signinStatusV1"
 
 /** 正式的 [AppContainer]，只把网络换成假服务端、存储换成内存。密钥都是测试专用值。 */
@@ -139,6 +141,7 @@ internal fun MockRequestHandleScope.replyRegistration(request: HttpRequestData):
         SEND_CODE_PATH -> reply("""{"isOk":true}""")
         VERIFY_CODE_PATH -> reply("""{"flag":true,"ticket":"ticket-1"}""")
         REGISTER_PATH -> reply(cookie = "USER_TOKEN=fresh")
+        BIND_CONTACT_PATH, CHANGE_PASSWORD_PATH -> reply("""{"flag":true}""")
         SIGN_IN_STATE_PATH -> reply(signInStateJson(avatar = ""))
         NICKNAME_PATH -> reply("\"generated_1\"")
         else -> reply()

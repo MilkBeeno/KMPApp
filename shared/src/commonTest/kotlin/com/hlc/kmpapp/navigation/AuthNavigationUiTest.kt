@@ -170,6 +170,27 @@ class AuthNavigationUiTest : UiTestBase() {
         }
 
     @Test
+    @Verifies("REQ-APP-ACCOUNT-CHANGE-PASSWORD/AC6", "REQ-APP-AUTH-SET-PASSWORD/AC6")
+    fun changePasswordLeadsToResetPasswordAndBackAgain() =
+        runAppTest(FakeBackend(testSession()) { replySignedIn(it) }) { backend ->
+            tap(AccountTestTags.PASSWORD)
+            tap(AccountTestTags.PASSWORD_FORGOT)
+            awaitNode(hasTestTag(AuthTestTags.RESET_EMAIL))
+            val reset = listOf(AppRoute.Account, AppRoute.ChangePassword, AppRoute.ResetPassword)
+            assertEquals(reset, backend.container.navigator.routes)
+
+            onNodeWithContentDescription("Back").performClick()
+
+            awaitNode(hasTestTag(AccountTestTags.PASSWORD_SAVE))
+            assertEquals(listOf(AppRoute.Account, AppRoute.ChangePassword), backend.container.navigator.routes)
+
+            // 从修改密码页进的找回密码，设置密码页返回时也回到修改密码页
+            backend.container.navigator.resetTo(reset + AppRoute.SetPassword)
+            backend.container.navigator.back()
+            assertEquals(listOf(AppRoute.Account, AppRoute.ChangePassword), backend.container.navigator.routes)
+        }
+
+    @Test
     fun resetPasswordEndsOnWelcome() = runAppTest(
         FakeBackend { if (it.url.encodedPath == RESET_PASSWORD_PATH) reply("""{"flag":true}""") else replyRegistration(it) },
     ) { backend ->

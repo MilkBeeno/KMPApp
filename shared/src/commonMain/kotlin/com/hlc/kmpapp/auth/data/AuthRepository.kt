@@ -45,7 +45,9 @@ internal class AuthRepository(
     suspend fun defaultDialCode(): String =
         dialCodes.lastUsed ?: (api.regionDialCode() as? ApiResult.Success)?.data.orEmpty()
 
-    suspend fun emailExists(email: String): ApiResult<Boolean> = api.emailExists(email)
+    suspend fun emailExists(email: String): ApiResult<Boolean> = contactExists(Contact.Email(email))
+
+    suspend fun contactExists(contact: Contact): ApiResult<Boolean> = api.contactExists(contact)
 
     suspend fun sendCode(contact: Contact, purpose: VerifyPurpose): ApiResult<Unit> = api.sendCode(
         target = contact.account,

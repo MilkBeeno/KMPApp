@@ -1,6 +1,8 @@
 package com.hlc.kmpapp
 
+import com.hlc.kmpapp.account.ui.ContactChangeFlow
 import com.hlc.kmpapp.auth.data.AccountApi
+import com.hlc.kmpapp.auth.data.AccountRepository
 import com.hlc.kmpapp.auth.data.AuthApi
 import com.hlc.kmpapp.auth.data.AuthRepository
 import com.hlc.kmpapp.auth.data.SessionManager
@@ -64,13 +66,18 @@ public class AppContainer internal constructor(
         captcha = CaptchaGate(captcha),
     )
 
+    private val authApi = AuthApi(api, client, config.passwordCipher(), config.codeRequestCipher(), now)
     internal val authRepository: AuthRepository = AuthRepository(
-        AuthApi(api, client, config.passwordCipher(), config.codeRequestCipher(), now),
+        authApi,
         sessions,
         DialCodeStore(stores.preferences),
         background,
     )
-    internal val profileRepository: ProfileRepository = ProfileRepository(AccountApi(api, now), sessions)
+    private val accountApi = AccountApi(api, config.passwordCipher(), now)
+    internal val profileRepository: ProfileRepository = ProfileRepository(accountApi, sessions)
+    internal val accountRepository: AccountRepository =
+        AccountRepository(accountApi, sessions) { token -> authApi.logout(token) }
+    internal val contactChange: ContactChangeFlow = ContactChangeFlow()
     internal val verifiedContact: VerifiedContactHolder = VerifiedContactHolder()
     internal val userAgreementUrl: String = config.userAgreementUrl
     internal val privacyPolicyUrl: String = config.privacyPolicyUrl
@@ -83,7 +90,11 @@ public class AppContainer internal constructor(
         background.launch {
             sessions.changes.collect { change ->
                 // 换页会清掉旧页面的 ViewModel，必须和界面在同一个线程上做
-                withContext(Dispatchers.Main.immediate) { navigator.resetTo(navigation.after(change)) }
+                withContext(Dispatchers.Main.immediate) {
+                    navigator.resetTo(navigation.after(change))
+                    // 换了人或退出了，没做完的换绑不再作数
+                    contactChange.finish()
+                }
                 if (change == SessionChange.Expired) {
                     messages.show(UiMessage.Resource(Res.string.auth_session_expired))
                 }

@@ -22,18 +22,23 @@ internal class SessionNavigation {
 
     /**
      * 进程被系统回收后恢复返回栈。与当前会话不符的状态丢弃，改用 [start]。
-     * 设置密码页要用的验证凭证只在内存里，所以它和它后面的页面不恢复，回到它前面的验证码页（邮箱注册或找回密码）重新验证。
+     * 设置密码页和换绑联系方式的几页要用的内容只在内存里，所以它们和后面的页面不恢复，回到它们前面的一页重新开始。
      */
     fun restore(names: List<String>, isSignedIn: Boolean): List<AppRoute>? {
         val saved = names.map { name -> AppRoute.entries.find { it.name == name } ?: return null }
-        val routes = saved.takeWhile { it != AppRoute.SetPassword }
+        val routes = saved.takeWhile { it !in MEMORY_ONLY }
         val allowed = if (isSignedIn) SIGNED_IN else GUEST
         val root = if (isSignedIn) AppRoute.Account else AppRoute.Welcome
         return routes.takeIf { it.firstOrNull() == root && allowed.containsAll(it) }
     }
 
     private companion object {
-        val SIGNED_IN = setOf(AppRoute.Account, AppRoute.ProfileSetup)
+        // 修改密码页可以去找回密码，所以已登录时找回密码页也在允许之列
+        val SIGNED_IN = setOf(AppRoute.Account, AppRoute.ProfileSetup, AppRoute.ChangePassword, AppRoute.ResetPassword)
+
+        /** 这些页面要用的内容（验证凭证、换绑进度）只在内存里，恢复到它们前面一页为止。 */
+        val MEMORY_ONLY =
+            setOf(AppRoute.SetPassword, AppRoute.VerifyIdentity, AppRoute.ContactInput, AppRoute.ContactCode)
         val GUEST = setOf(
             AppRoute.Welcome, AppRoute.EmailLogin, AppRoute.PhoneLogin, AppRoute.ResetPassword, AppRoute.DesignSystem,
             AppRoute.RegisterEntry, AppRoute.EmailRegister,

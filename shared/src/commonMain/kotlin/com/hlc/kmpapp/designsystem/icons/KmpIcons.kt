@@ -2,6 +2,7 @@ package com.hlc.kmpapp.designsystem.icons
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -28,6 +29,7 @@ internal object KmpIcons {
     val ArrowDropDown: ImageVector get() = Icons.Filled.ArrowDropDown
     val Back: ImageVector get() = Icons.AutoMirrored.Filled.ArrowBack
     val Check: ImageVector get() = Icons.Filled.Check
+    val ChevronRight: ImageVector get() = Icons.AutoMirrored.Filled.KeyboardArrowRight
     val Close: ImageVector get() = Icons.Filled.Close
     val Email: ImageVector get() = Icons.Filled.Email
     val Person: ImageVector get() = Icons.Filled.Person

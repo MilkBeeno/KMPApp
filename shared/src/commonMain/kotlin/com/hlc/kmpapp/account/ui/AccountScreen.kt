@@ -1,17 +1,21 @@
 package com.hlc.kmpapp.account.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -25,11 +29,13 @@ import com.hlc.kmpapp.designsystem.components.KmpDialog
 import com.hlc.kmpapp.designsystem.foundation.KmpLineWidth
 import com.hlc.kmpapp.designsystem.foundation.KmpSize
 import com.hlc.kmpapp.designsystem.foundation.KmpSpace
+import com.hlc.kmpapp.designsystem.icons.KmpIcons
 import com.hlc.kmpapp.designsystem.theme.KmpTheme
 import com.hlc.kmpapp.resources.Res
 import com.hlc.kmpapp.resources.account_add
 import com.hlc.kmpapp.resources.account_email
 import com.hlc.kmpapp.resources.account_nickname
+import com.hlc.kmpapp.resources.account_password
 import com.hlc.kmpapp.resources.account_phone
 import com.hlc.kmpapp.resources.account_section_security
 import com.hlc.kmpapp.resources.account_sign_out
@@ -51,6 +57,7 @@ internal fun AccountScreen(
     onConfirmSignOut: () -> Unit,
     onCancelSignOut: () -> Unit,
     modifier: Modifier = Modifier,
+    links: AccountLinks = AccountLinks(),
 ) {
     FormPage(modifier = modifier, title = stringResource(Res.string.account_title), onBack = onBack) {
         InfoRow(stringResource(Res.string.account_nickname), state.nickname, AccountTestTags.NICKNAME)
@@ -63,9 +70,11 @@ internal fun AccountScreen(
         )
         Spacer(Modifier.height(KmpSpace.Stack.sm))
         val add = stringResource(Res.string.account_add)
-        InfoRow(stringResource(Res.string.account_phone), state.phone ?: add, AccountTestTags.PHONE)
+        InfoRow(stringResource(Res.string.account_phone), state.phone ?: add, AccountTestTags.PHONE, links.onPhone)
         HorizontalDivider(thickness = KmpLineWidth.divider, color = KmpTheme.colors.border.default)
-        InfoRow(stringResource(Res.string.account_email), state.email ?: add, AccountTestTags.EMAIL)
+        InfoRow(stringResource(Res.string.account_email), state.email ?: add, AccountTestTags.EMAIL, links.onEmail)
+        HorizontalDivider(thickness = KmpLineWidth.divider, color = KmpTheme.colors.border.default)
+        InfoRow(stringResource(Res.string.account_password), value = "", AccountTestTags.PASSWORD, links.onPassword)
         Spacer(Modifier.height(KmpSpace.Section.xl))
         ActionButton(
             label = stringResource(Res.string.account_sign_out),
@@ -89,8 +98,15 @@ internal fun AccountScreen(
     }
 }
 
+/** 各行点了去哪；为 null 的那一行只显示、不可点。 */
+internal class AccountLinks(
+    val onPhone: (() -> Unit)? = null,
+    val onEmail: (() -> Unit)? = null,
+    val onPassword: (() -> Unit)? = null,
+)
+
 @Composable
-private fun InfoRow(label: String, value: String, tag: String) {
+private fun InfoRow(label: String, value: String, tag: String, onClick: (() -> Unit)? = null) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(KmpSpace.Inline.lg),
         verticalAlignment = Alignment.CenterVertically,
@@ -99,7 +115,8 @@ private fun InfoRow(label: String, value: String, tag: String) {
             .fillMaxWidth()
             .defaultMinSize(minHeight = KmpSize.ListItem.minHeight)
             .testTag(tag)
-            .semantics(mergeDescendants = true) { contentDescription = "$label, $value" },
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .semantics(mergeDescendants = true) { contentDescription = if (value.isEmpty()) label else "$label, $value" },
     ) {
         Text(label, style = KmpTheme.typography.body.lg, color = KmpTheme.colors.text.primary)
         Text(
@@ -111,6 +128,14 @@ private fun InfoRow(label: String, value: String, tag: String) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
+        if (onClick != null) {
+            Icon(
+                KmpIcons.ChevronRight,
+                contentDescription = null,
+                tint = KmpTheme.colors.icon.secondary,
+                modifier = Modifier.size(KmpSize.ListItem.chevron),
+            )
+        }
     }
 }
 

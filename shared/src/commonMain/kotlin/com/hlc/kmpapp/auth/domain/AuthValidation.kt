@@ -3,6 +3,8 @@ package com.hlc.kmpapp.auth.domain
 /** 登录注册的输入规则，口径见登录 PRD 的「校验规则」。 */
 internal enum class UsernameError { Length, Characters }
 
+internal enum class PasswordError { TooShort, TooLong, Characters }
+
 internal object AuthValidation {
     /** 密码输入框最多能输入的位数。 */
     const val PASSWORD_MAX_LENGTH: Int = 32
@@ -26,6 +28,17 @@ internal object AuthValidation {
     }
 
     fun isPasswordValid(value: String): Boolean = isPasswordLengthValid(value) && isPasswordCharactersValid(value)
+
+    /** 设置新密码时哪里不合规；合规时为 null。先看长度，再看字符。 */
+    fun passwordError(value: String): PasswordError? {
+        val length = value.trim().length
+        return when {
+            length < PASSWORD_LENGTH.first -> PasswordError.TooShort
+            length > PASSWORD_LENGTH.last -> PasswordError.TooLong
+            !isPasswordCharactersValid(value) -> PasswordError.Characters
+            else -> null
+        }
+    }
 
     /** 用户名哪里不合规；合规时为 null。长度和字符都不对时报长度。 */
     fun usernameError(value: String): UsernameError? = when {

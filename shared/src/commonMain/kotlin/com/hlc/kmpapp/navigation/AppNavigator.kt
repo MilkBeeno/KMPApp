@@ -19,6 +19,10 @@ internal enum class AppRoute {
     SetPassword,
     ProfileSetup,
     Account,
+    ChangePassword,
+    VerifyIdentity,
+    ContactInput,
+    ContactCode,
 }
 
 /** 返回栈里的一页，离开返回栈时清掉它的 ViewModel。 */
