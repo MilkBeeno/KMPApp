@@ -14,6 +14,8 @@ kotlin {
     explicitApi()
     compilerOptions {
         allWarningsAsErrors.set(providers.environmentVariable("CI").map { it == "true" }.orElse(false))
+        // 界面测试的基类 UiTestBase 是 expect/actual 类（仍是 Beta 特性）
+        freeCompilerArgs.add("-Xexpect-actual-classes")
     }
     androidTarget {
         compilerOptions {
@@ -27,6 +29,12 @@ kotlin {
                 useKarma {
                     useChromeHeadless()
                 }
+            }
+        }
+        // runComposeUiTest 在 Web 上返回 JS Promise，测试编译需要 Wasm 互操作的 opt-in
+        compilations.named("test") {
+            compileTaskProvider.configure {
+                compilerOptions.optIn.add("kotlin.js.ExperimentalWasmJsInterop")
             }
         }
     }
@@ -56,11 +64,14 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
-        }
-        wasmJsTest.dependencies {
-            // 界面测试只在 Web 上跑：放进 commonTest 会被编进 Android 的 JVM 单测，而那里还没配置 Robolectric
+            // 界面测试写在 commonTest，三端都跑
             @OptIn(ExperimentalComposeLibrary::class)
             implementation(compose.uiTest)
+        }
+        androidUnitTest.dependencies {
+            // Android 的界面测试用 Robolectric 在 JVM 上跑
+            implementation(libs.robolectric)
+            implementation(libs.androidx.compose.uiTestJunit4)
         }
     }
 }
@@ -75,6 +86,8 @@ android {
         sourceCompatibility = JavaVersion.toVersion(libs.versions.jvm.get())
         targetCompatibility = JavaVersion.toVersion(libs.versions.jvm.get())
     }
+    // Robolectric 界面测试要读应用资源（字符串等）
+    testOptions.unitTests.isIncludeAndroidResources = true
 }
 
 compose.resources {

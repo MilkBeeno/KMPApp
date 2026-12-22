@@ -35,8 +35,8 @@ KMPApp/
 | --- | --- |
 | `src/commonMain/` | 三端共用的代码和资源 |
 | `src/androidMain/`、`src/iosMain/`、`src/wasmJsMain/` | 各平台的实现（`expect` / `actual`）：平台名称、系统返回键处理；iOS 另有给 SwiftUI 用的 `MainViewController` |
-| `src/commonTest/` | 三端都跑的单元测试 |
-| `src/wasmJsTest/` | 只在浏览器里跑的界面测试（Compose UI 测试） |
+| `src/commonTest/` | 三端都跑的单元测试和界面测试（Compose UI 测试） |
+| `src/androidUnitTest/`、`src/iosTest/`、`src/wasmJsTest/` | 各平台的测试支撑（界面测试基类的平台实现）和只在该平台成立的测试 |
 | `karma.config.d/` | 浏览器测试的补充配置：让测试能取到字符串资源，并放宽单个测试的超时 |
 
 `src/commonMain/` 里面：
@@ -52,7 +52,7 @@ KMPApp/
 | `…/designsystem/components/` | 通用组件：按钮 `ActionButton`、卡片 `KmpCard` |
 | `…/designsystem/gallery/` | 设计系统展示页，从首页的「Design system」进入 |
 
-`src/commonTest/` 里的 `testing/` 放测试辅助代码，目前只有 `@Verifies` 注解，用来把测试绑到 PRD 的验收编号上。
+`src/commonTest/` 里的 `testing/` 放测试辅助代码：`@Verifies` 注解用来把测试绑到 PRD 的验收编号上，`UiTestBase` 是界面测试的基类。
 
 ### `androidApp/`
 
