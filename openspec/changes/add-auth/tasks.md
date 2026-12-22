@@ -37,10 +37,10 @@
 
 ## 4. M4 邮箱注册与完善资料（依赖 M3，P0）
 
-- [ ] 4.1 `CodeCountdown`；注册方式页、邮箱注册页（REQ-APP-AUTH-REGISTER-ENTRY、REQ-APP-AUTH-REGISTER-EMAIL、REQ-APP-AUTH-VERIFY-CODE）。
-- [ ] 4.2 密码规则与设置密码页的注册分支（REQ-APP-AUTH-SET-PASSWORD）。
-- [ ] 4.3 三端选图、共享裁剪界面、完善资料页（REQ-APP-AUTH-PROFILE-SETUP）。
-- [ ] 4.4 P0 验收变异验证；用测试邮箱完整注册一次。
+- [x] 4.1 `CodeCountdown`；注册方式页、邮箱注册页（REQ-APP-AUTH-REGISTER-ENTRY、REQ-APP-AUTH-REGISTER-EMAIL、REQ-APP-AUTH-VERIFY-CODE）。
+- [x] 4.2 密码规则与设置密码页的注册分支（REQ-APP-AUTH-SET-PASSWORD）。
+- [x] 4.3 三端选图、共享裁剪界面、完善资料页（REQ-APP-AUTH-PROFILE-SETUP）。
+- [ ] 4.4 P0 验收变异验证；用测试邮箱完整注册一次。（变异验证已做；真实注册等配好测试环境，目前只在 iOS 模拟器上对本机假服务端走通。）
 
 ## 5. M5 手机登录与找回密码（依赖 M4，P1）
 

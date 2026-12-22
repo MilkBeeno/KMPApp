@@ -27,6 +27,34 @@ class AppNavigatorTest {
     }
 
     @Test
+    fun replaceTopSwapsThePageWithoutGrowingTheStack() {
+        navigator.push(AppRoute.EmailLogin)
+
+        navigator.replaceTop(AppRoute.RegisterEntry)
+        navigator.replaceTop(AppRoute.RegisterEntry)
+
+        assertEquals(listOf(AppRoute.Welcome, AppRoute.RegisterEntry), navigator.routes)
+    }
+
+    @Test
+    fun backFromSetPasswordSkipsTheCodePage() {
+        listOf(AppRoute.RegisterEntry, AppRoute.EmailRegister, AppRoute.SetPassword).forEach(navigator::push)
+
+        navigator.back()
+
+        assertEquals(listOf(AppRoute.Welcome, AppRoute.RegisterEntry), navigator.routes)
+    }
+
+    @Test
+    fun backFromTheCodePageItselfGoesOneStep() {
+        listOf(AppRoute.RegisterEntry, AppRoute.EmailRegister).forEach(navigator::push)
+
+        navigator.back()
+
+        assertEquals(listOf(AppRoute.Welcome, AppRoute.RegisterEntry), navigator.routes)
+    }
+
+    @Test
     fun leavingAPageClearsOnlyItsViewModel() {
         val kept = TrackedViewModel().also { navigator.stack.value.last().viewModelStore.put("vm", it) }
         navigator.push(AppRoute.EmailLogin)

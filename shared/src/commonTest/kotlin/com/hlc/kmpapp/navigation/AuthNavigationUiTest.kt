@@ -2,6 +2,7 @@ package com.hlc.kmpapp.navigation
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
@@ -20,6 +21,7 @@ import com.hlc.kmpapp.testing.Verifies
 import com.hlc.kmpapp.testing.awaitNoNode
 import com.hlc.kmpapp.testing.awaitNode
 import com.hlc.kmpapp.testing.reply
+import com.hlc.kmpapp.testing.replyRegistration
 import com.hlc.kmpapp.testing.replySignedIn
 import com.hlc.kmpapp.testing.runAppTest
 import com.hlc.kmpapp.testing.testSession
@@ -60,6 +62,86 @@ class AuthNavigationUiTest : UiTestBase() {
         awaitNode(hasTestTag(AuthTestTags.WELCOME_SIGN_IN))
         assertEquals(listOf(AppRoute.Welcome), backend.container.navigator.routes)
     }
+
+    private suspend fun ComposeUiTest.tap(tag: String) {
+        awaitNode(hasTestTag(tag) and isEnabled())
+        onNodeWithTag(tag).performScrollTo().performClick()
+    }
+
+    /** 从欢迎页一路填到设置密码页。 */
+    private suspend fun ComposeUiTest.verifyEmailForRegistration() {
+        tap(AuthTestTags.WELCOME_GET_STARTED)
+        tap(AuthTestTags.REGISTER_ENTRY_EMAIL)
+        awaitNode(hasTestTag(AuthTestTags.EMAIL_REGISTER_EMAIL))
+        onNodeWithTag(AuthTestTags.EMAIL_REGISTER_EMAIL).performTextInput("a@b.com")
+        tap(AuthTestTags.EMAIL_REGISTER_SEND)
+        awaitNode(hasTestTag(AuthTestTags.EMAIL_REGISTER_SEND) and hasText("s", substring = true) and !isEnabled())
+        onNodeWithTag(AuthTestTags.EMAIL_REGISTER_CODE).performTextInput("1234")
+        tap(AuthTestTags.EMAIL_REGISTER_SUBMIT)
+        awaitNode(hasTestTag(AuthTestTags.SET_PASSWORD_FIELD))
+    }
+
+    @Test
+    @Verifies("REQ-APP-AUTH-WELCOME/AC2", "REQ-APP-AUTH-REGISTER-ENTRY/AC1")
+    fun getStartedLeadsToRegisterEntryAndThenEmailRegister() = runAppTest(FakeBackend()) { backend ->
+        tap(AuthTestTags.WELCOME_GET_STARTED)
+        awaitNode(hasTestTag(AuthTestTags.REGISTER_ENTRY_EMAIL))
+        assertEquals(listOf(AppRoute.Welcome, AppRoute.RegisterEntry), backend.container.navigator.routes)
+
+        tap(AuthTestTags.REGISTER_ENTRY_EMAIL)
+
+        awaitNode(hasTestTag(AuthTestTags.EMAIL_REGISTER_EMAIL))
+        assertEquals(
+            listOf(AppRoute.Welcome, AppRoute.RegisterEntry, AppRoute.EmailRegister),
+            backend.container.navigator.routes,
+        )
+    }
+
+    @Test
+    @Verifies("REQ-APP-AUTH-REGISTER-ENTRY/AC4", "REQ-APP-AUTH-REGISTER-ENTRY/AC5")
+    fun registerEntryAndEmailLoginSwapAndBothReturnToWelcome() = runAppTest(FakeBackend()) { backend ->
+        tap(AuthTestTags.WELCOME_GET_STARTED)
+        tap(AuthTestTags.REGISTER_ENTRY_SIGN_IN)
+        awaitNode(hasTestTag(AuthTestTags.EMAIL_LOGIN_EMAIL))
+        assertEquals(listOf(AppRoute.Welcome, AppRoute.EmailLogin), backend.container.navigator.routes)
+
+        tap(AuthTestTags.EMAIL_LOGIN_SIGN_UP)
+        awaitNode(hasTestTag(AuthTestTags.REGISTER_ENTRY_EMAIL))
+        assertEquals(listOf(AppRoute.Welcome, AppRoute.RegisterEntry), backend.container.navigator.routes)
+
+        onNodeWithContentDescription("Back").performClick()
+
+        awaitNode(hasTestTag(AuthTestTags.WELCOME_SIGN_IN))
+        assertEquals(listOf(AppRoute.Welcome), backend.container.navigator.routes)
+    }
+
+    @Test
+    @Verifies("REQ-APP-AUTH-SET-PASSWORD/AC6")
+    fun backFromSetPasswordSkipsTheCodePage() = runAppTest(FakeBackend { replyRegistration(it) }) { backend ->
+        verifyEmailForRegistration()
+
+        onNodeWithContentDescription("Back").performClick()
+
+        awaitNode(hasTestTag(AuthTestTags.REGISTER_ENTRY_EMAIL))
+        assertEquals(listOf(AppRoute.Welcome, AppRoute.RegisterEntry), backend.container.navigator.routes)
+    }
+
+    @Test
+    fun registrationEndsOnProfileSetupAndSkipShowsTheAccount() =
+        runAppTest(FakeBackend { replyRegistration(it) }) { backend ->
+            verifyEmailForRegistration()
+            onNodeWithTag(AuthTestTags.SET_PASSWORD_FIELD).performTextInput("abcd1234")
+            tap(AuthTestTags.SET_PASSWORD_SUBMIT)
+
+            awaitNode(hasTestTag(AuthTestTags.PROFILE_SKIP))
+            assertEquals(listOf(AppRoute.Account, AppRoute.ProfileSetup), backend.container.navigator.routes)
+            awaitNode(hasTestTag(AuthTestTags.PROFILE_USERNAME) and hasContentDescription("Username, new"))
+
+            tap(AuthTestTags.PROFILE_SKIP)
+
+            awaitNode(hasTestTag(AccountTestTags.SIGN_OUT))
+            assertEquals(listOf(AppRoute.Account), backend.container.navigator.routes)
+        }
 
     @Test
     @Verifies("REQ-APP-AUTH-LOGIN-EMAIL/AC2")

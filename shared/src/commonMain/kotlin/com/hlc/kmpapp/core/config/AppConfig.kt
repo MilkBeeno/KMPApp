@@ -1,5 +1,6 @@
 package com.hlc.kmpapp.core.config
 
+import com.hlc.kmpapp.core.crypto.CodeRequestCipher
 import com.hlc.kmpapp.core.crypto.PasswordCipher
 
 /** 各端实际请求的地址。只有 Web 本地开发时与 [configured] 不同。 */
@@ -18,12 +19,19 @@ internal class AppConfig(
     val passwordIv: String,
     val codeRequestKey: String,
     val appVersion: String,
+    /** 两个协议页的地址；为空时注册方式页的协议名称不可点。 */
+    val userAgreementUrl: String = "",
+    val privacyPolicyUrl: String = "",
 ) {
     val isApiConfigured: Boolean get() = apiBaseUrl.isNotEmpty()
 
     /** 没有配置密钥时为 null，调用方按网络失败处理。 */
     fun passwordCipher(): PasswordCipher? =
         if (passwordKey.isEmpty() || passwordIv.isEmpty()) null else PasswordCipher(passwordKey, passwordIv)
+
+    /** 没有配置密钥时为 null，调用方按网络失败处理。 */
+    fun codeRequestCipher(): CodeRequestCipher? =
+        if (codeRequestKey.isEmpty()) null else CodeRequestCipher(codeRequestKey)
 
     companion object {
         fun fromBuild(): AppConfig = AppConfig(
@@ -34,6 +42,8 @@ internal class AppConfig(
             passwordIv = GeneratedAppConfig.PASSWORD_IV,
             codeRequestKey = GeneratedAppConfig.CODE_REQUEST_KEY,
             appVersion = GeneratedAppConfig.APP_VERSION,
+            userAgreementUrl = GeneratedAppConfig.USER_AGREEMENT_URL,
+            privacyPolicyUrl = GeneratedAppConfig.PRIVACY_POLICY_URL,
         )
     }
 }

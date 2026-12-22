@@ -12,6 +12,10 @@ internal enum class AppRoute {
     DesignSystem,
     Welcome,
     EmailLogin,
+    RegisterEntry,
+    EmailRegister,
+    SetPassword,
+    ProfileSetup,
     Account,
 }
 
@@ -32,8 +36,19 @@ internal class AppNavigator(initial: List<AppRoute>) {
     /** 已经在 [route] 时不重复进入，避免连点打开两层。 */
     fun push(route: AppRoute) = change { if (it.last().route == route) it else it + AppEntry(route) }
 
-    /** 已经在最底层时不动。 */
-    fun back() = change { if (it.size > 1) it.dropLast(1) else it }
+    /** 换掉当前页，返回栈不变长。登录页和注册方式页互相切换时用，从哪一个返回都回到欢迎页。 */
+    fun replaceTop(route: AppRoute) = change { if (it.last().route == route) it else it.dropLast(1) + AppEntry(route) }
+
+    /**
+     * 已经在最底层时不动。从设置密码页返回时跳过它前面的验证码页：
+     * 验证码已经用掉，回去也不能再用。
+     */
+    fun back() = change { stack ->
+        val leaving = stack.last().route
+        val rest = stack.dropLast(1)
+        val kept = if (leaving == AppRoute.SetPassword) rest.dropLastWhile { it.route in CODE_PAGES } else rest
+        kept.ifEmpty { stack }
+    }
 
     /** 丢掉整个返回栈，换成 [routes]。 */
     fun resetTo(routes: List<AppRoute>) = change { routes.map(::AppEntry) }
@@ -42,5 +57,9 @@ internal class AppNavigator(initial: List<AppRoute>) {
         val before = entries.getAndUpdate(transform)
         val kept = entries.value.toSet()
         before.filterNot { it in kept }.forEach { it.viewModelStore.clear() }
+    }
+
+    private companion object {
+        val CODE_PAGES = setOf(AppRoute.EmailRegister)
     }
 }

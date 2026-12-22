@@ -53,7 +53,7 @@ internal class KmpToastState {
     }
 }
 
-/** 放在页面最外层的 Box 里，覆盖整个页面但不拦截点击。 */
+/** 放在页面最外层的 Box 里，覆盖整个页面但不拦截点击。提示显示在底部，键盘弹出时在键盘上方。 */
 @Composable
 internal fun KmpToastHost(state: KmpToastState, modifier: Modifier = Modifier) {
     LaunchedEffect(state, state.showCount) {
@@ -63,7 +63,8 @@ internal fun KmpToastHost(state: KmpToastState, modifier: Modifier = Modifier) {
         }
     }
     Box(
-        contentAlignment = Alignment.Center,
+        // 靠下显示：居中的话，键盘弹出时正好盖住正在填的输入框
+        contentAlignment = Alignment.BottomCenter,
         modifier = modifier
             .fillMaxSize()
             .zIndex(KmpZIndex.toast)

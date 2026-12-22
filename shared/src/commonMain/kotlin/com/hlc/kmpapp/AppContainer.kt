@@ -1,10 +1,13 @@
 package com.hlc.kmpapp
 
+import com.hlc.kmpapp.auth.data.AccountApi
 import com.hlc.kmpapp.auth.data.AuthApi
 import com.hlc.kmpapp.auth.data.AuthRepository
 import com.hlc.kmpapp.auth.data.SessionManager
 import com.hlc.kmpapp.auth.data.SessionStore
+import com.hlc.kmpapp.auth.data.ProfileRepository
 import com.hlc.kmpapp.auth.data.SessionChange
+import com.hlc.kmpapp.auth.ui.PendingRegistrationHolder
 import com.hlc.kmpapp.core.config.AppConfig
 import com.hlc.kmpapp.core.network.ApiClient
 import com.hlc.kmpapp.core.network.CaptchaGate
@@ -60,8 +63,16 @@ public class AppContainer internal constructor(
         captcha = CaptchaGate(captcha),
     )
 
-    internal val authRepository: AuthRepository =
-        AuthRepository(AuthApi(api, client, config.passwordCipher()), sessions, background)
+    internal val authRepository: AuthRepository = AuthRepository(
+        AuthApi(api, client, config.passwordCipher(), config.codeRequestCipher(), now),
+        sessions,
+        background,
+    )
+    internal val profileRepository: ProfileRepository = ProfileRepository(AccountApi(api, now), sessions)
+    internal val pendingRegistration: PendingRegistrationHolder = PendingRegistrationHolder()
+    internal val userAgreementUrl: String = config.userAgreementUrl
+    internal val privacyPolicyUrl: String = config.privacyPolicyUrl
+    internal val clock: () -> Long = now
 
     /** 界面第一次出现时调用。之后再调用不会重复执行。 */
     internal fun start() {

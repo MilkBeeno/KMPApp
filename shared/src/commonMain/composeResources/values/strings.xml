@@ -30,6 +30,39 @@
     <string name="login_no_account">Don't have an account?</string>
     <string name="login_sign_up">Sign up</string>
     <string name="login_forgot_password">Forgot password?</string>
+    <string name="register_entry_title">Start for free. Be part of a community of over 1,000,000 traders.</string>
+    <string name="register_entry_description">Connect, share, and improve with real trading insights</string>
+    <string name="register_with_email">Sign up with Email</string>
+    <string name="register_have_account">Already have an account?</string>
+    <string name="register_agreement">By continuing, you agree to our %1$s and acknowledge that you understand the %2$s.</string>
+    <string name="register_user_agreement">User Agreement</string>
+    <string name="register_privacy_policy">Privacy Policy</string>
+    <string name="register_email_title">Verify Email Address</string>
+    <string name="register_email_description">Send the code, check your inbox, and enter it to complete verification</string>
+    <string name="register_code">Verification Code</string>
+    <string name="register_verify_email">Verify Email</string>
+    <string name="register_done_sign_in">Account created. Please sign in.</string>
+    <string name="register_email_used">Email has been used, please try another one or log in.</string>
+
+    <string name="password_title">Set Password</string>
+    <string name="password_description">Create a secure password to protect your account.</string>
+    <string name="password_rule_length">Password must be 8-32 characters</string>
+    <string name="password_rule_characters">Password must contain characters from two of the following four categories: Uppercase A-Z, Lowercase a-z ,Digits 0-9, Special characters (~, !, $, #, %, etc.)</string>
+    <string name="password_rule_met">Met</string>
+    <string name="password_rule_not_met">Not met</string>
+
+    <string name="profile_title">Welcome to Followme</string>
+    <string name="profile_description">Set up your profile with a display name and avatar to start connecting with millions of real traders worldwide.</string>
+    <string name="profile_username">Username</string>
+    <string name="profile_username_length">Username must have between 3 and 30 characters</string>
+    <string name="profile_username_characters">Username can only contain letters, numbers, -, and _.</string>
+    <string name="profile_refresh_username">Get a new username</string>
+    <string name="profile_change_avatar">Change avatar</string>
+    <string name="profile_continue">Continue</string>
+    <string name="profile_skip">Skip</string>
+    <string name="crop_title">Move and scale</string>
+    <string name="crop_done">Done</string>
+
     <string name="auth_session_expired">Login expired, please login again</string>
 
     <string name="account_title">Account Info</string>

@@ -10,6 +10,10 @@ internal class PlatformIdentity(
     val terminal: String,
     /** 密码登录和注册的 `platform` 字段。 */
     val loginPlatform: String,
+    /** 注册的 `source` 字段，Android 为 3。 */
+    val registerSource: String,
+    /** 发送验证码的 `s` 字段。 */
+    val codeSource: String,
     val model: String,
     val osVersion: String,
     /** 浏览器不允许脚本设置 `Cookie`。 */

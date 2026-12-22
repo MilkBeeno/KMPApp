@@ -1,5 +1,6 @@
 package com.hlc.kmpapp.auth.data
 
+import com.hlc.kmpapp.core.crypto.CodeRequestCipher
 import com.hlc.kmpapp.core.crypto.PasswordCipher
 import com.hlc.kmpapp.core.network.ApiClient
 import com.hlc.kmpapp.core.network.ApiJson
@@ -7,14 +8,20 @@ import com.hlc.kmpapp.core.network.ApiReply
 import com.hlc.kmpapp.core.network.ApiRequest
 import com.hlc.kmpapp.core.network.ApiResult
 import com.hlc.kmpapp.core.network.ClientInfo
+import com.hlc.kmpapp.core.network.map
 import io.ktor.http.HttpMethod
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationStrategy
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 /** 登录与会话接口，字段以 `contract/` 为准。其余接口随各自的里程碑加入。 */
 internal class AuthApi(
     private val api: ApiClient,
     private val client: ClientInfo,
     private val passwordCipher: PasswordCipher?,
+    private val codeCipher: CodeRequestCipher?,
+    private val now: () -> Long,
 ) {
     /** @param dialCode 数字区号；邮箱登录传 0。 */
     suspend fun loginByPassword(account: String, password: String, dialCode: Int): ApiReply<LoginResult> {
@@ -41,6 +48,80 @@ internal class AuthApi(
         SignInState.serializer(),
     )
 
+    /** 邮箱是否已注册。 */
+    suspend fun emailExists(email: String): ApiResult<Boolean> = api.request(
+        post("/api/next/c/user/v2/user/exist", ExistInput.serializer(), ExistInput(email = email)),
+        FlagResult.serializer(),
+    ).map { it.flag }
+
+    /**
+     * 发送验证码。
+     *
+     * @param target 收码的邮箱，或不带区号的手机号。
+     * @param dialCode 手机号的区号；邮箱传空字符串。
+     */
+    @OptIn(ExperimentalUuidApi::class)
+    suspend fun sendCode(target: String, dialCode: String, purpose: VerifyPurpose): ApiResult<Unit> {
+        val cipher = codeCipher ?: return ApiResult.NetworkError
+        val timestamp = now().toString()
+        // 每次请求换一个随机串，它的前 8 个字符是加密的 IV
+        val nonce = Uuid.random().toString()
+        val body = SendCodeInput(
+            z = cipher.encrypt(target, client.appInfo, timestamp, nonce),
+            x = dialCode,
+            w = client.deviceId,
+            u = timestamp,
+            a = purpose.action,
+            s = client.platform.codeSource,
+            v = nonce,
+        )
+        val request = post("/api/next/c/auth/action/code", SendCodeInput.serializer(), body, mapOf("m" to target))
+        return when (val result = api.request(request, SendCodeResult.serializer())) {
+            is ApiResult.Success -> if (result.data.isOk) ApiResult.Success(Unit) else unusable()
+            is ApiResult.Failure -> result
+            ApiResult.NetworkError -> ApiResult.NetworkError
+        }
+    }
+
+    /** 校验邮箱验证码，成功时返回一次性凭证。 */
+    suspend fun verifyEmailCode(email: String, code: String): ApiResult<String> {
+        val body = VerifyCodeInput(email = email, mobile = "", nation = 0, code = code)
+        val request =
+            post("/api/next/c/auth/action/code/verify", VerifyCodeInput.serializer(), body, mapOf("m" to email))
+        return when (val result = api.request(request, VerifyCodeResult.serializer())) {
+            is ApiResult.Success -> {
+                val ticket = result.data.ticket
+                if (result.data.flag && !ticket.isNullOrBlank()) ApiResult.Success(ticket) else unusable()
+            }
+            is ApiResult.Failure -> result
+            ApiResult.NetworkError -> ApiResult.NetworkError
+        }
+    }
+
+    /** 用户名由服务端生成，所以 `nickName` 传空。响应体不读取，资料以登录状态接口为准。 */
+    suspend fun registerByEmail(email: String, password: String, ticket: String): ApiReply<Unit> {
+        val cipher = passwordCipher ?: return ApiReply(ApiResult.NetworkError, issuedToken = null)
+        val body = EmailRegisterInput(
+            email = email,
+            password = cipher.encrypt(password),
+            ticket = ticket,
+            platform = client.platform.loginPlatform,
+            source = client.platform.registerSource,
+        )
+        return api.requestIgnoringData(
+            post("/api/next/c/user/v2/auth/register/email", EmailRegisterInput.serializer(), body),
+        )
+    }
+
+    private fun <T> post(
+        path: String,
+        serializer: SerializationStrategy<T>,
+        body: T,
+        query: Map<String, String> = emptyMap(),
+    ) = ApiRequest(HttpMethod.Post, path, query, ApiJson.encodeToString(serializer, body))
+
+    private fun unusable() = ApiResult.Failure(code = null, message = null)
+
     /** 本地会话已经清掉，所以要用记下的 [token] 通知服务端。 */
     suspend fun logout(token: String): ApiResult<Unit> = api.requestIgnoringData(
         ApiRequest(HttpMethod.Post, "/api/next/c/user/auth/logout", tokenOverride = token),
@@ -54,6 +135,53 @@ private class PasswordLoginInput(
     val platform: String,
     val nation: Int,
     val remember: Boolean = true,
+)
+
+/** 验证码用途，值是接口的 `a` 字段。 */
+internal enum class VerifyPurpose(val action: String) {
+    Register("register"),
+    ResetPassword("reset"),
+    VerifyIdentity("verify"),
+    BindContact("tobind"),
+    ChangeContact("update"),
+}
+
+@Serializable
+private class ExistInput(val email: String)
+
+@Serializable
+private class FlagResult(val flag: Boolean)
+
+/** 字段名是接口规定的单个字母，含义见 `contract/` 的 SendCodeInput。 */
+@Serializable
+private class SendCodeInput(
+    val z: String,
+    val x: String,
+    val w: String,
+    val u: String,
+    val a: String,
+    val s: String,
+    val v: String,
+    val t: String = "text",
+)
+
+@Serializable
+private class SendCodeResult(val isOk: Boolean = false)
+
+@Serializable
+private class VerifyCodeInput(val email: String, val mobile: String, val nation: Int, val code: String)
+
+@Serializable
+private class VerifyCodeResult(val flag: Boolean = false, val ticket: String? = null)
+
+@Serializable
+private class EmailRegisterInput(
+    val email: String,
+    val password: String,
+    val ticket: String,
+    val platform: String,
+    val source: String,
+    val nickName: String = "",
 )
 
 @Serializable

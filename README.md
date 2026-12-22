@@ -43,6 +43,8 @@ sdk.dir=/your/path/to/Android/sdk
 | `kmpapp.password.key` | `KMPAPP_PASSWORD_KEY` | 密码加密的密钥，8 字节 |
 | `kmpapp.password.iv` | `KMPAPP_PASSWORD_IV` | 密码加密的 IV，8 字节 |
 | `kmpapp.code.key` | `KMPAPP_CODE_KEY` | 发送验证码加密的密钥，8 字节 |
+| `kmpapp.url.userAgreement` | `KMPAPP_URL_USER_AGREEMENT` | 用户协议网页的地址；不配时注册页的协议名称不可点 |
+| `kmpapp.url.privacyPolicy` | `KMPAPP_URL_PRIVACY_POLICY` | 隐私政策网页的地址；同上 |
 
 两处都有时以 `local.properties` 为准。不配置也能编译和跑测试，只是请求都按网络失败处理。这些值会编译进应用，能被提取出来，不能当作机密依赖。
 

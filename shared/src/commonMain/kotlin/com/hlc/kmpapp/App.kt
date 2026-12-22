@@ -7,16 +7,30 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hlc.kmpapp.account.ui.AccountScreen
 import com.hlc.kmpapp.account.ui.AccountViewModel
+import com.hlc.kmpapp.auth.ui.AvatarCropScreen
+import com.hlc.kmpapp.auth.ui.EmailLoginLinks
 import com.hlc.kmpapp.auth.ui.EmailLoginScreen
+import com.hlc.kmpapp.auth.ui.EmailRegisterScreen
+import com.hlc.kmpapp.auth.ui.EmailRegisterViewModel
+import com.hlc.kmpapp.auth.ui.ProfileSetupScreen
+import com.hlc.kmpapp.auth.ui.ProfileSetupViewModel
+import com.hlc.kmpapp.auth.ui.RegisterEntryScreen
+import com.hlc.kmpapp.auth.ui.SetPasswordScreen
+import com.hlc.kmpapp.auth.ui.SetPasswordViewModel
 import com.hlc.kmpapp.auth.ui.EmailLoginViewModel
 import com.hlc.kmpapp.auth.ui.WelcomeScreen
+import com.hlc.kmpapp.core.platform.encodeToJpeg
+import com.hlc.kmpapp.core.platform.rememberImagePicker
 import com.hlc.kmpapp.designsystem.components.KmpToastHost
 import com.hlc.kmpapp.designsystem.components.KmpToastState
 import com.hlc.kmpapp.designsystem.gallery.DesignSystemGalleryScreen
@@ -26,6 +40,7 @@ import com.hlc.kmpapp.navigation.AppRoute
 import com.hlc.kmpapp.ui.AppTheme
 import com.hlc.kmpapp.ui.UiMessage
 import com.hlc.kmpapp.ui.UiMessages
+import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.getString
 
 /** Shared application entry point for Android, iOS, and Web hosts. */
@@ -44,11 +59,21 @@ public fun App(container: AppContainer, modifier: Modifier = Modifier): Unit {
                     AppRoute.DesignSystem -> DesignSystemGalleryScreen(onBack = navigator::back)
                     AppRoute.Welcome -> WelcomeScreen(
                         onSignIn = { navigator.push(AppRoute.EmailLogin) },
-                        onGetStarted = null,
+                        onGetStarted = { navigator.push(AppRoute.RegisterEntry) },
                         onBack = null,
                         onOpenDesignSystem = { navigator.push(AppRoute.DesignSystem) },
                     )
                     AppRoute.EmailLogin -> EmailLoginRoute(container, entry)
+                    AppRoute.RegisterEntry -> RegisterEntryScreen(
+                        userAgreementUrl = container.userAgreementUrl,
+                        privacyPolicyUrl = container.privacyPolicyUrl,
+                        onEmail = { navigator.push(AppRoute.EmailRegister) },
+                        onSignIn = { navigator.replaceTop(AppRoute.EmailLogin) },
+                        onBack = navigator::back,
+                    )
+                    AppRoute.EmailRegister -> EmailRegisterRoute(container, entry)
+                    AppRoute.SetPassword -> SetPasswordRoute(container, entry)
+                    AppRoute.ProfileSetup -> ProfileSetupRoute(container, entry)
                     AppRoute.Account -> AccountRoute(container, entry)
                 }
             }
@@ -67,7 +92,97 @@ private fun EmailLoginRoute(container: AppContainer, entry: AppEntry) {
         onPasswordChange = viewModel::onPasswordChange,
         onSubmit = viewModel::submit,
         onBack = container.navigator::back,
+        links = EmailLoginLinks(onSignUp = { container.navigator.replaceTop(AppRoute.RegisterEntry) }),
     )
+}
+
+@Composable
+private fun EmailRegisterRoute(container: AppContainer, entry: AppEntry) {
+    val viewModel = viewModel(entry) {
+        EmailRegisterViewModel(
+            container.authRepository,
+            container.messages,
+            container.navigator,
+            container.pendingRegistration,
+            container.clock,
+        )
+    }
+    val state by viewModel.state.collectAsState()
+    EmailRegisterScreen(
+        state = state,
+        onEmailChange = viewModel::onEmailChange,
+        onCodeChange = viewModel::onCodeChange,
+        onSendCode = viewModel::sendCode,
+        onVerify = viewModel::verify,
+        onBack = container.navigator::back,
+    )
+}
+
+@Composable
+private fun SetPasswordRoute(container: AppContainer, entry: AppEntry) {
+    // 凭证只在内存里；没有它（不该发生）就回到上一步重新验证
+    val registration = remember(entry) { container.pendingRegistration.value }
+    if (registration == null) {
+        LaunchedEffect(entry) { container.navigator.back() }
+        return
+    }
+    val viewModel = viewModel(entry) {
+        SetPasswordViewModel(
+            container.authRepository,
+            container.messages,
+            container.navigator,
+            container.pendingRegistration,
+            registration,
+        )
+    }
+    val state by viewModel.state.collectAsState()
+    SetPasswordScreen(
+        state = state,
+        onPasswordChange = viewModel::onPasswordChange,
+        onSubmit = viewModel::submit,
+        onBack = container.navigator::back,
+    )
+}
+
+@Composable
+private fun ProfileSetupRoute(container: AppContainer, entry: AppEntry) {
+    val viewModel = viewModel(entry) {
+        ProfileSetupViewModel(
+            container.sessions.session,
+            container.authRepository,
+            container.profileRepository,
+            container.messages,
+            container.navigator,
+        )
+    }
+    val state by viewModel.state.collectAsState()
+    // 正在裁剪的原图。不存进系统保存的状态：图片太大，界面重建后重新选一次即可
+    var cropping by remember(entry) { mutableStateOf<ImageBitmap?>(null) }
+    val pickImage = rememberImagePicker { bytes ->
+        // 系统交回来的内容理应是图片；万一解不开就当作没选
+        cropping = runCatching { bytes.decodeToImageBitmap() }.getOrNull()
+    }
+    val image = cropping
+    if (image == null) {
+        ProfileSetupScreen(
+            state = state,
+            onNicknameChange = viewModel::onNicknameChange,
+            onRefreshNickname = viewModel::refreshNickname,
+            onPickAvatar = pickImage,
+            onContinue = viewModel::submit,
+            onSkip = viewModel::skip,
+        )
+    } else {
+        AvatarCropScreen(
+            image = image,
+            onDone = { cropped ->
+                // 编码失败时得到空内容，当作没选
+                cropped.encodeToJpeg().takeIf { it.isNotEmpty() }?.let(viewModel::onAvatarPicked)
+                cropping = null
+            },
+            onCancel = { cropping = null },
+        )
+    }
 }
 
 @Composable

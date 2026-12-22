@@ -18,6 +18,25 @@ class SessionNavigationTest {
     }
 
     @Test
+    fun registrationLeadsToProfileSetupOnTopOfAccount() {
+        assertEquals(listOf(AppRoute.Account, AppRoute.ProfileSetup), navigation.after(SessionChange.Registered))
+    }
+
+    @Test
+    fun restoreStopsBeforeSetPasswordBecauseItsTicketIsGone() {
+        val saved = listOf("Welcome", "RegisterEntry", "EmailRegister", "SetPassword")
+        assertEquals(
+            listOf(AppRoute.Welcome, AppRoute.RegisterEntry, AppRoute.EmailRegister),
+            navigation.restore(saved, isSignedIn = false),
+        )
+        assertEquals(
+            listOf(AppRoute.Account, AppRoute.ProfileSetup),
+            navigation.restore(listOf("Account", "ProfileSetup"), isSignedIn = true),
+        )
+        assertNull(navigation.restore(listOf("Welcome", "ProfileSetup"), isSignedIn = false))
+    }
+
+    @Test
     fun endingTheSessionLeadsToWelcome() {
         for (change in listOf(SessionChange.SignedOut, SessionChange.Expired)) {
             assertEquals(listOf(AppRoute.Welcome), navigation.after(change))

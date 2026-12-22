@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
+import com.hlc.kmpapp.SystemBackHandler
 import com.hlc.kmpapp.designsystem.components.KmpLoadingOverlay
 import com.hlc.kmpapp.designsystem.components.KmpNavBar
 import com.hlc.kmpapp.designsystem.foundation.KmpSize
@@ -38,6 +39,8 @@ internal fun FormPage(
     actions: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // 请求进行中不让系统返回把页面关掉：请求可能已经到了服务端，页面一关结果就没人接了
+    SystemBackHandler(enabled = loading) {}
     val focusManager = LocalFocusManager.current
     Surface(modifier = modifier.fillMaxSize(), color = KmpTheme.colors.surface.canvas) {
         Box {

@@ -1,6 +1,7 @@
 package com.hlc.kmpapp.core.network
 
 import com.hlc.kmpapp.testing.FakeBackend
+import com.hlc.kmpapp.testing.formText
 import com.hlc.kmpapp.testing.reply
 import com.hlc.kmpapp.testing.testSession
 import io.ktor.client.engine.mock.respond
@@ -120,6 +121,22 @@ class ApiClientTest {
         call.cancelAndJoin()
 
         assertNull(result)
+    }
+
+    @Test
+    fun fileIsSentAsAFormPartWithItsNameAndType() = runTest {
+        val backend = FakeBackend(testSession()) { reply("\"ok\"") }
+        val upload = ApiRequest(
+            HttpMethod.Post, "/upload", file = FilePart("file", "avatarImg-1.jpg", "image/jpeg", byteArrayOf(1, 2, 3)),
+        )
+
+        backend.api.request(upload, String.serializer())
+
+        val sent = backend.requests.single().formText()
+        assertTrue(backend.requests.single().body.contentType.toString().startsWith("multipart/form-data; boundary="))
+        assertTrue("name=file" in sent || "name=\"file\"" in sent, sent)
+        assertTrue("filename=\"avatarImg-1.jpg\"" in sent, sent)
+        assertTrue("Content-Type: image/jpeg" in sent, sent)
     }
 
     @Test

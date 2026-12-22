@@ -133,7 +133,11 @@ private fun OtherEntries(links: EmailLoginLinks) {
                 style = KmpTheme.typography.body.md,
                 color = KmpTheme.colors.text.secondary,
             )
-            KmpTextButton(stringResource(Res.string.login_sign_up), onClick = links.onSignUp)
+            KmpTextButton(
+                stringResource(Res.string.login_sign_up),
+                onClick = links.onSignUp,
+                modifier = Modifier.testTag(AuthTestTags.EMAIL_LOGIN_SIGN_UP),
+            )
         }
     }
     if (links.onForgotPassword != null) {

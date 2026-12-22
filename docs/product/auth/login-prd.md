@@ -21,7 +21,7 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 文档版本 | 0.3 |
+| 文档版本 | 0.4 |
 | 状态 | 开发中 |
 | 创建日期 | 2026-12-22 |
 | 最后更新 | 2026-12-22 |
@@ -296,6 +296,8 @@ flowchart TB
 | 用户名含非法字符，或过短但已选头像 | 显示错误但「Continue」仍可点 | 「Continue」禁用 | REQ-APP-AUTH-PROFILE-SETUP |
 | 滑块验证完成后 | 重发请求的结果被丢弃，页面不继续 | 用重发结果继续原操作，最多重发一次 | REQ-APP-AUTH-CAPTCHA |
 | 密码遮挡符号 | `*` | 圆点，沿用三端系统习惯 | REQ-APP-AUTH-LOGIN-EMAIL |
+| 注册接口成功，但随后没能登录（如刚好断网） | 加载框不消失 | 提示「Account created. Please sign in.」并进入邮箱登录页；账号已建好，留在原页重试只会报邮箱已存在 | REQ-APP-AUTH-SET-PASSWORD |
+| 提示出现的位置 | 屏幕中间 | 屏幕底部、键盘上方，不挡正在填的输入框 | REQ-APP-AUTH-LOGIN-EMAIL |
 
 ### 枚举
 
@@ -317,6 +319,7 @@ flowchart TB
 | 设置密码 | 标题「Set Password」；说明「Create a secure password to protect your account.」；「Password must be 8-32 characters」；「Password must contain characters from two of the following four categories: Uppercase A-Z, Lowercase a-z ,Digits 0-9, Special characters (~, !, $, #, %, etc.)」；「Confirm」 |
 | 完善资料 | 标题「Welcome to Followme」；说明「Set up your profile with a display name and avatar to start connecting with millions of real traders worldwide.」；「Continue」「Skip」 |
 | 找回密码 | 标题「Reset Password」；「Continue」 |
+| 注册后需登录 | 「Account created. Please sign in.」 |
 | 通用失败 | 「Request failed, please try again」 |
 
 ---
@@ -357,7 +360,7 @@ flowchart TB
 | `Q-REPO-VISIBILITY` | KMPApp 是公开仓库，本需求的文档与契约含公司私有接口 | 推送前把仓库改为私有 | hulinchun | 阻塞推送与 PR |
 | `Q-WEB-ACCESS` | 浏览器跨域请求与 token 续期都需要后端配合；测试环境的预检请求返回 405，生产环境没有跨域头；浏览器读不到登录、注册响应里的 Cookie | 后端对 Web 域名放行跨域，并确认登录响应体必带 token、注册响应与续期怎样把 token 给到 Web；放行前 Web 用本地代理开发 | 后端 | 阻塞 Web 端上线，不阻塞 Android / iOS |
 | `Q-GOOGLE-CLIENT` | 三端的 Google 客户端 ID，且后端要接受它们签发的凭证 | 先做其余功能；没配置时隐藏 Google 按钮 | hulinchun、后端 | 阻塞 Google 登录 |
-| `Q-CLIENT-ID-VALUES` | iOS 与 Web 在接口里的平台、来源标识取什么值 | iOS 用 followme iOS 端的值；Web 用 followme 网页端的值 | 后端 | 阻塞 iOS / Web 联调 |
+| `Q-CLIENT-ID-VALUES` | iOS 与 Web 在接口里的平台、来源标识取什么值 | iOS 用 followme iOS 端的值；Web 用 followme 网页端的值。目前按 followme Android 源码的注释暂定：注册来源 iOS 为 3（移动端）、Web 为 0（官网），发码来源 iOS 为 `iosapp`、Web 为 `main`，登录平台 iOS 为 `ios`、Web 为 `web` | 后端 | 阻塞 iOS / Web 联调 |
 | `Q-H5-URL` | 滑块验证页与两个协议页的地址由 followme 的配置接口下发，本应用没有这份配置 | 由后端提供固定地址，构建时注入 | 后端 | 阻塞滑块验证与协议链接 |
 | `Q-CAPTCHA-WEB` | 滑块页在 Web 端怎么把验证凭证交回来 | 用内嵌页面加消息通信，需要滑块页配合 | 后端、前端 | 阻塞 Web 端滑块验证 |
 | `Q-ERROR-TEXT` | followme 先按错误码查一张从服务端下载的文案表，查不到才用响应里的原因 | 直接用响应里的原因；联调时发现原因不可读再接文案表 | hulinchun、后端 | 不阻塞 |
@@ -385,6 +388,7 @@ flowchart TB
 
 | 版本 | 日期 | 变更类型 | 变更摘要 |
 | --- | --- | --- | --- |
+| 0.4 | 2026-12-22 | 章节级 | 补充两条与 followme 的差异：注册成功但没登录上时的去向、提示显示的位置；新增对应文案 |
 | 0.3 | 2026-12-22 | 范围级 | 计数演示首页退役，已登录启动与登录成功后直接进入账号信息页 |
 | 0.2 | 2026-12-22 | 章节级 | 按评审修订，单列与 followme 的差异；需求方确认逻辑 |
 | 0.1 | 2026-12-22 | 范围级 | 初稿：按 followme Android 现有流程梳理登录、注册、找回密码与会话 |

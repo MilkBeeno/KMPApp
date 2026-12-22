@@ -35,6 +35,11 @@ internal class ViewModelTracker {
     }
 }
 
+/** 等这个 ViewModel 已经启动的协程都跑完，比如进入页面时自动发的请求。 */
+internal suspend fun ViewModel.settle() {
+    viewModelScope.coroutineContext.job.children.toList().forEach { it.join() }
+}
+
 /**
  * 测 ViewModel 用。viewModelScope 跑在主线程调度器上，而测试进程没有主线程循环
  * （iOS 上测试本身占着主线程），所以换成后台的单线程调度器。

@@ -9,6 +9,9 @@ import platform.UIKit.UIDevice
 internal actual fun platformIdentity(): PlatformIdentity = PlatformIdentity(
     terminal = "1",
     loginPlatform = "ios",
+    // 注册来源不是终端号：followme 里 3 表示移动端，iOS 是否也用 3 待后端确认
+    registerSource = "3",
+    codeSource = "iosapp",
     model = UIDevice.currentDevice.model,
     osVersion = UIDevice.currentDevice.systemVersion,
     canSendCookie = true,

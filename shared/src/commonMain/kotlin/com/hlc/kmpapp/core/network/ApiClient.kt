@@ -4,6 +4,8 @@ import com.hlc.kmpapp.core.config.AppConfig
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.request.forms.MultiPartFormDataContent
+import io.ktor.client.request.forms.formData
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.request
@@ -11,6 +13,7 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
+import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
@@ -50,6 +53,7 @@ internal val ApiJson: Json = Json {
  * 一次请求的内容。
  *
  * @property body 已序列化的 JSON。
+ * @property file 与 [body] 二选一。
  * @property tokenOverride 用指定的 token 而不是当前会话发送：登录后、会话建立前取登录状态，以及退出后通知服务端。
  */
 internal class ApiRequest(
@@ -57,8 +61,12 @@ internal class ApiRequest(
     val path: String,
     val query: Map<String, String> = emptyMap(),
     val body: String? = null,
+    val file: FilePart? = null,
     val tokenOverride: String? = null,
 )
+
+/** 以表单方式上传的一个文件。 */
+internal class FilePart(val field: String, val fileName: String, val contentType: String, val bytes: ByteArray)
 
 /** 结果加上响应头下发的 token；浏览器读不到这个响应头，恒为 null。 */
 internal class ApiReply<out T>(val result: ApiResult<T>, val issuedToken: String?)
@@ -111,6 +119,7 @@ internal class ApiClient(
                 request.query.forEach { (name, value) -> parameter(name, value) }
                 commonHeaders(origin, token, ticket).forEach { (name, value) -> header(name, value) }
                 request.body?.let { setBody(TextContent(it, ContentType.Application.Json)) }
+                request.file?.let { setBody(it.toFormContent()) }
             }
             RawReply(response.status, response.issuedToken(), parseEnvelope(response.bodyAsText()))
         } catch (e: CancellationException) {
@@ -191,6 +200,20 @@ internal class ApiClient(
         val ISSUED_TOKEN = Regex("(?:^|[;,]\\s*)$TOKEN_COOKIE=\"?([^;,\"\\s]*)")
     }
 }
+
+/** 每次发送都新建，人机验证后重发时内容可以再读一遍。 */
+private fun FilePart.toFormContent() = MultiPartFormDataContent(
+    formData {
+        append(
+            field,
+            bytes,
+            Headers.build {
+                append(HttpHeaders.ContentType, contentType)
+                append(HttpHeaders.ContentDisposition, "filename=\"$fileName\"")
+            },
+        )
+    },
+)
 
 private const val CONNECT_TIMEOUT_MS = 20_000L
 private const val REQUEST_TIMEOUT_MS = 30_000L
