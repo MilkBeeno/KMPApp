@@ -90,7 +90,7 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
 
 ## 持续集成
 
-GitHub Actions 在 push / pull request 时运行需求检查（PRD 形式、需求追溯、OpenSpec 校验）、设计规则检查、共享 Android 单测和 Web 浏览器测试，构建 Android APK 与 Web 静态产物。手动触发工作流会同时在 macOS 上编译 iOS 模拟器框架和完整 SwiftUI 宿主。成功后可在 Actions 的 Artifacts 中下载 Android APK、Web 静态文件，以及手动构建生成的 ARM64 iOS 模拟器应用压缩包。发布签名、商店上架和 Web 部署不包含在初始化中。
+GitHub Actions 在 push / pull request 时运行需求检查（PRD 形式、需求追溯、OpenSpec 校验）、设计规则检查、共享 Android 单测、Web 浏览器测试和 iOS 模拟器测试，构建 Android APK 与 Web 静态产物。手动触发工作流会同时在 macOS 上编译 iOS 模拟器框架和完整 SwiftUI 宿主。成功后可在 Actions 的 Artifacts 中下载 Android APK、Web 静态文件，以及手动构建生成的 ARM64 iOS 模拟器应用压缩包。发布签名、商店上架和 Web 部署不包含在初始化中。
 
 平台信息和平台无关业务测试放在 `shared/src/commonTest`，由各平台测试任务执行。应用不再包含 JVM 桌面 target；`detekt-rules` 仍使用 JVM 运行构建检查。
 

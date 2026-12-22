@@ -98,7 +98,7 @@ python3 -m unittest discover -s tools/spec-check/tests   # 脚本自身的测试
 - [ ] `python3 tools/spec-check/prd_lint.py` 与 `python3 tools/spec-check/trace_check.py` 无 error
 - [ ] P0 验收做过变异验证
 - [ ] `./gradlew :detekt-rules:test :shared:detekt` 通过
-- [ ] `./gradlew :shared:testDebugUnitTest :shared:wasmJsBrowserTest` 通过；在 macOS 上另跑 `:shared:iosSimulatorArm64Test`
+- [ ] `./gradlew :shared:testDebugUnitTest :shared:wasmJsBrowserTest` 通过；`:shared:iosSimulatorArm64Test` 需要 macOS，本地没有时由 CI 的 `ios-test` 跑
 - [ ] `./gradlew :androidApp:assembleDebug :webApp:wasmJsBrowserDistribution` 通过；改了 iOS 相关代码时 `:shared:compileKotlinIosSimulatorArm64` 通过
 - [ ] `openspec validate <change-id> --strict` 通过，`git diff --check` 无输出
 - [ ] 界面改动已在至少一端的真机或模拟器上按验收走过
@@ -115,7 +115,7 @@ python3 -m unittest discover -s tools/spec-check/tests   # 脚本自身的测试
 | L1 规范自动加载 | `AGENTS.md` 读取顺序 | AI 每次开工 |
 | L2 skill | `kmp-prd`、`kmp-test`、`kmp-delivery` | 按任务类型 |
 | L3 git 钩子 | `.githooks/pre-commit`、`.githooks/pre-push` | 提交、推送时 |
-| L4 CI | `.github/workflows/build.yml` 的 `spec-check` 与 `android-web` 两个 job | push、pull request |
+| L4 CI | `.github/workflows/build.yml` 的 `spec-check`、`android-web`、`ios-test` 三个 job | push、pull request |
 
 ### git 钩子
 
@@ -140,4 +140,5 @@ python3 -m unittest discover -s tools/spec-check/tests   # 脚本自身的测试
 
 - `spec-check`：脚本自身的单元测试、`prd_lint.py`、`trace_check.py`、`openspec validate --all --strict`（固定 `@fission-ai/openspec@1.3.0`）。
 - `android-web`：detekt 规则测试与设计规则检查、Android 单测、Web 浏览器测试、Android 与 Web 构建。
-- `ios-app`：只在手动触发时编译 iOS。
+- `ios-test`：在 macOS 上用 iOS 模拟器跑共享测试（含界面测试）。
+- `ios-app`：只在手动触发时编译并打包 iOS 应用。
