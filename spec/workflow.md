@@ -21,6 +21,14 @@ git switch -c codex/<task> origin/main
 
 `dev` 不再承担集成或中转职责，不再进行 `dev → main`、`main → dev` 的往返合并。历史 `dev` 分支的保留不影响此流程，无需继续同步它。功能分支需要主线更新时，只同步 `origin/main`。
 
+### 合并后的分支清理
+
+仓库已启用 GitHub 的「Automatically delete head branches」（`delete_branch_on_merge=true`）。PR 合并后由 GitHub 自动删除符合条件的仓库内远端功能分支；`main` 仍受分支保护，不删除。合并后检查远端删除结果，不继续复用已合并的功能分支；下一任务从最新 `origin/main` 新建分支。
+
+该设置不会删除本地功能分支。执行 `git fetch origin --prune` 只会清理失效的远端跟踪引用。清理本地分支前，先检查工作区并保留未提交改动，切换到 `main` 并执行 `git pull --ff-only origin main`，确认对应改动已合入主线后，再用 `git branch -d <branch>` 删除本地功能分支。若因 squash 或 rebase 合并导致 `-d` 拒绝删除，先核对 PR 合并状态和改动是否完整保留，不直接强制删除。
+
+设置入口：[GitHub 仓库设置](https://github.com/MilkBeeno/KMPApp/settings) 的 Pull Requests 部分。受保护的来源分支或其他仓库中的分支可能不自动删除，需先核对原因，不得为清理而绕过保护。
+
 ### main 分支保护
 
 GitHub 上的 `main` 保护规则如下，管理员同样受约束，不设置 PR 绕过名单：
