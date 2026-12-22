@@ -8,8 +8,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
 import com.hlc.kmpapp.App
 import com.hlc.kmpapp.counter.CounterTestTags
+import com.hlc.kmpapp.testing.FakeBackend
 import com.hlc.kmpapp.testing.UiTestBase
 import com.hlc.kmpapp.testing.Verifies
+import com.hlc.kmpapp.testing.replySignedIn
+import com.hlc.kmpapp.testing.testSession
 import kotlin.test.Test
 
 /**
@@ -21,8 +24,9 @@ class HomeScreenRestorationTest : UiTestBase() {
     @Test
     @Verifies("REQ-APP-COUNTER-INCREMENT/AC2")
     fun countSurvivesRecreation() = runComposeUiTest {
+        val container = FakeBackend(testSession()) { replySignedIn(it) }.container
         val restoration = StateRestorationTester(this)
-        restoration.setContent { App() }
+        restoration.setContent { App(container) }
         val counter = onNodeWithTag(CounterTestTags.INCREMENT_BUTTON)
         repeat(3) { counter.performClick() }
         counter.assertTextEquals("Clicked 3 times")

@@ -2,9 +2,19 @@ package com.hlc.kmpapp.auth.data
 
 import com.hlc.kmpapp.core.network.ApiReply
 import com.hlc.kmpapp.core.network.ApiResult
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
-/** 登录流程：把接口调用和会话变化串起来。 */
-internal class AuthRepository(private val api: AuthApi, private val sessions: SessionManager) {
+/**
+ * 登录与退出流程：把接口调用和会话变化串起来。
+ *
+ * @param background 与页面无关的工作在这里跑，页面关掉也会做完。
+ */
+internal class AuthRepository(
+    private val api: AuthApi,
+    private val sessions: SessionManager,
+    private val background: CoroutineScope,
+) {
     suspend fun signIn(account: String, password: String, dialCode: Int = NO_DIAL_CODE): ApiResult<Unit> =
         establishFrom(api.loginByPassword(account, password, dialCode))
 
@@ -16,6 +26,14 @@ internal class AuthRepository(private val api: AuthApi, private val sessions: Se
         if (!state.isLogin) return sessions.onSessionInvalid(origin.version)
         val profile = state.toProfile() ?: return
         sessions.refresh(origin.version, state.token?.takeIf { it.isNotBlank() }, profile)
+    }
+
+    /** 先退出本地，再通知服务端；通知失败不影响退出。 */
+    fun signOut() {
+        background.launch {
+            val ended = sessions.end(SessionChange.SignedOut)
+            if (ended != null) api.logout(ended.token)
+        }
     }
 
     /** 登录接口成功还不算登录：要再取到登录状态，会话才建立。 */

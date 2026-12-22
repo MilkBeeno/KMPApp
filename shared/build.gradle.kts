@@ -133,6 +133,8 @@ kotlin {
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
+            // iOS 的边缘右滑返回
+            implementation(libs.compose.uiBackhandler)
         }
         wasmJsMain.dependencies {
             implementation(libs.ktor.client.js)

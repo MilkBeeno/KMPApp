@@ -18,10 +18,25 @@ private const val POLL_INTERVAL_MS = 50L
  */
 @OptIn(ExperimentalTestApi::class)
 internal suspend fun ComposeUiTest.awaitNode(matcher: SemanticsMatcher) {
+    if (!poll { onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }) {
+        throw AssertionError("${MAX_POLLS * POLL_INTERVAL_MS} ms 内没有出现：${matcher.description}")
+    }
+}
+
+/** 等到没有节点满足 [matcher]。状态在别的线程上更新时，只等界面空闲是不够的。 */
+@OptIn(ExperimentalTestApi::class)
+internal suspend fun ComposeUiTest.awaitNoNode(matcher: SemanticsMatcher) {
+    if (!poll { onAllNodes(matcher).fetchSemanticsNodes().isEmpty() }) {
+        throw AssertionError("${MAX_POLLS * POLL_INTERVAL_MS} ms 后仍然存在：${matcher.description}")
+    }
+}
+
+@OptIn(ExperimentalTestApi::class)
+private suspend fun ComposeUiTest.poll(condition: () -> Boolean): Boolean {
     repeat(MAX_POLLS) {
         waitForIdle()
-        if (onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()) return
+        if (condition()) return true
         withContext(Dispatchers.Default) { delay(POLL_INTERVAL_MS) }
     }
-    throw AssertionError("${MAX_POLLS * POLL_INTERVAL_MS} ms 内没有出现：${matcher.description}")
+    return false
 }

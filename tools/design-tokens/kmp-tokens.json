@@ -482,6 +482,7 @@
       "lg": 56
     },
     "form": {
+      "maxWidth": 480,
       "field": {
         "xs": 24,
         "sm": 32,

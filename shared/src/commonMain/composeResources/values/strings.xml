@@ -5,17 +5,48 @@
     <string name="home_ready">Shared UI is ready</string>
     <string name="home_click_count">Clicked %1$d times</string>
     <string name="home_reset">Reset</string>
+    <string name="home_account">Account</string>
     <string name="application_id">com.hlc.kmpapp</string>
 
     <string name="common_back">Back</string>
     <string name="common_close">Close</string>
     <string name="common_loading">Loading</string>
+    <string name="common_confirm">Confirm</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_request_failed">Request failed, please try again</string>
     <string name="field_clear">Clear</string>
     <string name="field_show_password">Show password</string>
     <string name="field_hide_password">Hide password</string>
     <string name="code_send">Send Code</string>
     <string name="code_resend">Resend code</string>
     <string name="code_countdown">%1$ds</string>
+
+    <string name="welcome_title">Followme Trading Community</string>
+    <string name="welcome_subtitle">Over a million real traders worldwide</string>
+    <string name="welcome_feature_copy_trading">Copy Trading</string>
+    <string name="welcome_feature_traders">Connect with 1M+ Real Traders</string>
+    <string name="welcome_feature_brokers">Integrated with 4,300+ Brokers</string>
+    <string name="welcome_get_started">Get Started</string>
+    <string name="welcome_sign_in">Sign In</string>
+
+    <string name="login_sign_in">Sign in</string>
+    <string name="login_email">Email</string>
+    <string name="login_password">Password</string>
+    <string name="login_or">or</string>
+    <string name="login_continue_with_phone">Continue with Phone Number</string>
+    <string name="login_no_account">Don't have an account?</string>
+    <string name="login_sign_up">Sign up</string>
+    <string name="login_forgot_password">Forgot password?</string>
+    <string name="auth_session_expired">Login expired, please login again</string>
+
+    <string name="account_title">Account Info</string>
+    <string name="account_section_security">Login And Security</string>
+    <string name="account_nickname">Nick Name</string>
+    <string name="account_phone">Phone</string>
+    <string name="account_email">E-mail</string>
+    <string name="account_add">Add</string>
+    <string name="account_sign_out">Sign Out</string>
+    <string name="account_sign_out_message">Are you sure to log out of Followme?</string>
 
     <string name="design_system_entry">Design system</string>
     <string name="design_system_title">Design system</string>

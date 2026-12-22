@@ -2,6 +2,9 @@ package com.hlc.kmpapp.core.config
 
 import com.hlc.kmpapp.core.crypto.PasswordCipher
 
+/** 各端实际请求的地址。只有 Web 本地开发时与 [configured] 不同。 */
+internal expect fun platformApiBaseUrl(configured: String): String
+
 /**
  * 构建时注入的配置，来源见 README 的「接口配置」。
  *
@@ -24,7 +27,8 @@ internal class AppConfig(
 
     companion object {
         fun fromBuild(): AppConfig = AppConfig(
-            apiBaseUrl = GeneratedAppConfig.API_BASE_URL.trimEnd('/'),
+            apiBaseUrl = GeneratedAppConfig.API_BASE_URL.trimEnd('/')
+                .let { if (it.isEmpty()) it else platformApiBaseUrl(it) },
             apiEnvironment = GeneratedAppConfig.API_ENVIRONMENT,
             passwordKey = GeneratedAppConfig.PASSWORD_KEY,
             passwordIv = GeneratedAppConfig.PASSWORD_IV,

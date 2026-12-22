@@ -42,8 +42,10 @@ internal class SessionManager(
         changeChannel.trySend(reason)
     }
 
-    /** 结束会话并发出 [reason]。已经未登录时也会发出，因为去向由原因决定。 */
-    suspend fun end(reason: SessionChange) = mutex.withLock { endLocked(reason) }
+    /** 结束会话并发出 [reason]，返回刚结束的会话。已经未登录时也会发出，因为去向由原因决定。 */
+    suspend fun end(reason: SessionChange): Session? = mutex.withLock {
+        current.value.session.also { endLocked(reason) }
+    }
 
     /** 用登录状态接口的结果更新本地会话。[version] 与当前不符说明是旧会话的迟到响应，忽略。 */
     suspend fun refresh(version: Int, token: String?, user: UserProfile) = mutex.withLock {

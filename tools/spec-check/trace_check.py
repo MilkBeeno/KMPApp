@@ -43,7 +43,7 @@ PLATFORMS = ("全部", "Android", "iOS", "Web")
 VERIFIES_RE = re.compile(r"@Verifies\s*\(([^)]*)\)", re.S)
 STRING_RE = re.compile(r'"([^"\\]*)"')
 TEST_SOURCE_GLOB = "*/src/*Test/kotlin/**/*.kt"
-UI_TEST_MARKER_RE = re.compile(r"\brunComposeUiTest\b")
+UI_TEST_MARKER_RE = re.compile(r"\b(?:runComposeUiTest|runAppTest)\b")
 COMMON_TEST_SOURCE_SET = "commonTest"
 EXCLUDED_MODULES = {"detekt-rules"}
 
@@ -108,7 +108,7 @@ def scan_verifies(root: Path) -> List[TestRef]:
 
 
 def test_layer(relative_path: Path, source: str) -> str:
-    """测试文件属于哪一层：用了 runComposeUiTest 是 ui；其余按源集分，commonTest 是 unit，平台源集是 platform。"""
+    """测试文件属于哪一层：用了 runComposeUiTest 或项目 runAppTest 包装器是 ui；其余按源集分，commonTest 是 unit，平台源集是 platform。"""
     if UI_TEST_MARKER_RE.search(source):
         return "ui"
     return "unit" if relative_path.parts[2] == COMMON_TEST_SOURCE_SET else "platform"

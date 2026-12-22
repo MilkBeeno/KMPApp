@@ -15,17 +15,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import com.hlc.kmpapp.account.ui.AccountTestTags
 import com.hlc.kmpapp.counter.Counter
 import com.hlc.kmpapp.counter.CounterTestTags
 import com.hlc.kmpapp.designsystem.components.ActionButton
 import com.hlc.kmpapp.designsystem.components.ActionButtonIntent
 import com.hlc.kmpapp.designsystem.components.KmpCard
 import com.hlc.kmpapp.designsystem.foundation.KmpSpace
+import com.hlc.kmpapp.designsystem.icons.KmpIcons
 import com.hlc.kmpapp.designsystem.theme.KmpTheme
 import com.hlc.kmpapp.resources.Res
 import com.hlc.kmpapp.resources.app_name
 import com.hlc.kmpapp.resources.application_id
 import com.hlc.kmpapp.resources.design_system_entry
+import com.hlc.kmpapp.resources.home_account
 import com.hlc.kmpapp.resources.home_click_count
 import com.hlc.kmpapp.resources.home_platform
 import com.hlc.kmpapp.resources.home_ready
@@ -41,6 +44,7 @@ internal fun HomeScreen(
     onIncrement: () -> Unit,
     onReset: () -> Unit,
     onOpenDesignSystem: () -> Unit,
+    onOpenAccount: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = KmpTheme.colors.surface.canvas) {
@@ -84,6 +88,14 @@ internal fun HomeScreen(
             }
             Spacer(Modifier.height(KmpSpace.Stack.lg))
             ActionButton(
+                label = stringResource(Res.string.home_account),
+                onClick = onOpenAccount,
+                modifier = Modifier.testTag(AccountTestTags.HOME_ENTRY),
+                intent = ActionButtonIntent.Neutral,
+                leadingIcon = KmpIcons.Person,
+            )
+            Spacer(Modifier.height(KmpSpace.Stack.sm))
+            ActionButton(
                 label = stringResource(Res.string.design_system_entry),
                 onClick = onOpenDesignSystem,
                 intent = ActionButtonIntent.Neutral,
@@ -98,6 +110,6 @@ internal fun HomeScreen(
 @Composable
 private fun HomeScreenPreview() {
     AppTheme {
-        HomeScreen(count = 3, platform = "Android 13", onIncrement = {}, onReset = {}, onOpenDesignSystem = {})
+        HomeScreen(count = 3, platform = "Android 13", onIncrement = {}, onReset = {}, onOpenDesignSystem = {}, onOpenAccount = {})
     }
 }

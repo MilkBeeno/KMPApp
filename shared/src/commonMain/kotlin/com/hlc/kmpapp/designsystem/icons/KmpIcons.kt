@@ -2,8 +2,10 @@ package com.hlc.kmpapp.designsystem.icons
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
@@ -22,8 +24,10 @@ import org.jetbrains.compose.resources.vectorResource
  */
 internal object KmpIcons {
     val Back: ImageVector get() = Icons.AutoMirrored.Filled.ArrowBack
+    val Check: ImageVector get() = Icons.Filled.Check
     val Close: ImageVector get() = Icons.Filled.Close
     val Email: ImageVector get() = Icons.Filled.Email
+    val Person: ImageVector get() = Icons.Filled.Person
     val Phone: ImageVector get() = Icons.Filled.Phone
     val Refresh: ImageVector get() = Icons.Filled.Refresh
 

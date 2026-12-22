@@ -40,6 +40,11 @@ internal class AuthApi(
         ApiRequest(HttpMethod.Get, "/api/next/c/user/auth/signinStatusV1", tokenOverride = token),
         SignInState.serializer(),
     )
+
+    /** 本地会话已经清掉，所以要用记下的 [token] 通知服务端。 */
+    suspend fun logout(token: String): ApiResult<Unit> = api.requestIgnoringData(
+        ApiRequest(HttpMethod.Post, "/api/next/c/user/auth/logout", tokenOverride = token),
+    ).result
 }
 
 @Serializable
