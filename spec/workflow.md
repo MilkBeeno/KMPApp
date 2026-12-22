@@ -56,10 +56,10 @@ flowchart LR
 
 做法见 [`kmp-test`](skills/kmp-test/SKILL.md)，要点：
 
-- 每条验收在测试计划里选一层：`unit`（逻辑，`commonTest`）、`ui`（Compose UI 测试，`wasmJsTest`）、`platform`（平台源集）、`manual`（写步骤人工走）。
+- 每条验收在测试计划里选一层：`unit`（逻辑，`commonTest`）、`ui`（Compose UI 测试，`commonTest`，三端都跑）、`platform`（平台源集）、`manual`（写步骤人工走）。
 - 自动化测试用 `@Verifies("REQ-…/AC<n>")` 绑定验收；测试函数名只描述行为。
 - P0 验收做变异验证：临时改坏实现，确认测试变红。
-- `ui` 层只在 Web 上跑（`shared/src/wasmJsTest/`）；Android 与 iOS 的界面测试还没配，这两端特有的行为（如 Android 旋转）走 `manual`。
+- `ui` 层三端都跑：Android 用 Robolectric（不需要模拟器），iOS 用模拟器，Web 用浏览器。
 
 ## 检查脚本
 
@@ -79,7 +79,7 @@ python3 -m unittest discover -s tools/spec-check/tests   # 脚本自身的测试
 - [ ] `python3 tools/spec-check/prd_lint.py` 与 `python3 tools/spec-check/trace_check.py` 无 error
 - [ ] P0 验收做过变异验证
 - [ ] `./gradlew :detekt-rules:test :shared:detekt` 通过
-- [ ] `./gradlew :shared:testDebugUnitTest :shared:wasmJsBrowserTest` 通过
+- [ ] `./gradlew :shared:testDebugUnitTest :shared:wasmJsBrowserTest` 通过；在 macOS 上另跑 `:shared:iosSimulatorArm64Test`
 - [ ] `./gradlew :androidApp:assembleDebug :webApp:wasmJsBrowserDistribution` 通过；改了 iOS 相关代码时 `:shared:compileKotlinIosSimulatorArm64` 通过
 - [ ] `openspec validate <change-id> --strict` 通过，`git diff --check` 无输出
 - [ ] 界面改动已在至少一端的真机或模拟器上按验收走过

@@ -12,16 +12,15 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
 import com.hlc.kmpapp.App
 import com.hlc.kmpapp.counter.CounterTestTags
+import com.hlc.kmpapp.testing.UiTestBase
 import com.hlc.kmpapp.testing.Verifies
-import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.test.Test
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-// runComposeUiTest 在 Web 上返回 JS Promise，需要额外的 Wasm 互操作 opt-in
-@OptIn(ExperimentalTestApi::class, ExperimentalWasmJsInterop::class)
-class HomeScreenUiTest {
+@OptIn(ExperimentalTestApi::class)
+class HomeScreenUiTest : UiTestBase() {
     @Test
     @Verifies("REQ-APP-COUNTER-INCREMENT/AC1")
     fun clickingCounterShowsOneClick() = runComposeUiTest {

@@ -39,6 +39,7 @@ sdk.dir=/your/path/to/Android/sdk
 ./gradlew :webApp:wasmJsBrowserDevelopmentRun
 ./gradlew :shared:wasmJsBrowserTest
 ./gradlew :shared:testDebugUnitTest
+./gradlew :shared:iosSimulatorArm64Test
 ./gradlew :shared:allTests
 ./gradlew :shared:detekt
 ./gradlew :androidApp:assembleDebug
