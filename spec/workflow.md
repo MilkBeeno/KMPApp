@@ -21,6 +21,22 @@ git switch -c codex/<task> origin/main
 
 `dev` 不再承担集成或中转职责，不再进行 `dev → main`、`main → dev` 的往返合并。历史 `dev` 分支的保留不影响此流程，无需继续同步它。功能分支需要主线更新时，只同步 `origin/main`。
 
+### main 分支保护
+
+GitHub 上的 `main` 保护规则如下，管理员同样受约束，不设置 PR 绕过名单：
+
+| 规则 | 合并要求 |
+| --- | --- |
+| 必须通过 PR | 禁止直接推送到 `main`，合并通过远端 PR 执行 |
+| 必需 CI | 当前待合并提交的 `spec-check`、`android-web`、`ios-test` 全部通过，来源固定为 GitHub Actions |
+| 主线同步 | 功能分支必须包含最新 `main`；同步或追加提交后等待对应 CI 重新通过 |
+| 强制推送与删除 | 禁止强制推送或删除 `main` |
+| 批准人数 | 当前为 0 人；仍须经过 PR，执行合并仍需用户明确授权 |
+
+`ios-app` 只在手动触发时构建和打包，不是必需合并检查。文档改动也必须满足上述 CI 门禁，本地检查通过不能替代远端 CI。合并前将 Draft PR 标记为 Ready for review，核对最新提交的检查与主线同步状态；有冲突、检查未通过或主线落后时，先在功能分支处理并重新验证，不得绕过或临时关闭保护。
+
+保护配置入口：[GitHub 分支设置](https://github.com/MilkBeeno/KMPApp/settings/branches)。以后调整检查名称或触发条件时，须同步更新远端必需检查配置及本节、`AGENTS.md` 和交付检查表，避免规则与实际 CI 脱节。
+
 ## 全链路
 
 ```mermaid
@@ -134,7 +150,7 @@ python3 -m unittest discover -s tools/spec-check/tests   # 脚本自身的测试
 
 **pre-push** 跑 `prd_lint.py`、`trace_check.py` 和 `:detekt-rules:test :shared:detekt :shared:testDebugUnitTest`。
 
-钩子读的是工作区文件，未暂存的改动也会参与检查。紧急情况可以用 `--no-verify` 跳过，CI 仍会拦住。
+钩子读的是工作区文件，未暂存的改动也会参与检查。仅在用户明确要求时可以用 `--no-verify` 跳过本地钩子；远端分支保护与必需 CI 仍须满足。
 
 ### CI
 
