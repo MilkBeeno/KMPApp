@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -93,12 +94,12 @@ private fun InfoRow(label: String, value: String, tag: String) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(KmpSpace.Inline.lg),
         verticalAlignment = Alignment.CenterVertically,
-        // 合并成一个节点，读屏把名称和内容连着念
+        // 合并成一个节点；iOS 读屏会把两段文字直接连起来念，所以另给一段带停顿的描述
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = KmpSize.ListItem.minHeight)
             .testTag(tag)
-            .semantics(mergeDescendants = true) {},
+            .semantics(mergeDescendants = true) { contentDescription = "$label, $value" },
     ) {
         Text(label, style = KmpTheme.typography.body.lg, color = KmpTheme.colors.text.primary)
         Text(

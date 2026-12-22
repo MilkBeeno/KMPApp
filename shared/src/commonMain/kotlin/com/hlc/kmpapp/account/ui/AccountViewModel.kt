@@ -37,8 +37,8 @@ internal class AccountViewModel(
     }
 
     fun confirmSignOut() {
-        confirming.value = false
-        repository.signOut()
+        // 连点两次只退出一次
+        if (confirming.compareAndSet(expect = true, update = false)) repository.signOut()
     }
 }
 

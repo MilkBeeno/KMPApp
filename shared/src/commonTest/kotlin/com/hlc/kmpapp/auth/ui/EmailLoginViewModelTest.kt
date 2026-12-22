@@ -13,8 +13,10 @@ import com.hlc.kmpapp.testing.runViewModelTest
 import com.hlc.kmpapp.testing.signedInProfile
 import com.hlc.kmpapp.ui.UiMessage
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -68,6 +70,8 @@ class EmailLoginViewModelTest {
 
         assertEquals(SessionChange.SignedIn, backend.sessions.changes.first())
         assertEquals(signedInProfile, backend.sessionStore.load()?.user)
+        // 等提交的协程走完再看状态
+        withContext(Dispatchers.Main) {}
         assertTrue(viewModel.state.value.loading, "离开页面前不能再次提交")
     }
 

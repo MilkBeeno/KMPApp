@@ -27,6 +27,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * 手写的依赖组装，整个应用只建一份，由各端入口创建后传给 [App]。它活得比界面久，旋转屏幕不会重建。
@@ -68,7 +69,8 @@ public class AppContainer internal constructor(
         started = true
         background.launch {
             sessions.changes.collect { change ->
-                navigator.resetTo(navigation.after(change))
+                // 换页会清掉旧页面的 ViewModel，必须和界面在同一个线程上做
+                withContext(Dispatchers.Main.immediate) { navigator.resetTo(navigation.after(change)) }
                 if (change == SessionChange.Expired) {
                     messages.show(UiMessage.Resource(Res.string.auth_session_expired))
                 }

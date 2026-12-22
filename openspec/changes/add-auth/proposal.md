@@ -1,10 +1,10 @@
 ## Why
 
-KMPApp 打开就是首页，没有账号概念，后续需要身份的功能都无法开始。followme 已有在线运行的账号体系，本 change 把它的登录、注册、找回密码、会话和账号管理搬到三端共享的 KMPApp。需求见 `docs/product/auth/login-prd.md` 与 `docs/product/auth/account-prd.md`。
+动手之前 KMPApp 打开就是演示首页，没有账号概念，后续需要身份的功能都无法开始。followme 已有在线运行的账号体系，本 change 把它的登录、注册、找回密码、会话和账号管理搬到三端共享的 KMPApp。需求见 `docs/product/auth/login-prd.md` 与 `docs/product/auth/account-prd.md`。
 
 ## What Changes
 
-- 应用启动时按本地会话决定进欢迎页还是首页；首页增加账号入口。
+- 应用启动时按本地会话决定进欢迎页还是账号信息页。
 - 新增页面：欢迎页、邮箱登录、手机登录、注册方式、邮箱注册、设置密码、完善资料、找回密码、账号信息、修改密码、身份核实、绑定或更换联系方式、注销完成。
 - 新增网络层、加密、会话存储与续期、人机验证重试。
 - 设计系统新增组件：输入框、验证码输入、顶部导航栏、底部面板、确认框、轻提示、加载遮罩、文字按钮；新增对应图标。
@@ -20,7 +20,7 @@ KMPApp 打开就是首页，没有账号概念，后续需要身份的功能都�
 
 ### Modified Capabilities
 
-无。首页计数行为不变，只多一个账号入口。
+无。演示首页与计数已由 `remove-counter-welcome-entry` 移除。
 
 ## Impact
 

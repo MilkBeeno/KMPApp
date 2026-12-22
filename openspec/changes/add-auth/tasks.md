@@ -28,12 +28,12 @@
 
 ## 3. M3 欢迎页、邮箱登录与退出（依赖 M2，P0）
 
-- [ ] 3.1 `AppNavigator` 与返回栈，三端系统返回；登录门槛开关（默认关闭）；`App` 接收 `AppContainer`，现有首页测试注入已登录会话。
-- [ ] 3.2 `AuthValidation` 的邮箱规则；欢迎页、邮箱登录页（REQ-APP-AUTH-WELCOME、REQ-APP-AUTH-LOGIN-EMAIL）；还没做的入口先隐藏，对应验收（WELCOME/AC2、LOGIN-EMAIL/AC7）在 M4、M5 补齐。
-- [ ] 3.3 首页账号入口、账号信息页（手机、邮箱先只读）、退出（REQ-APP-ACCOUNT-OVERVIEW、REQ-APP-ACCOUNT-LOGOUT）。
-- [ ] 3.4 会话失效回欢迎页；`AuthNavigationUiTest` 的登录、退出、失效部分。
-- [ ] 3.5 P0 验收变异验证；Android 与 iOS 模拟器走一遍登录、重启、退出。
-- [ ] 3.6 Web 本地开发代理，用来在浏览器里调试接口。
+- [x] 3.1 `AppNavigator` 与返回栈，三端系统返回；`App` 接收 `AppContainer`。（原定的登录门槛开关随演示首页一起取消，见 design.md「范围变更」。）
+- [x] 3.2 `AuthValidation` 的邮箱规则；欢迎页、邮箱登录页（REQ-APP-AUTH-WELCOME、REQ-APP-AUTH-LOGIN-EMAIL）；还没做的入口先隐藏，对应验收（WELCOME/AC2、LOGIN-EMAIL/AC7）在 M4、M5 补齐。
+- [x] 3.3 账号信息页（已登录时的启动页）（手机、邮箱先只读）、退出（REQ-APP-ACCOUNT-OVERVIEW、REQ-APP-ACCOUNT-LOGOUT）。
+- [x] 3.4 会话失效回欢迎页；`AuthNavigationUiTest` 的登录、退出、失效部分。
+- [ ] 3.5 P0 验收变异验证；Android 与 iOS 模拟器走一遍登录、重启、退出。（变异验证与 iOS 已做，Android 待做。）
+- [x] 3.6 Web 本地开发代理，用来在浏览器里调试接口。
 
 ## 4. M4 邮箱注册与完善资料（依赖 M3，P0）
 
@@ -47,7 +47,7 @@
 - [ ] 5.1 区号数据、搜索、国家 / 地区面板（REQ-APP-AUTH-AREA-PICKER）；数据与 followme 一致，并核对有疑问的区号（如阿尔巴尼亚登记为 335）。
 - [ ] 5.2 手机登录与默认区号（REQ-APP-AUTH-LOGIN-PHONE）。
 - [ ] 5.3 找回密码与设置密码页的重设分支（REQ-APP-AUTH-RESET-PASSWORD）。
-- [ ] 5.4 Android 与 iOS 打开登录门槛，补齐 `AuthNavigationUiTest`。
+- [ ] 5.4 补齐 `AuthNavigationUiTest`。
 
 ## 6. M6 修改密码与联系方式（依赖 M5，P1）
 
@@ -63,7 +63,7 @@
 
 ## 8. M8 Web 端接通真实后端（依赖 M5、M7，需要后端放行跨域）
 
-- [ ] 8.1 Web 端登录、注册走通，打开 Web 的登录门槛。
+- [ ] 8.1 Web 端登录、注册走通。
 - [ ] 8.2 按后端给的方案实现 token 续期；补 Web 的 REQ-APP-AUTH-SESSION 验收与测试。
 - [ ] 8.3 Web 的 Google 授权、滑块宿主。
 

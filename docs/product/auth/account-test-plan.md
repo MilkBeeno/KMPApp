@@ -5,10 +5,11 @@
 | 验收 | 层 | 端 | 说明 |
 | --- | --- | --- | --- |
 | REQ-APP-ACCOUNT-OVERVIEW/AC1 | unit | 全部 | `AccountViewModelTest`：手机显示为「+65 81234567」格式 |
-| REQ-APP-ACCOUNT-OVERVIEW/AC1 | ui | 全部 | `AccountScreenUiTest`：从首页进入，三项等于会话值 |
+| REQ-APP-ACCOUNT-OVERVIEW/AC1 | ui | 全部 | `AccountScreenUiTest`：已登录启动，三项等于会话值 |
 | REQ-APP-ACCOUNT-OVERVIEW/AC2 | ui | 全部 | `AccountScreenUiTest`：未绑定的一项显示「Add」 |
 | REQ-APP-ACCOUNT-OVERVIEW/AC3 | unit | 全部 | `AccountViewModelTest`：会话更新后页面状态随之变化 |
-| REQ-APP-ACCOUNT-LOGOUT/AC1 | ui | 全部 | `AccountScreenUiTest`：确认框文案与两个按钮，点框外不关闭 |
+| REQ-APP-ACCOUNT-LOGOUT/AC1 | ui | 全部 | `AccountScreenUiTest`：确认框文案与两个按钮 |
+| REQ-APP-ACCOUNT-LOGOUT/AC1 | manual | 全部 | 点「Sign Out」弹出确认框后，点框外，再按系统返回（Android 返回键、iOS 边缘右滑、浏览器后退）；期望：确认框仍在，仍停在账号信息页 |
 | REQ-APP-ACCOUNT-LOGOUT/AC2 | ui | 全部 | `AccountScreenUiTest`：点「Cancel」后确认框消失，仍在账号信息页 |
 | REQ-APP-ACCOUNT-LOGOUT/AC3 | unit | 全部 | `AccountViewModelTest`：发出退出请求，会话清空 |
 | REQ-APP-ACCOUNT-LOGOUT/AC3 | ui | 全部 | `AuthNavigationUiTest`：显示欢迎页，返回栈里没有登录后的页面 |

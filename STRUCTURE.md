@@ -48,12 +48,14 @@ KMPApp/
 | `kotlin/com/hlc/kmpapp/` | 应用入口 `App.kt`、依赖组装 `AppContainer.kt`，以及平台接口的声明 |
 | `…/ui/` | 页面骨架 `FormPage`、消息与应用主题包装 `AppTheme` |
 | `…/core/` | 与业务无关的底层：`config` 构建配置、`crypto` 请求加密、`network` 接口请求与人机验证重试、`storage` 本地存储 |
-| `…/auth/` | 登录注册模块。`data/` 是接口、会话保存与会话管理 |
+| `…/auth/` | 登录注册模块。`data/` 是接口、会话保存与会话管理，`domain/` 是输入校验规则，`ui/` 是欢迎页与登录页 |
+| `…/account/ui/` | 账号信息页与退出 |
+| `…/navigation/` | 返回栈 `AppNavigator`，以及会话变化后去哪一页的规则 |
 | `…/designsystem/foundation/` | 设计 token：颜色、间距、字体、阴影。由 `tools/design-tokens` 生成，是这些数值的唯一来源 |
 | `…/designsystem/theme/` | 主题 `KmpTheme` 和阴影修饰符 |
 | `…/designsystem/components/` | 通用组件：按钮、卡片、输入框、顶栏、底部面板、确认框、提示、加载 |
 | `…/designsystem/icons/` | `KmpIcons`：应用用到的全部图标 |
-| `…/designsystem/gallery/` | 设计系统展示页，从首页的「Design system」进入 |
+| `…/designsystem/gallery/` | 设计系统展示页，从欢迎页右上角的「Design system」进入 |
 
 `src/commonTest/` 里的 `testing/` 放测试辅助代码：`@Verifies` 注解用来把测试绑到 PRD 的验收编号上，`UiTestBase` 是界面测试的基类，`FakeBackend` 是接口测试用的假服务端。
 
@@ -73,7 +75,7 @@ iOS 入口，一个 Xcode 工程。
 
 ### `webApp/`
 
-Web 入口。`src/wasmJsMain/` 里只有 `main.kt`（把共享界面挂到页面上）和 `resources/index.html`。
+Web 入口。`src/wasmJsMain/` 里只有 `main.kt`（把共享界面挂到页面上）和 `resources/index.html`。`webpack.config.d/api-proxy.js` 是本地开发时转发接口请求的代理配置。
 
 ## 质量检查
 

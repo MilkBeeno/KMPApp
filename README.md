@@ -46,6 +46,8 @@ sdk.dir=/your/path/to/Android/sdk
 
 两处都有时以 `local.properties` 为准。不配置也能编译和跑测试，只是请求都按网络失败处理。这些值会编译进应用，能被提取出来，不能当作机密依赖。
 
+后端还没有对浏览器放行跨域。本地运行 Web（`:webApp:wasmJsBrowserDevelopmentRun`）时，开发服务器会把 `/api` 转发到上面配置的地址，页面改为请求自己的地址；这只在 `localhost` 下生效，部署到其他域名不受影响；在本机用静态服务器预览发布产物时没有这层转发，请求会失败。
+
 ## 运行和构建
 
 ```bash

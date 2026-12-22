@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -47,6 +48,17 @@ class AuthNavigationUiTest : UiTestBase() {
 
         awaitNoNode(hasTestTag(AuthTestTags.WELCOME_SIGN_IN))
         assertEquals(listOf(AppRoute.Welcome, AppRoute.EmailLogin), backend.container.navigator.routes)
+    }
+
+    @Test
+    @Verifies("REQ-APP-AUTH-LOGIN-EMAIL/AC9")
+    fun backFromEmailLoginShowsWelcome() = runAppTest(FakeBackend()) { backend ->
+        openEmailLogin()
+
+        onNodeWithContentDescription("Back").performClick()
+
+        awaitNode(hasTestTag(AuthTestTags.WELCOME_SIGN_IN))
+        assertEquals(listOf(AppRoute.Welcome), backend.container.navigator.routes)
     }
 
     @Test

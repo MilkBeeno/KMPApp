@@ -13,7 +13,10 @@ import com.hlc.kmpapp.testing.testSession
 import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpMethod
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -77,10 +80,27 @@ class AccountViewModelTest {
     fun signOutWorksOffline() = runViewModelTest { viewModels ->
         val backend = FakeBackend(testSession()) { error("offline") }
 
-        viewModels.create(backend).confirmSignOut()
+        val viewModel = viewModels.create(backend)
+        viewModel.askSignOut()
+        viewModel.confirmSignOut()
 
         assertEquals(SessionChange.SignedOut, backend.sessions.changes.first())
         assertNull(backend.sessionStore.load())
+    }
+
+    @Test
+    fun secondConfirmDoesNotSignOutAgain() = runViewModelTest { viewModels ->
+        val backend = FakeBackend(testSession())
+        val viewModel = viewModels.create(backend)
+        viewModel.askSignOut()
+
+        viewModel.confirmSignOut()
+        viewModel.confirmSignOut()
+
+        assertEquals(SessionChange.SignedOut, backend.sessions.changes.first())
+        // 用真实时间等：第二次退出如果发生，是在后台线程上
+        val second = withContext(Dispatchers.Default) { withTimeoutOrNull(300) { backend.sessions.changes.first() } }
+        assertNull(second)
     }
 
     @Test

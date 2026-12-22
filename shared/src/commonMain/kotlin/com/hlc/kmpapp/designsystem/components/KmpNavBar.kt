@@ -53,14 +53,19 @@ internal fun KmpNavBar(
         } else {
             Spacer(Modifier.width(KmpSpace.Inline.md))
         }
-        Text(
-            title.orEmpty(),
-            style = KmpTheme.typography.title.lg,
-            color = colors.text.primary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).then(if (title != null) Modifier.semantics { heading() } else Modifier),
-        )
+        if (title != null) {
+            Text(
+                title,
+                style = KmpTheme.typography.title.lg,
+                color = colors.text.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+        } else {
+            // 不放空文字：读屏会停在一个什么都不念的节点上
+            Spacer(Modifier.weight(1f))
+        }
         actions()
     }
 }

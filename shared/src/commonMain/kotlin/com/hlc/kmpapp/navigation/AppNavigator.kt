@@ -21,9 +21,7 @@ internal class AppEntry(val route: AppRoute) : ViewModelStoreOwner {
 }
 
 /**
- * 返回栈，最后一项是当前页，至少有一项。
- *
- * 会话变化在后台线程触发跳转，所以用 StateFlow 的原子更新，不用 Compose 状态。
+ * 返回栈，最后一项是当前页，至少有一项。只在主线程修改：离开的页面要清 ViewModel，而界面正在主线程上用它们。
  */
 internal class AppNavigator(initial: List<AppRoute>) {
     private val entries = MutableStateFlow(initial.map(::AppEntry))

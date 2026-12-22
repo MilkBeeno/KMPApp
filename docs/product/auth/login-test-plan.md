@@ -9,15 +9,15 @@
 | REQ-APP-AUTH-WELCOME/AC3 | ui | 全部 | `AuthNavigationUiTest`：点「Sign In」后显示邮箱登录页 |
 | REQ-APP-AUTH-LOGIN-EMAIL/AC1 | unit | 全部 | `AuthValidationTest`、`EmailLoginViewModelTest`：邮箱边界值与按钮可用状态 |
 | REQ-APP-AUTH-LOGIN-EMAIL/AC1 | ui | 全部 | `EmailLoginScreenUiTest`：无效时按钮禁用，有效时可点 |
-| REQ-APP-AUTH-LOGIN-EMAIL/AC2 | unit | 全部 | `EmailLoginViewModelTest`：成功后写入会话并产生进入首页事件 |
-| REQ-APP-AUTH-LOGIN-EMAIL/AC2 | ui | 全部 | `AuthNavigationUiTest`：登录成功后显示首页且返回栈里没有登录页 |
+| REQ-APP-AUTH-LOGIN-EMAIL/AC2 | unit | 全部 | `EmailLoginViewModelTest`：成功后写入会话并产生进入账号信息页事件 |
+| REQ-APP-AUTH-LOGIN-EMAIL/AC2 | ui | 全部 | `AuthNavigationUiTest`：登录成功后显示账号信息页且返回栈里没有登录页 |
 | REQ-APP-AUTH-LOGIN-EMAIL/AC3 | unit | 全部 | `EmailLoginViewModelTest`：失败时保留输入，提示等于服务端原因 |
 | REQ-APP-AUTH-LOGIN-EMAIL/AC4 | unit | 全部 | `EmailLoginViewModelTest`：网络异常时提示通用失败文案 |
 | REQ-APP-AUTH-LOGIN-EMAIL/AC5 | unit | 全部 | `EmailLoginViewModelTest`：请求未返回时连点两次，假服务端只收到 1 个请求 |
 | REQ-APP-AUTH-LOGIN-EMAIL/AC6 | ui | 全部 | `KmpTextFieldUiTest`：点眼睛图标切换明文与圆点 |
 | REQ-APP-AUTH-LOGIN-EMAIL/AC7 | ui | 全部 | `AuthNavigationUiTest`：三个入口分别到达对应页面 |
 | REQ-APP-AUTH-LOGIN-EMAIL/AC8 | unit | 全部 | `SessionManagerTest`：登录成功但登录状态失败时会话为空，返回失败 |
-| REQ-APP-AUTH-LOGIN-EMAIL/AC9 | ui | 全部 | `AuthNavigationUiTest`：从注册方式页进入后返回，显示欢迎页 |
+| REQ-APP-AUTH-LOGIN-EMAIL/AC9 | ui | 全部 | `AuthNavigationUiTest`：从欢迎页进入后点返回，显示欢迎页；从注册方式页进入的情况在 M4 补 |
 | REQ-APP-AUTH-LOGIN-PHONE/AC1 | unit | 全部 | `PhoneLoginViewModelTest`：存有上次区号 65 时初始区号为 65，不请求地区接口 |
 | REQ-APP-AUTH-LOGIN-PHONE/AC2 | unit | 全部 | `PhoneLoginViewModelTest`：无记录时取接口值；接口失败时为空且按钮禁用 |
 | REQ-APP-AUTH-LOGIN-PHONE/AC3 | unit | 全部 | `PhoneLoginViewModelTest`：成功后会话与区号都已保存 |
@@ -27,8 +27,8 @@
 | REQ-APP-AUTH-AREA-PICKER/AC3 | ui | 全部 | `AreaPickerUiTest`：搜「zzzz」显示空结果文案 |
 | REQ-APP-AUTH-AREA-PICKER/AC4 | ui | 全部 | `AreaPickerUiTest`：点 Singapore 后面板关闭且区号为 65 |
 | REQ-APP-AUTH-AREA-PICKER/AC5 | ui | 全部 | `AreaPickerUiTest`：点索引 S 后 S 组标题可见 |
-| REQ-APP-AUTH-LOGIN-GOOGLE/AC1 | unit | 全部 | `GoogleLoginViewModelTest`：用假授权器返回凭证，登录成功后进入首页 |
-| REQ-APP-AUTH-LOGIN-GOOGLE/AC1 | manual | 全部 | 配置客户端 ID 后，在每一端点 Google 按钮，用测试账号授权；期望：进入首页，不出现完善资料页 |
+| REQ-APP-AUTH-LOGIN-GOOGLE/AC1 | unit | 全部 | `GoogleLoginViewModelTest`：用假授权器返回凭证，登录成功后进入账号信息页 |
+| REQ-APP-AUTH-LOGIN-GOOGLE/AC1 | manual | 全部 | 配置客户端 ID 后，在每一端点 Google 按钮，用测试账号授权；期望：进入账号信息页，不出现完善资料页 |
 | REQ-APP-AUTH-LOGIN-GOOGLE/AC2 | unit | 全部 | `GoogleLoginViewModelTest`：授权器返回取消时没有请求也没有提示 |
 | REQ-APP-AUTH-LOGIN-GOOGLE/AC3 | unit | 全部 | `GoogleLoginViewModelTest`：服务端失败时提示其原因 |
 | REQ-APP-AUTH-LOGIN-GOOGLE/AC4 | ui | 全部 | `EmailLoginScreenUiTest`、`RegisterEntryScreenUiTest`：未配置时没有 Google 按钮和「or」 |
@@ -66,7 +66,7 @@
 | REQ-APP-AUTH-PROFILE-SETUP/AC6 | unit | 全部 | `ProfileSetupViewModelTest`：先上传后更新，会话头像等于上传返回地址 |
 | REQ-APP-AUTH-PROFILE-SETUP/AC6 | manual | 全部 | 在每一端选一张长方形照片，裁剪后点「Continue」，再用同一账号打开 followme；期望：followme 里的头像是裁剪后的正方形图片 |
 | REQ-APP-AUTH-PROFILE-SETUP/AC7 | unit | 全部 | `ProfileSetupViewModelTest`：上传失败时没有更新请求，已选内容保留 |
-| REQ-APP-AUTH-PROFILE-SETUP/AC8 | unit | 全部 | `ProfileSetupViewModelTest`：跳过时没有更新请求并进入首页 |
+| REQ-APP-AUTH-PROFILE-SETUP/AC8 | unit | 全部 | `ProfileSetupViewModelTest`：跳过时没有更新请求并进入账号信息页 |
 | REQ-APP-AUTH-PROFILE-SETUP/AC9 | unit | 全部 | `ProfileSetupViewModelTest`：未改、只改名、只刷新、只选头像四种情况的可点状态 |
 | REQ-APP-AUTH-PROFILE-SETUP/AC10 | unit | 全部 | `ProfileSetupViewModelTest`：两个请求分别失败时内容不变并提示原因 |
 | REQ-APP-AUTH-RESET-PASSWORD/AC1 | ui | 全部 | `ResetPasswordScreenUiTest`：默认邮箱，文案一致 |
@@ -77,7 +77,7 @@
 | REQ-APP-AUTH-RESET-PASSWORD/AC5 | unit | 全部 | `ResetPasswordViewModelTest`：有上次区号用上次的，没有则取接口值 |
 | REQ-APP-AUTH-SESSION/AC1 | unit | 全部 | `SessionStoreTest`：写入后用同一存储重建，状态为已登录 |
 | REQ-APP-AUTH-SESSION/AC1 | platform | Android, Web | `SecureStoreTest`：写入后重新打开仍能读到 |
-| REQ-APP-AUTH-SESSION/AC1 | manual | 全部 | 登录后结束进程（Web 关闭标签页）再打开；期望：直接进入首页。iOS 的钥匙串只靠这一行验证 |
+| REQ-APP-AUTH-SESSION/AC1 | manual | 全部 | 登录后结束进程（Web 关闭标签页）再打开；期望：直接进入账号信息页。iOS 的钥匙串只靠这一行验证 |
 | REQ-APP-AUTH-SESSION/AC2 | unit | 全部 | `SessionManagerTest`：冷启动请求一次登录状态，本地信息等于返回值 |
 | REQ-APP-AUTH-SESSION/AC3 | unit | 全部 | `SessionManagerTest`：请求网络失败时仍为已登录 |
 | REQ-APP-AUTH-SESSION/AC4 | unit | 全部 | `SessionManagerTest`：401、登录失效码、登录状态返回未登录三种情况都清会话并提示 |

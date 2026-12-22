@@ -1,6 +1,6 @@
 ## Context
 
-`App` 用两个 `rememberSaveable` 状态切换首页和设计系统预览页，没有网络、存储和 ViewModel。后端是 followme 现有接口，协议见 `contract/`，不能改。仓库是公开的，密钥、服务器地址不能进仓库。
+动手之前，`App` 用两个 `rememberSaveable` 状态切换首页和设计系统预览页，没有网络、存储和 ViewModel。后端是 followme 现有接口，协议见 `contract/`，不能改。仓库是公开的，密钥、服务器地址不能进仓库。
 
 ## Goals / Non-Goals
 
@@ -36,7 +36,7 @@ shared/src/commonMain/kotlin/com/hlc/kmpapp/
 
 ### 导航
 
-自写 `AppNavigator`：一个 `AppRoute` 列表当返回栈，支持前进、返回、清栈后进入。不用导航库，因为流程需要的只是「登录成功后清栈」「设置密码返回时跳过验证码页」这类栈操作，自写更容易单测。栈保存时只存路由名和非敏感参数；注册凭证放在 ViewModel 里，进程被杀后回到邮箱注册页重新验证。Web 端把返回栈和浏览器历史同步。
+自写 `AppNavigator`：一个 `AppRoute` 列表当返回栈，支持前进、返回、清栈后进入。不用导航库，因为流程需要的只是「登录成功后清栈」「设置密码返回时跳过验证码页」这类栈操作，自写更容易单测。栈保存时只存路由名和非敏感参数；注册凭证放在 ViewModel 里，进程被杀后回到邮箱注册页重新验证。Web 端在应用内能返回时往浏览器历史里垫一条记录，浏览器后退等于返回上一页；不支持浏览器的前进。
 
 ### 网络
 
@@ -57,7 +57,7 @@ Gradle 任务从 `local.properties`（已被 git 忽略）或环境变量读取�
 ### 会话
 
 - `SessionStore` 存 token 与资料；`SessionManager` 是唯一能改会话的地方，对外给 `StateFlow<SessionState>` 和带原因的变更事件。
-- 去向由原因决定，不由「有没有会话」决定：登录进首页，注册进完善资料，注销进完成页，退出、改密码、重设密码、失效进欢迎页。
+- 去向由原因决定，不由「有没有会话」决定：登录进账号信息页，注册进完善资料，注销进完成页，退出、改密码、重设密码、失效进欢迎页。
 - 存储：token 在 iOS 放钥匙串；Android 放应用私有 SharedPreferences 并从备份规则里排除（与 followme 的存法一致，多了排除备份）；Web 放 localStorage。
 - iOS 钥匙串在卸载后仍保留：首次启动标记放在 NSUserDefaults，标记不存在时先清钥匙串，避免重装后自动登录旧账号。
 - 续期：已登录时响应头带来的新 token 在本次启动内 2 小时最多换一次，计时只放内存；登录、注册响应和登录状态响应体的 token 立即生效。
@@ -85,9 +85,16 @@ Gradle 任务从 `local.properties`（已被 git 忽略）或环境变量读取�
 
 新增 `KmpTextField`、`KmpCodeField`、`KmpNavBar`、`KmpBottomSheet`、`KmpDialog`、`KmpToast`、`KmpLoadingOverlay`、`KmpTextButton`，全部只用现有 token，并在预览页展示各种状态。按设计规范，「Sign in」「Continue」这类主操作用 `Primary` 意图，不用 `Brand`。图标用矢量资源自绘或取自 Material 图标；Google 标识按 Google 的品牌规范使用官方配色。
 
-### 登录门槛开关
+### 范围变更（2026-12-22）
 
-构建配置里按端设一个「必须登录」开关。关闭时冷启动仍进首页，点账号入口才进欢迎页；打开后按 PRD 执行。Android 和 iOS 在 M5 结束时打开（那时登录、注册、找回密码都齐了），Web 在 M8 打开。这样中途合并的每个里程碑都不会把人挡在应用外。`App` 接收可替换的 `AppContainer`，现有首页测试注入已登录会话，不受开关影响。
+原方案有一个按端的「必须登录」开关：关闭时冷启动进演示首页，点账号入口才进欢迎页。M3 期间 `remove-counter-welcome-entry` 删除了演示首页，这个开关随之取消：
+
+- 没登录时冷启动进欢迎页，已登录时进账号信息页；登录成功后也进账号信息页。
+- 影响的里程碑：M3 不再有首页账号入口；M5 的「打开登录门槛」（5.4）和 M8 的「打开 Web 的登录门槛」（8.1）不再需要。
+- 没有配置接口的构建（包括 CI 产物）只能停在欢迎页，登录会提示「Request failed, please try again」。原方案「中途合并的里程碑不把人挡在应用外」不再成立，这是接受的结果：应用里已经没有不用登录的内容。
+- Web 端在后端放行跨域（`Q-WEB-ACCESS`）之前，只有本地开发代理下能登录，线上打开会停在欢迎页。
+
+`App` 接收可替换的 `AppContainer`，测试用它注入假服务端和已登录会话。
 
 ## Risks / Trade-offs
 
@@ -102,7 +109,7 @@ Gradle 任务从 `local.properties`（已被 git 忽略）或环境变量读取�
 
 ## Migration Plan
 
-按 `tasks.md` 的里程碑逐个 PR 合并。登录门槛由开关控制，回滚时关掉开关即可恢复成不用登录的首页。没有存量数据迁移。
+按 `tasks.md` 的里程碑逐个 PR 合并。没有存量数据迁移。
 
 ## Open Questions
 
