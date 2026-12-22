@@ -32,6 +32,20 @@ JDK 17、Android SDK 35、IntelliJ IDEA 或 Android Studio。项目自带 Gradle
 sdk.dir=/your/path/to/Android/sdk
 ```
 
+### 接口配置
+
+登录等功能要访问后端，在 `local.properties` 里加下面几项，值向项目负责人要。**不要写进仓库里的任何文件。**
+
+| 配置项 | 环境变量 | 说明 |
+| --- | --- | --- |
+| `kmpapp.api.baseUrl` | `KMPAPP_API_BASE_URL` | 服务器地址，`https://` 开头 |
+| `kmpapp.api.environment` | `KMPAPP_API_ENVIRONMENT` | 测试环境填 `beta`，生产环境留空 |
+| `kmpapp.password.key` | `KMPAPP_PASSWORD_KEY` | 密码加密的密钥，8 字节 |
+| `kmpapp.password.iv` | `KMPAPP_PASSWORD_IV` | 密码加密的 IV，8 字节 |
+| `kmpapp.code.key` | `KMPAPP_CODE_KEY` | 发送验证码加密的密钥，8 字节 |
+
+两处都有时以 `local.properties` 为准。不配置也能编译和跑测试，只是请求都按网络失败处理。这些值会编译进应用，能被提取出来，不能当作机密依赖。
+
 ## 运行和构建
 
 ```bash

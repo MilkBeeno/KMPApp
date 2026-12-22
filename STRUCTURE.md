@@ -35,7 +35,7 @@ KMPApp/
 | 目录 | 作用 |
 | --- | --- |
 | `src/commonMain/` | 三端共用的代码和资源 |
-| `src/androidMain/`、`src/iosMain/`、`src/wasmJsMain/` | 各平台的实现（`expect` / `actual`）：平台名称、系统返回键处理；iOS 另有给 SwiftUI 用的 `MainViewController` |
+| `src/androidMain/`、`src/iosMain/`、`src/wasmJsMain/` | 各平台的实现（`expect` / `actual`）：平台名称、系统返回键处理、本地存储、网络引擎；iOS 另有给 SwiftUI 用的 `MainViewController` |
 | `src/commonTest/` | 三端都跑的单元测试和界面测试（Compose UI 测试） |
 | `src/androidUnitTest/`、`src/iosTest/`、`src/wasmJsTest/` | 各平台的测试支撑（界面测试基类的平台实现）和只在该平台成立的测试 |
 | `karma.config.d/` | 浏览器测试的补充配置：让测试能取到字符串资源，并放宽单个测试的超时 |
@@ -45,8 +45,10 @@ KMPApp/
 | 目录 | 作用 |
 | --- | --- |
 | `composeResources/values/` | 界面文案 `strings.xml`，文案不允许写死在代码里 |
-| `kotlin/com/hlc/kmpapp/` | 应用入口 `App.kt`，以及平台接口的声明 |
+| `kotlin/com/hlc/kmpapp/` | 应用入口 `App.kt`、依赖组装 `AppContainer.kt`，以及平台接口的声明 |
 | `…/ui/` | 页面：首页 `HomeScreen`、应用主题包装 `AppTheme` |
+| `…/core/` | 与业务无关的底层：`config` 构建配置、`crypto` 请求加密、`network` 接口请求与人机验证重试、`storage` 本地存储 |
+| `…/auth/` | 登录注册模块。`data/` 是接口、会话保存与会话管理 |
 | `…/counter/` | 计数器模块：计数规则 `Counter`、测试用的元素标识 `CounterTestTags` |
 | `…/designsystem/foundation/` | 设计 token：颜色、间距、字体、阴影。由 `tools/design-tokens` 生成，是这些数值的唯一来源 |
 | `…/designsystem/theme/` | 主题 `KmpTheme` 和阴影修饰符 |
@@ -54,11 +56,11 @@ KMPApp/
 | `…/designsystem/icons/` | `KmpIcons`：应用用到的全部图标 |
 | `…/designsystem/gallery/` | 设计系统展示页，从首页的「Design system」进入 |
 
-`src/commonTest/` 里的 `testing/` 放测试辅助代码：`@Verifies` 注解用来把测试绑到 PRD 的验收编号上，`UiTestBase` 是界面测试的基类。
+`src/commonTest/` 里的 `testing/` 放测试辅助代码：`@Verifies` 注解用来把测试绑到 PRD 的验收编号上，`UiTestBase` 是界面测试的基类，`FakeBackend` 是接口测试用的假服务端。
 
 ### `androidApp/`
 
-Android 入口。`src/main/` 里只有 `MainActivity`（调用共享的 `App()`）、`AndroidManifest.xml` 和 `res/` 下的应用图标与应用名。
+Android 入口。`src/main/` 里只有 `MainActivity`（调用共享的 `App()`）、`AndroidManifest.xml` 和 `res/` 下的应用图标、应用名与备份规则。
 
 ### `iosApp/`
 

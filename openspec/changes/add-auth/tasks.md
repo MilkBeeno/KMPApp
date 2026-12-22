@@ -18,12 +18,12 @@
 
 ## 2. M2 网络、加密与会话（依赖 M1）
 
-- [ ] 2.1 `AppConfig` 生成任务，README 写明本地要配哪些项；没有配置时能编译。
-- [ ] 2.2 `Des` 与两个加密器，标准向量测试与 JVM 对比测试。
-- [ ] 2.3 `KeyValueStore`、`SecureStore` 三端实现与 `KeyValueStoreTest`；Android 备份排除规则；iOS 重装清理。
-- [ ] 2.4 `ApiClient`、`ApiResult`、请求头、外壳解析，MockEngine 测试。
-- [ ] 2.5 `SessionStore`、`SessionManager`：续期、并发失效、冷启动同步，覆盖 REQ-APP-AUTH-SESSION 的 unit 行。
-- [ ] 2.6 人机验证重试逻辑（先接一个直接返回关闭的宿主），覆盖 REQ-APP-AUTH-CAPTCHA 的 unit 行。
+- [x] 2.1 `AppConfig` 生成任务，README 写明本地要配哪些项；没有配置时能编译。
+- [x] 2.2 `Des` 与两个加密器，标准向量测试与 JVM 对比测试。
+- [x] 2.3 `KeyValueStore`、`SecureStore` 三端实现与 `KeyValueStoreTest`；Android 备份排除规则；iOS 重装清理。
+- [x] 2.4 `ApiClient`、`ApiResult`、请求头、外壳解析，MockEngine 测试。
+- [x] 2.5 `SessionStore`、`SessionManager`：续期、并发失效、冷启动同步，覆盖 REQ-APP-AUTH-SESSION 的 unit 行。
+- [x] 2.6 人机验证重试逻辑（先接一个直接返回关闭的宿主），覆盖 REQ-APP-AUTH-CAPTCHA 的 unit 行。
 - [ ] 2.7 用测试环境与测试账号对契约里的接口做一次冒烟，差异改回契约。
 
 ## 3. M3 欢迎页、邮箱登录与退出（依赖 M2，P0）

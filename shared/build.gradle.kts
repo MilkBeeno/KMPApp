@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.compose.ExperimentalComposeLibrary
@@ -9,6 +10,62 @@ plugins {
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.detekt)
+}
+
+/**
+ * 把本机配置生成为 Kotlin 常量，输出在 build/ 下，不进仓库。
+ *
+ * 每一项先读 local.properties，再读环境变量；都没有时生成空字符串，应用照常编译，只是请求会直接失败。
+ * 编译产物会带上这些值，并进入本机的 Gradle 构建缓存；所以不要给 CI 配真实值，也不要接远端构建缓存。
+ */
+abstract class GenerateAppConfig : DefaultTask() {
+    @get:Input
+    abstract val values: MapProperty<String, String>
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val baseUrl = values.get().getValue("API_BASE_URL")
+        require(baseUrl.isEmpty() || baseUrl.startsWith("https://") || baseUrl.startsWith("http://localhost")) {
+            "kmpapp.api.baseUrl 必须以 https:// 开头"
+        }
+        listOf("PASSWORD_KEY", "PASSWORD_IV", "CODE_REQUEST_KEY").forEach { name ->
+            val size = values.get().getValue(name).toByteArray().size
+            require(size == 0 || size == 8) { "$name 必须是 8 字节，见 README 的「接口配置」" }
+        }
+        val constants = values.get().toSortedMap().entries.joinToString("\n") { (name, value) ->
+            val escaped = value.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$")
+            "    const val $name: String = \"$escaped\""
+        }
+        outputDir.file("com/hlc/kmpapp/core/config/GeneratedAppConfig.kt").get().asFile.apply {
+            parentFile.mkdirs()
+            writeText("package com.hlc.kmpapp.core.config\n\ninternal object GeneratedAppConfig {\n$constants\n}\n")
+        }
+    }
+}
+
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use(::load)
+}
+
+fun localConfig(property: String, environment: String): String =
+    localProperties.getProperty(property) ?: providers.environmentVariable(environment).orNull.orEmpty()
+
+val generateAppConfig = tasks.register<GenerateAppConfig>("generateAppConfig") {
+    values.putAll(
+        mapOf(
+            "APP_VERSION" to libs.versions.app.version.get(),
+            "API_BASE_URL" to localConfig("kmpapp.api.baseUrl", "KMPAPP_API_BASE_URL"),
+            "API_ENVIRONMENT" to localConfig("kmpapp.api.environment", "KMPAPP_API_ENVIRONMENT"),
+            "PASSWORD_KEY" to localConfig("kmpapp.password.key", "KMPAPP_PASSWORD_KEY"),
+            "PASSWORD_IV" to localConfig("kmpapp.password.iv", "KMPAPP_PASSWORD_IV"),
+            "CODE_REQUEST_KEY" to localConfig("kmpapp.code.key", "KMPAPP_CODE_KEY"),
+        ),
+    )
+    outputDir.set(layout.buildDirectory.dir("generated/appConfig/kotlin"))
 }
 
 kotlin {
@@ -51,6 +108,9 @@ kotlin {
     }
     jvmToolchain(libs.versions.jvm.get().toInt())
     sourceSets {
+        commonMain {
+            kotlin.srcDir(generateAppConfig)
+        }
         commonMain.dependencies {
             api(compose.runtime)
             implementation(compose.foundation)
