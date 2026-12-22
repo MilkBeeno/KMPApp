@@ -1,0 +1,51 @@
+#!/bin/sh
+# 提交前检查：只跑与本次暂存改动相关的快速检查。
+# 安装：./gradlew installGitHooks（等同 git config core.hooksPath .githooks）。
+# 紧急跳过：git commit --no-verify（CI 仍会检查）。
+# 注意：检查读的是工作区文件，未暂存的改动也会参与检查。
+set -eu
+
+cd "$(git rev-parse --show-toplevel)"
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -n "$staged" ] || exit 0
+
+has() { printf '%s\n' "$staged" | grep -Eq "$1"; }
+step() { printf '\n==> %s\n' "$1"; }
+
+step "git diff --cached --check"
+git diff --cached --check
+
+if has '^(docs/product/|openspec/|tools/spec-check/|[^/]+/src/[^/]*Test/)'; then
+  step "PRD 与追溯检查"
+  python3 tools/spec-check/prd_lint.py
+  python3 tools/spec-check/trace_check.py
+fi
+
+if has '^tools/spec-check/'; then
+  step "检查脚本自身的测试"
+  python3 -m unittest discover -s tools/spec-check/tests
+fi
+
+if has '^openspec/'; then
+  step "OpenSpec 校验"
+  if command -v openspec >/dev/null 2>&1; then
+    openspec validate --all --strict --no-interactive
+  else
+    echo "未安装 openspec，跳过（npm i -g @fission-ai/openspec@1.3.0）；CI 会校验。"
+  fi
+fi
+
+gradle_tasks=""
+if has '^(shared/src/|config/detekt/)'; then
+  gradle_tasks="$gradle_tasks :shared:detekt"
+fi
+if has '^detekt-rules/'; then
+  gradle_tasks="$gradle_tasks :detekt-rules:test :shared:detekt"
+fi
+if [ -n "$gradle_tasks" ]; then
+  step "detekt:$gradle_tasks"
+  # shellcheck disable=SC2086
+  ./gradlew $gradle_tasks --console=plain -q
+fi
+
+printf '\npre-commit 检查通过\n'

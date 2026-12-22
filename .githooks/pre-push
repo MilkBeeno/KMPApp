@@ -1,0 +1,15 @@
+#!/bin/sh
+# 推送前检查：跑一遍较慢但覆盖面大的检查。
+# 安装：./gradlew installGitHooks。紧急跳过：git push --no-verify（CI 仍会检查）。
+set -eu
+
+cd "$(git rev-parse --show-toplevel)"
+
+printf '\n==> PRD 与追溯检查\n'
+python3 tools/spec-check/prd_lint.py
+python3 tools/spec-check/trace_check.py
+
+printf '\n==> 设计规则与共享单测\n'
+./gradlew :detekt-rules:test :shared:detekt :shared:testDebugUnitTest --console=plain -q
+
+printf '\npre-push 检查通过\n'

@@ -4,11 +4,14 @@
 
 ## 项目结构
 
+每个目录的作用见 [STRUCTURE.md](STRUCTURE.md)，这里只列模块。
+
 - `shared`：公共界面、业务代码、平台接口和共享测试。
 - `androidApp`：Android 入口，最低 Android 7.0 / API 24。
 - `iosApp`：SwiftUI 宿主，支持 Apple Silicon 模拟器和 ARM64 真机，最低 iOS 15.3。
 - `webApp`：Kotlin/Wasm 浏览器入口，通过 ComposeViewport 加载共享 UI。
-- `detekt-rules`：自定义 detekt 规则，禁止界面代码绕过设计 token：颜色、dp、sp、圆角、透明度、动画时长、缓动、文字样式、阴影，直接读取 `MaterialTheme`，以及写死界面文案。
+- `detekt-rules`：自定义 detekt 规则，禁止界面代码绕过设计 token：颜色、dp、sp、圆角、透明度、动画时长、缓动、文字样式、阴影，直接读取 `MaterialTheme`，以及写死界面文案；另检查 testTag 命名。
+- `tools/spec-check`：PRD 形式检查与需求追溯检查脚本（Python 3，只用标准库）。
 - `gradle/libs.versions.toml`：统一依赖版本管理。
 
 共享 UI 的状态保留在 `App` 入口，`ui/HomeScreen` 只接收状态和事件回调，便于预览和复用。
@@ -40,6 +43,8 @@ sdk.dir=/your/path/to/Android/sdk
 ./gradlew :shared:detekt
 ./gradlew :androidApp:assembleDebug
 ./gradlew :webApp:wasmJsBrowserDistribution
+python3 tools/spec-check/prd_lint.py
+python3 tools/spec-check/trace_check.py
 ```
 
 Android APK 位于 `androidApp/build/outputs/apk/debug/androidApp-debug.apk`。连接设备或启动模拟器后：
@@ -84,9 +89,15 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
 
 ## 持续集成
 
-GitHub Actions 在 push / pull request 时运行设计规则检查、共享 Android 单测和 Web 浏览器测试，构建 Android APK 与 Web 静态产物。手动触发工作流会同时在 macOS 上编译 iOS 模拟器框架和完整 SwiftUI 宿主。成功后可在 Actions 的 Artifacts 中下载 Android APK、Web 静态文件，以及手动构建生成的 ARM64 iOS 模拟器应用压缩包。发布签名、商店上架和 Web 部署不包含在初始化中。
+GitHub Actions 在 push / pull request 时运行需求检查（PRD 形式、需求追溯、OpenSpec 校验）、设计规则检查、共享 Android 单测和 Web 浏览器测试，构建 Android APK 与 Web 静态产物。手动触发工作流会同时在 macOS 上编译 iOS 模拟器框架和完整 SwiftUI 宿主。成功后可在 Actions 的 Artifacts 中下载 Android APK、Web 静态文件，以及手动构建生成的 ARM64 iOS 模拟器应用压缩包。发布签名、商店上架和 Web 部署不包含在初始化中。
 
 平台信息和平台无关业务测试放在 `shared/src/commonTest`，由各平台测试任务执行。应用不再包含 JVM 桌面 target；`detekt-rules` 仍使用 JVM 运行构建检查。
+
+## 协作流程
+
+需求按「PRD → OpenSpec change → 实现与测试 → Draft PR」推进：PRD 放在 `docs/product/`，规则与 AI skill 在 `spec/`。流程、文件落点和完成标准见 [spec/workflow.md](spec/workflow.md)。
+
+克隆后执行一次 `./gradlew installGitHooks`，启用提交前和推送前检查（见 spec/workflow.md 的「门禁」一节）。
 
 ## 来源
 

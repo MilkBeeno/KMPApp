@@ -4,6 +4,7 @@
     <string name="home_platform">Running on %1$s</string>
     <string name="home_ready">Shared UI is ready</string>
     <string name="home_click_count">Clicked %1$d times</string>
+    <string name="home_reset">Reset</string>
     <string name="application_id">com.hlc.kmpapp</string>
 
     <string name="design_system_entry">Design system</string>

@@ -22,6 +22,7 @@ class KmpDesignRuleSetProvider : RuleSetProvider {
             RawShadow(config),
             MaterialThemeAccess(config),
             HardcodedUiText(config),
+            TestTagNaming(config),
         ),
     )
 }

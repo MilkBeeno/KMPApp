@@ -1,0 +1,124 @@
+# 从需求到代码：KMPApp 工作流程
+
+本文说明一个需求在 KMPApp 里怎么从 PRD 走到合并进 `main` 的代码：每一步的产物放在哪、谁读什么、怎么验证、什么算完成。流程改编自 cellor-core，去掉了 TypeScript 专用的部分（Prism 契约层、bun 脚本、jest），换成 Kotlin Multiplatform 的对应做法。
+
+## 全链路
+
+```mermaid
+flowchart LR
+  PRD["PRD<br/>docs/product/{module}/"]
+  SPEC["OpenSpec change<br/>openspec/changes/{id}/"]
+  CODE["实现<br/>shared/src/commonMain/"]
+  PLAN["测试计划<br/>docs/product/{module}/"]
+  TEST["测试<br/>shared/src/commonTest/"]
+  PR["Draft PR → main"]
+  PRD -->|REQ-ID| SPEC -->|tasks.md 里程碑| CODE --> TEST --> PR
+  PRD -->|"REQ-ID/ACn"| PLAN -->|"@Verifies"| TEST
+  PR -. 全部里程碑合并后 .-> ARCHIVE["openspec archive<br/>并入 openspec/specs/"]
+```
+
+一条需求靠 **REQ-ID**（如 `REQ-APP-COUNTER-INCREMENT`）串起各层：PRD 里定义，spec Requirement 里承接。每条验收再细到 **`REQ-ID/AC<n>`**：测试计划给它选测试层，测试代码用 `@Verifies` 引用它。`tools/spec-check/` 下的两个脚本核对这条链。
+
+## 文件放在哪
+
+| 产物 | 位置 | 谁写 | 规则 |
+| --- | --- | --- | --- |
+| PRD | `docs/product/<module>/<feature>-prd.md` | 产品 / AI 协助 | [`kmp-prd`](skills/kmp-prd/SKILL.md) |
+| 模块总纲 | `docs/product/<module>/prd.md` | 产品 | 同上 |
+| 测试计划 | `docs/product/<module>/<feature>-test-plan.md` | 开发 / 测试 | [`kmp-test`](skills/kmp-test/SKILL.md) |
+| 设计方案与任务 | `openspec/changes/<change-id>/`（proposal、design、specs、tasks） | 开发 | [`kmp-delivery`](skills/kmp-delivery/SKILL.md) 第 ② 步 |
+| 已生效的规格 | `openspec/specs/<capability>/spec.md` | `openspec archive` 生成 | 不手改 |
+| 共享界面与业务 | `shared/src/commonMain/kotlin/com/hlc/kmpapp/` | 开发 | [设计规范](../docs/design-system/README.md)、detekt 规则 |
+| 平台实现 | `shared/src/{androidMain,iosMain,wasmJsMain}/` | 开发 | `expect`/`actual` |
+| 界面文案 | `shared/src/commonMain/composeResources/values/strings.xml` | 开发 | 文案字面量以 PRD 为准 |
+| 测试 | `shared/src/commonTest/kotlin/`（三端共享）；平台专属放 `androidUnitTest` / `iosTest` / `wasmJsTest` | 开发 | [`kmp-test`](skills/kmp-test/SKILL.md) |
+| testTag | 界面代码旁的 `<Screen>TestTags` 对象 | 开发 | `<module>.<screen>.<element>`，detekt `TestTagNaming` |
+| 检查脚本 | `tools/spec-check/` | — | `prd_lint.py`、`trace_check.py` |
+| 各端入口 | `androidApp/`、`iosApp/`、`webApp/` | 开发 | 只做宿主，不放业务 |
+
+## 生命周期
+
+| 阶段 | 做什么 | 先读 | 产物 | 通过条件 |
+| --- | --- | --- | --- | --- |
+| ① 冻结范围 | 问清需求，定范围和非目标 | `kmp-prd` 反向提问 8 问 | 一句话范围 + 非目标 | 需求方确认 |
+| ② 写文档 | 建分支，写 PRD、测试计划和 OpenSpec change | `kmp-prd`、`kmp-test`、`kmp-delivery` ② | PRD；测试计划；change 四件套 | `prd_lint.py` 与 `trace_check.py` 无 error；PRD 自检全过；`openspec validate --strict` 通过 |
+| ③ 评审 | 评审 PRD、测试计划与 change | `kmp-delivery` 改-评循环 | 收敛后的文档 | 阻断清零 + 一轮精简复审 |
+| ④ 分阶段开发 | 按里程碑写代码和测试，PRD 状态改为「开发中」 | 设计规范、`kmp-test` | 代码与测试 | 下文「什么算完成」全过 |
+| ⑤ 提 PR、归档 | 提 Draft PR，勾 tasks.md 本阶段；全部合并后 PRD 状态改为「已发布」并 `openspec archive -y` | `kmp-delivery` ⑤、`checklist.md` | PR；`openspec/specs/` 更新 | CI 绿；描述含 REQ 覆盖表 |
+
+阶段编号与 [`kmp-delivery`](skills/kmp-delivery/SKILL.md) 一致。
+
+## AI 读取顺序
+
+按任务类型先读什么，写在根目录 [`AGENTS.md`](../AGENTS.md) 的「需求到代码的流程」一节。Claude Code 还会通过 `.claude/skills/` 下的符号链接自动发现 `kmp-prd`、`kmp-test` 和 `kmp-delivery`。
+
+## 测试
+
+做法见 [`kmp-test`](skills/kmp-test/SKILL.md)，要点：
+
+- 每条验收在测试计划里选一层：`unit`（逻辑，`commonTest`）、`ui`（Compose UI 测试，`wasmJsTest`）、`platform`（平台源集）、`manual`（写步骤人工走）。
+- 自动化测试用 `@Verifies("REQ-…/AC<n>")` 绑定验收；测试函数名只描述行为。
+- P0 验收做变异验证：临时改坏实现，确认测试变红。
+- `ui` 层只在 Web 上跑（`shared/src/wasmJsTest/`）；Android 与 iOS 的界面测试还没配，这两端特有的行为（如 Android 旋转）走 `manual`。
+
+## 检查脚本
+
+```bash
+python3 tools/spec-check/prd_lint.py                     # PRD 形式检查，规则见 kmp-prd「机器检查」
+python3 tools/spec-check/trace_check.py                  # 追溯检查，规则见 kmp-test「追溯检查规则」
+python3 -m unittest discover -s tools/spec-check/tests   # 脚本自身的测试
+```
+
+`trace_check.py` 的严格程度跟 PRD 状态走：「开发中」时覆盖缺口只报 warning，「已发布」时报 error。
+
+## 什么算完成
+
+一个里程碑满足以下全部条件才算完成：
+
+- [ ] 本里程碑涉及的每条验收都在测试计划里，自动化的有 `@Verifies` 测试，manual 的已实际走过
+- [ ] `python3 tools/spec-check/prd_lint.py` 与 `python3 tools/spec-check/trace_check.py` 无 error
+- [ ] P0 验收做过变异验证
+- [ ] `./gradlew :detekt-rules:test :shared:detekt` 通过
+- [ ] `./gradlew :shared:testDebugUnitTest :shared:wasmJsBrowserTest` 通过
+- [ ] `./gradlew :androidApp:assembleDebug :webApp:wasmJsBrowserDistribution` 通过；改了 iOS 相关代码时 `:shared:compileKotlinIosSimulatorArm64` 通过
+- [ ] `openspec validate <change-id> --strict` 通过，`git diff --check` 无输出
+- [ ] 界面改动已在至少一端的真机或模拟器上按验收走过
+- [ ] 对照验收逐条评审到 0 阻断、0 重要
+- [ ] tasks.md 只勾了本里程碑
+- [ ] Draft PR 已建，描述含 REQ 覆盖表与验证结果，CI 通过
+
+整个需求在全部里程碑合并、change 归档后算完成。
+
+## 门禁
+
+| 层 | 内容 | 何时触发 |
+| --- | --- | --- |
+| L1 规范自动加载 | `AGENTS.md` 读取顺序 | AI 每次开工 |
+| L2 skill | `kmp-prd`、`kmp-test`、`kmp-delivery` | 按任务类型 |
+| L3 git 钩子 | `.githooks/pre-commit`、`.githooks/pre-push` | 提交、推送时 |
+| L4 CI | `.github/workflows/build.yml` 的 `spec-check` 与 `android-web` 两个 job | push、pull request |
+
+### git 钩子
+
+每个克隆执行一次 `./gradlew installGitHooks`（即 `git config core.hooksPath .githooks`）。
+
+**pre-commit** 只跑与暂存改动相关的快速检查：
+
+| 暂存了什么 | 跑什么 |
+| --- | --- |
+| 任何文件 | `git diff --cached --check` |
+| `docs/product/`、`openspec/`、`tools/spec-check/`、测试源集 | `prd_lint.py`、`trace_check.py` |
+| `tools/spec-check/` | 脚本自身的单元测试 |
+| `openspec/` | `openspec validate --all --strict`（本机没装 openspec 时跳过，CI 会查） |
+| `shared/src/`、`config/detekt/` | `:shared:detekt` |
+| `detekt-rules/` | `:detekt-rules:test :shared:detekt` |
+
+**pre-push** 跑 `prd_lint.py`、`trace_check.py` 和 `:detekt-rules:test :shared:detekt :shared:testDebugUnitTest`。
+
+钩子读的是工作区文件，未暂存的改动也会参与检查。紧急情况可以用 `--no-verify` 跳过，CI 仍会拦住。
+
+### CI
+
+- `spec-check`：脚本自身的单元测试、`prd_lint.py`、`trace_check.py`、`openspec validate --all --strict`（固定 `@fission-ai/openspec@1.3.0`）。
+- `android-web`：detekt 规则测试与设计规则检查、Android 单测、Web 浏览器测试、Android 与 Web 构建。
+- `ios-app`：只在手动触发时编译 iOS。
