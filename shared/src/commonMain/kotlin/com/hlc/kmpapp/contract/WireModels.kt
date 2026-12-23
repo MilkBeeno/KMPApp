@@ -20,21 +20,21 @@ internal class PasswordLoginInput(
 /** 验证码用途对应请求 a 字段，与原契约 wire value 相同。 */
 @Serializable
 internal enum class VerifyPurpose {
-    @SerialName("register") Register,
-    @SerialName("reset") ResetPassword,
-    @SerialName("verify") VerifyIdentity,
-    @SerialName("tobind") BindContact,
-    @SerialName("update") ChangeContact,
+    @WireType("Register") @SerialName("register") Register,
+    @WireType("Reset password") @SerialName("reset") ResetPassword,
+    @WireType("Verify identity") @SerialName("verify") VerifyIdentity,
+    @WireType("Bind contact") @SerialName("tobind") BindContact,
+    @WireType("Change contact") @SerialName("update") ChangeContact,
 }
 
 @Serializable
-internal enum class CodeChannel { @SerialName("text") Text, @SerialName("voice") Voice }
+internal enum class CodeChannel { @WireType("Text message or email") @SerialName("text") Text, @WireType("Voice call") @SerialName("voice") Voice }
 
 @Serializable
 internal enum class CodeSource {
-    @SerialName("androidapp") Android,
-    @SerialName("iosapp") Ios,
-    @SerialName("main") Web;
+    @WireType("Android app") @SerialName("androidapp") Android,
+    @WireType("iOS app") @SerialName("iosapp") Ios,
+    @WireType("Main site") @SerialName("main") Web;
 
     companion object {
         fun fromWire(value: String): CodeSource = kotlinx.serialization.json.Json.decodeFromJsonElement(
@@ -44,13 +44,13 @@ internal enum class CodeSource {
 }
 
 @Serializable
-internal enum class ThirdPlatform { @SerialName("google") Google }
+internal enum class ThirdPlatform { @WireType("Google") @SerialName("google") Google }
 
 @Serializable
-internal enum class PasswordAccountType { @SerialName("email") Email, @SerialName("mobile") Mobile }
+internal enum class PasswordAccountType { @WireType("Email") @SerialName("email") Email, @WireType("Mobile") @SerialName("mobile") Mobile }
 
 @Serializable
-internal enum class ContactType { @SerialName("Email") Email, @SerialName("Mobile") Phone }
+internal enum class ContactType { @WireType("Email") @SerialName("Email") Email, @WireType("Phone") @SerialName("Mobile") Phone }
 
 @Serializable
 internal class GoogleLoginInput(@WireField(displayName = "Google token", description = "Google 授权返回的 ID token") val token: String, @WireField(displayName = "Nickname") val nickName: String, @WireField(displayName = "Third-party platform", required = true) val platform: ThirdPlatform = ThirdPlatform.Google)
