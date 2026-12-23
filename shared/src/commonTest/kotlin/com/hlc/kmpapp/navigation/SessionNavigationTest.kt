@@ -59,7 +59,7 @@ class SessionNavigationTest {
     }
 
     @Test
-    @Verifies("REQ-APP-STARTUP-GALLERY/AC3", "REQ-APP-STARTUP-CLEAN/AC3")
+    @Verifies("REQ-APP-STARTUP-CLEAN/AC3")
     fun restoreAllowsGuestGalleryButRejectsTheRemovedHomeAndWrongSession() {
         assertEquals(listOf(AppRoute.Account), navigation.restore(listOf("Account"), isSignedIn = true))
         assertEquals(listOf(AppRoute.Welcome, AppRoute.DesignSystem), navigation.restore(listOf("Welcome", "DesignSystem"), false))

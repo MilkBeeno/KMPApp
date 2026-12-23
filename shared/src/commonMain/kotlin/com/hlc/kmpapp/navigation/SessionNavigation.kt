@@ -37,6 +37,8 @@ internal class SessionNavigation {
         // 修改密码页可以去找回密码，所以已登录时找回密码页也在允许之列
         val SIGNED_IN = setOf(
             AppRoute.Account, AppRoute.ProfileSetup, AppRoute.ChangePassword, AppRoute.ResetPassword, AppRoute.DeleteAccount,
+            // 开发工具页在哪种状态下都能打开，设计系统预览可以从它进去
+            AppRoute.DevTools, AppRoute.DesignSystem,
         )
 
         /** 这些页面要用的内容（验证凭证、换绑进度）只在内存里，恢复到它们前面一页为止。 */
@@ -44,6 +46,7 @@ internal class SessionNavigation {
             setOf(AppRoute.SetPassword, AppRoute.VerifyIdentity, AppRoute.ContactInput, AppRoute.ContactCode)
         val GUEST = setOf(
             AppRoute.Welcome, AppRoute.EmailLogin, AppRoute.PhoneLogin, AppRoute.ResetPassword, AppRoute.DesignSystem,
+            AppRoute.DevTools,
             AppRoute.RegisterEntry, AppRoute.EmailRegister,
         )
     }

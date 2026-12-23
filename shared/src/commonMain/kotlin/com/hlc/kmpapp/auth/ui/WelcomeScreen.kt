@@ -18,7 +18,6 @@ import androidx.compose.ui.semantics.semantics
 import com.hlc.kmpapp.designsystem.components.ActionButton
 import com.hlc.kmpapp.designsystem.components.ActionButtonIntent
 import com.hlc.kmpapp.designsystem.components.ActionButtonSize
-import com.hlc.kmpapp.designsystem.components.KmpTextButton
 import com.hlc.kmpapp.designsystem.foundation.KmpSize
 import com.hlc.kmpapp.designsystem.foundation.KmpSpace
 import com.hlc.kmpapp.designsystem.icons.KmpIcons
@@ -30,7 +29,6 @@ import com.hlc.kmpapp.resources.welcome_feature_traders
 import com.hlc.kmpapp.resources.welcome_get_started
 import com.hlc.kmpapp.resources.welcome_sign_in
 import com.hlc.kmpapp.resources.welcome_subtitle
-import com.hlc.kmpapp.resources.design_system_entry
 import com.hlc.kmpapp.resources.welcome_title
 import com.hlc.kmpapp.ui.AppTheme
 import com.hlc.kmpapp.ui.FormPage
@@ -41,7 +39,6 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
  * 没登录的用户在这里选择登录或注册。
  *
  * @param onGetStarted 注册流程做好之前传 null，按钮不显示。
- * @param onOpenDesignSystem 欢迎页右上角的设计系统预览入口。
  */
 @Composable
 internal fun WelcomeScreen(
@@ -49,19 +46,11 @@ internal fun WelcomeScreen(
     onGetStarted: (() -> Unit)?,
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    onOpenDesignSystem: () -> Unit = {},
 ) {
     val colors = KmpTheme.colors
     FormPage(
         modifier = modifier,
         onBack = onBack,
-        actions = {
-            KmpTextButton(
-                label = stringResource(Res.string.design_system_entry),
-                onClick = onOpenDesignSystem,
-                modifier = Modifier.testTag(AuthTestTags.WELCOME_DESIGN_SYSTEM),
-            )
-        },
     ) {
         Spacer(Modifier.height(KmpSpace.Section.xl))
         Text(

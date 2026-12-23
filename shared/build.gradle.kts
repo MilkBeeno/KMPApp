@@ -42,6 +42,16 @@ abstract class GenerateAppConfig : DefaultTask() {
                 "$name 必须以 https:// 开头（本机调试可以用 http://localhost）"
             }
         }
+        // 开发工具里可切换的域名：名称=地址|环境标记;名称=地址
+        values.get().getValue("API_HOSTS").split(';').filter { it.isNotBlank() }.forEach { entry ->
+            val name = entry.substringBefore('=', "").trim()
+            val address = entry.substringAfter('=', "").substringBefore('|').trim()
+            // 与应用里 DevTools.normalizeAddress 同一条规则，免得这里放过的项到了应用里被悄悄丢掉
+            val allowed = Regex("""(https://[^/:@?#\\\s]+|http://localhost)(:\d+)?(/[^@?#\\\s]*)?""")
+            require(name.isNotEmpty() && allowed.matches(address)) {
+                "kmpapp.api.hosts 的每一项应为「名称=https://地址」，可加「|环境标记」，多项用 ; 分隔"
+            }
+        }
         listOf("PASSWORD_KEY", "PASSWORD_IV", "CODE_REQUEST_KEY").forEach { name ->
             val size = values.get().getValue(name).toByteArray().size
             require(size == 0 || size == 8) { "$name 必须是 8 字节，见 README 的「接口配置」" }
@@ -76,6 +86,8 @@ val generateAppConfig = tasks.register<GenerateAppConfig>("generateAppConfig") {
             "CODE_REQUEST_KEY" to localConfig("kmpapp.code.key", "KMPAPP_CODE_KEY"),
             "USER_AGREEMENT_URL" to localConfig("kmpapp.url.userAgreement", "KMPAPP_URL_USER_AGREEMENT"),
             "PRIVACY_POLICY_URL" to localConfig("kmpapp.url.privacyPolicy", "KMPAPP_URL_PRIVACY_POLICY"),
+            "DEV_TOOLS" to localConfig("kmpapp.devtools", "KMPAPP_DEVTOOLS"),
+            "API_HOSTS" to localConfig("kmpapp.api.hosts", "KMPAPP_API_HOSTS"),
             "CAPTCHA_URL" to localConfig("kmpapp.url.captcha", "KMPAPP_URL_CAPTCHA"),
             "DELETE_ACCOUNT_URL" to localConfig("kmpapp.url.deleteAccount", "KMPAPP_URL_DELETE_ACCOUNT"),
         ),

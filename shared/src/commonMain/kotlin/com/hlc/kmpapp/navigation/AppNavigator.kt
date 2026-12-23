@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.getAndUpdate
 /** 应用里的页面。名字会写进系统保存的状态，改名等于丢弃旧状态。 */
 internal enum class AppRoute {
     DesignSystem,
+    DevTools,
     Welcome,
     EmailLogin,
     PhoneLogin,

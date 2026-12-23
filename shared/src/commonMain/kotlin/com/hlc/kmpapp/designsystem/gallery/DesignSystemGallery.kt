@@ -24,10 +24,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,9 +67,12 @@ import org.jetbrains.compose.resources.stringResource
  * App 内的设计系统预览页：顶栏带返回和主题切换（跟随系统 → 浅色 → 深色）。
  */
 @Composable
-internal fun DesignSystemGalleryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    var modeIndex by rememberSaveable { mutableIntStateOf(KmpThemeMode.System.ordinal) }
-    val mode = KmpThemeMode.entries[modeIndex]
+internal fun DesignSystemGalleryScreen(
+    mode: KmpThemeMode,
+    onModeChange: (KmpThemeMode) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     DesignSystemGallery(
         mode = mode,
         modifier = modifier.safeDrawingPadding(),
@@ -79,7 +80,7 @@ internal fun DesignSystemGalleryScreen(onBack: () -> Unit, modifier: Modifier = 
             GalleryTopBar(
                 mode = mode,
                 onBack = onBack,
-                onToggleMode = { modeIndex = (modeIndex + 1) % KmpThemeMode.entries.size },
+                onToggleMode = { onModeChange(KmpThemeMode.entries[(mode.ordinal + 1) % KmpThemeMode.entries.size]) },
             )
         },
     )

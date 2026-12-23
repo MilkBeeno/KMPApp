@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.hlc.kmpapp.resources.Res
@@ -36,6 +37,7 @@ internal object KmpIcons {
     val Phone: ImageVector get() = Icons.Filled.Phone
     val Refresh: ImageVector get() = Icons.Filled.Refresh
     val Search: ImageVector get() = Icons.Filled.Search
+    val Settings: ImageVector get() = Icons.Filled.Settings
 
     val Visibility: ImageVector @Composable get() = vectorResource(Res.drawable.ic_visibility)
     val VisibilityOff: ImageVector @Composable get() = vectorResource(Res.drawable.ic_visibility_off)

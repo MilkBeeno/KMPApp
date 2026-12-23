@@ -11,7 +11,8 @@ import org.jetbrains.compose.resources.StringResource
 /** 一条全局提示。故意不是 data class：文案相同的两条也要分别显示。 */
 internal sealed interface UiMessage {
     class Text(val value: String) : UiMessage
-    class Resource(val value: StringResource) : UiMessage
+    /** @property argument 文案里有一个占位时填进去的内容。 */
+    class Resource(val value: StringResource, val argument: String? = null) : UiMessage
 }
 
 /** 待显示的提示，由应用根部取走显示。跨页面、跨旋转都不丢；没来得及显示时以最新一条为准。 */
