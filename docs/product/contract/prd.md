@@ -16,8 +16,8 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 文档版本 | 1.0 |
-| 状态 | 开发中 |
+| 文档版本 | 1.1 |
+| 状态 | 已发布 |
 | 创建日期 | 2026-12-23 |
 | 最后更新 | 2026-12-23 |
 | 作者 | hulinchun / Codex |
@@ -98,7 +98,7 @@ flowchart LR
 | --- | --- | --- |
 | [测试计划](test-plan.md) | 验收验证 | 引用编号 |
 | [Kotlin 契约说明](../../api/README.md) | 维护命令与公共约定 | 具体 wire 定义以 Kotlin 源码为源 |
-| `openspec/changes/migrate-contract-to-kotlin/` | 设计与任务 | 迁移方案 |
+| `openspec/changes/archive/2026-12-23-migrate-contract-to-kotlin/` | 设计与任务 | 迁移方案 |
 
 ## 附录
 
@@ -106,4 +106,4 @@ flowchart LR
 
 | 版本 | 日期 | 变更类型 | 变更摘要 |
 | --- | --- | --- | --- |
-| 1.0 | 2026-12-23 | 范围级 | 用户确认 Kotlin 协议迁移，检查后通过 PR 合并 |
+| 1.1 | 2026-12-23 | 范围级 | Kotlin 协议迁移经 PR #20 全部 CI 通过后发布，完成规格归档 |
