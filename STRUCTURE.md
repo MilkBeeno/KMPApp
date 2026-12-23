@@ -110,7 +110,7 @@ git 钩子，克隆后执行一次 `./gradlew installGitHooks` 启用。
 
 ### `.github/`
 
-`workflows/build.yml`：GitHub Actions 的 CI。PR 和推送到 `main` 时跑需求检查、设计规则检查、Android 单测、Web 浏览器测试、iOS 模拟器测试，并构建 Android 与 Web 产物；iOS 应用的构建打包只在手动触发时跑。同一 PR 有新提交时取消旧的一轮。
+`workflows/build.yml`：GitHub Actions 的 CI。PR 和推送到 `main` 时跑需求检查、设计规则检查、Android 单测、Web 浏览器测试、iOS 模拟器测试，并构建 Android 与 Web 产物；iOS 应用的构建打包只在手动触发时跑。同一 PR 有新提交时取消旧的一轮；只改文档（`docs/`、`openspec/`、`spec/` 和根目录的 Markdown）的 PR 会跳过 `ios-test`。
 
 ## 需求与流程
 

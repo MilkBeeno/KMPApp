@@ -15,6 +15,30 @@ permissions:
   contents: read
 
 jobs:
+  # 判断 PR 是否只改了文档，供 ios-test 决定要不要占用 macOS 机器
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      docs_only: ${{ steps.detect.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # PR 检出的是合并提交，第一父提交就是目标分支
+          fetch-depth: 2
+      - id: detect
+        name: Detect docs-only pull requests
+        shell: bash
+        run: |
+          docs_only=false
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            # --no-renames：把代码文件移进文档目录时，原路径也会列出来
+            files=$(git -c core.quotepath=off diff --name-only --no-renames HEAD^1 HEAD)
+            if [ -n "$files" ] && ! grep -qvE '^(docs|openspec|spec)/|^[^/]+\.md$' <<< "$files"; then
+              docs_only=true
+            fi
+          fi
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+
   spec-check:
     runs-on: ubuntu-latest
     steps:
@@ -69,6 +93,9 @@ jobs:
           if-no-files-found: error
 
   ios-test:
+    needs: changes
+    # 被跳过的必需检查会算作通过，所以只有明确判断为纯文档时才跳过；changes 失败时照常运行
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
