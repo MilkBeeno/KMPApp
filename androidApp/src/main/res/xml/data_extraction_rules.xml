@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 及以上：登录会话不进云备份，也不随换机迁移。文件名与 shared 的 SESSION_FILE 对应。 -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="kmpapp_session.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="kmpapp_session.xml" />
+    </device-transfer>
+</data-extraction-rules>

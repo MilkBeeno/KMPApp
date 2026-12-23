@@ -14,6 +14,7 @@ KMPApp/
 ├── config/            检查工具的配置
 ├── tools/             Python 脚本：设计 token 生成、需求检查
 ├── docs/              产品需求文档和设计规范
+├── contract/          后端接口契约（Prism）
 ├── openspec/          技术方案与行为规格
 ├── spec/              流程说明和 AI skill
 ├── .claude/           让 Claude Code 能找到 skill 的链接
@@ -34,7 +35,7 @@ KMPApp/
 | 目录 | 作用 |
 | --- | --- |
 | `src/commonMain/` | 三端共用的代码和资源 |
-| `src/androidMain/`、`src/iosMain/`、`src/wasmJsMain/` | 各平台的实现（`expect` / `actual`）：平台名称、系统返回键处理；iOS 另有给 SwiftUI 用的 `MainViewController` |
+| `src/androidMain/`、`src/iosMain/`、`src/wasmJsMain/` | 各平台的实现（`expect` / `actual`）：平台名称、系统返回键处理、本地存储、网络引擎；iOS 另有给 SwiftUI 用的 `MainViewController` |
 | `src/commonTest/` | 三端都跑的单元测试和界面测试（Compose UI 测试） |
 | `src/androidUnitTest/`、`src/iosTest/`、`src/wasmJsTest/` | 各平台的测试支撑（界面测试基类的平台实现）和只在该平台成立的测试 |
 | `karma.config.d/` | 浏览器测试的补充配置：让测试能取到字符串资源，并放宽单个测试的超时 |
@@ -44,19 +45,23 @@ KMPApp/
 | 目录 | 作用 |
 | --- | --- |
 | `composeResources/values/` | 界面文案 `strings.xml`，文案不允许写死在代码里 |
-| `kotlin/com/hlc/kmpapp/` | 应用入口 `App.kt`，以及平台接口的声明 |
-| `…/ui/` | 页面：首页 `HomeScreen`、应用主题包装 `AppTheme` |
-| `…/counter/` | 计数器模块：计数规则 `Counter`、测试用的元素标识 `CounterTestTags` |
+| `kotlin/com/hlc/kmpapp/` | 应用入口 `App.kt`、依赖组装 `AppContainer.kt`，以及平台接口的声明 |
+| `…/ui/` | 页面骨架 `FormPage`、消息与应用主题包装 `AppTheme` |
+| `…/core/` | 与业务无关的底层：`config` 构建配置、`crypto` 请求加密、`network` 接口请求与人机验证重试、`storage` 本地存储、`platform` 各端的系统能力（从相册选图、图片编码、应用内网页、时区）、`web` 应用内网页发来的通知怎么解析 |
+| `…/auth/` | 登录注册模块。`data/` 是接口、会话保存与会话管理，`domain/` 是输入校验、验证码倒计时、头像裁剪的计算和国家 / 地区列表，`ui/` 是欢迎、登录、注册、找回密码、设置密码、完善资料各页 |
+| `…/account/ui/` | 账号信息页、退出、修改密码，以及绑定或更换手机与邮箱的几页（核实本人、验证码、输入新联系方式） |
+| `…/navigation/` | 返回栈 `AppNavigator`，以及会话变化后去哪一页的规则 |
 | `…/designsystem/foundation/` | 设计 token：颜色、间距、字体、阴影。由 `tools/design-tokens` 生成，是这些数值的唯一来源 |
 | `…/designsystem/theme/` | 主题 `KmpTheme` 和阴影修饰符 |
-| `…/designsystem/components/` | 通用组件：按钮 `ActionButton`、卡片 `KmpCard` |
-| `…/designsystem/gallery/` | 设计系统展示页，从首页的「Design system」进入 |
+| `…/designsystem/components/` | 通用组件：按钮、卡片、输入框、顶栏、底部面板、确认框、提示、加载 |
+| `…/designsystem/icons/` | `KmpIcons`：应用用到的全部图标 |
+| `…/designsystem/gallery/` | 设计系统展示页，从欢迎页右上角的「Design system」进入 |
 
-`src/commonTest/` 里的 `testing/` 放测试辅助代码：`@Verifies` 注解用来把测试绑到 PRD 的验收编号上，`UiTestBase` 是界面测试的基类。
+`src/commonTest/` 里的 `testing/` 放测试辅助代码：`@Verifies` 注解用来把测试绑到 PRD 的验收编号上，`UiTestBase` 是界面测试的基类，`FakeBackend` 是接口测试用的假服务端。
 
 ### `androidApp/`
 
-Android 入口。`src/main/` 里只有 `MainActivity`（调用共享的 `App()`）、`AndroidManifest.xml` 和 `res/` 下的应用图标与应用名。
+Android 入口。`src/main/` 里只有 `MainActivity`（调用共享的 `App()`）、`AndroidManifest.xml` 和 `res/` 下的应用图标、应用名与备份规则。
 
 ### `iosApp/`
 
@@ -70,7 +75,7 @@ iOS 入口，一个 Xcode 工程。
 
 ### `webApp/`
 
-Web 入口。`src/wasmJsMain/` 里只有 `main.kt`（把共享界面挂到页面上）和 `resources/index.html`。
+Web 入口。`src/wasmJsMain/` 里只有 `main.kt`（把共享界面挂到页面上）和 `resources/index.html`。`webpack.config.d/api-proxy.js` 是本地开发时转发接口请求的代理配置。
 
 ## 质量检查
 
@@ -117,8 +122,12 @@ git 钩子，克隆后执行一次 `./gradlew installGitHooks` 启用。
 | 目录 | 作用 |
 | --- | --- |
 | `product/` | 产品需求文档，每个模块一个子目录。`README.md` 说明放置规则并登记模块 |
-| `product/counter/` | 计数器模块的 PRD（`prd.md`）和测试计划（`test-plan.md`） |
+| `product/counter/` | 已退役计数器的历史 PRD 和测试计划 |
 | `design-system/` | 设计规范说明和展示页截图 |
+
+### `contract/`
+
+用 Prism 声明应用调用的后端接口：路径、字段、错误码。只用来写协议和生成接口文档，应用代码不依赖它。安装依赖需要公司包源账号，所以只在本机检查。写法与接口清单见 [`contract/README.md`](contract/README.md)。
 
 ### `openspec/`
 

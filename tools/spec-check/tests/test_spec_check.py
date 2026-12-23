@@ -253,6 +253,11 @@ class PrdLintTest(unittest.TestCase):
 
 
 class TraceCheckTest(unittest.TestCase):
+    def test_app_ui_wrapper_is_ui_but_view_model_wrapper_is_unit(self):
+        path = Path("shared/src/commonTest/kotlin/Test.kt")
+        self.assertEqual("ui", trace_check.test_layer(path, "fun renders() = runAppTest(backend) {}"))
+        self.assertEqual("unit", trace_check.test_layer(path, "fun state() = runViewModelTest {}"))
+
     def setUp(self) -> None:
         self.project = Project()
         self.addCleanup(self.project.close)

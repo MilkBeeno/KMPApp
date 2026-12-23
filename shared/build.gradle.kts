@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.compose.ExperimentalComposeLibrary
@@ -7,7 +8,79 @@ plugins {
     alias(libs.plugins.androidLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.detekt)
+}
+
+/**
+ * 把本机配置生成为 Kotlin 常量，输出在 build/ 下，不进仓库。
+ *
+ * 每一项先读 local.properties，再读环境变量；都没有时生成空字符串，应用照常编译，只是请求会直接失败。
+ * 编译产物会带上这些值，并进入本机的 Gradle 构建缓存；所以不要给 CI 配真实值，也不要接远端构建缓存。
+ */
+abstract class GenerateAppConfig : DefaultTask() {
+    @get:Input
+    abstract val values: MapProperty<String, String>
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val baseUrl = values.get().getValue("API_BASE_URL")
+        require(baseUrl.isEmpty() || baseUrl.startsWith("https://") || baseUrl.startsWith("http://localhost")) {
+            "kmpapp.api.baseUrl 必须以 https:// 开头"
+        }
+        listOf("USER_AGREEMENT_URL", "PRIVACY_POLICY_URL").forEach { name ->
+            val url = values.get().getValue(name)
+            require(url.isEmpty() || url.startsWith("https://")) { "$name 必须以 https:// 开头" }
+        }
+        // 这两页在应用里打开，本机调试时可以指向 localhost
+        listOf("CAPTCHA_URL", "DELETE_ACCOUNT_URL").forEach { name ->
+            val url = values.get().getValue(name)
+            require(url.isEmpty() || url.startsWith("https://") || Regex("^http://localhost(:\\d+)?(/.*)?$").matches(url)) {
+                "$name 必须以 https:// 开头（本机调试可以用 http://localhost）"
+            }
+        }
+        listOf("PASSWORD_KEY", "PASSWORD_IV", "CODE_REQUEST_KEY").forEach { name ->
+            val size = values.get().getValue(name).toByteArray().size
+            require(size == 0 || size == 8) { "$name 必须是 8 字节，见 README 的「接口配置」" }
+        }
+        val constants = values.get().toSortedMap().entries.joinToString("\n") { (name, value) ->
+            val escaped = value.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$")
+            "    const val $name: String = \"$escaped\""
+        }
+        outputDir.file("com/hlc/kmpapp/core/config/GeneratedAppConfig.kt").get().asFile.apply {
+            parentFile.mkdirs()
+            writeText("package com.hlc.kmpapp.core.config\n\ninternal object GeneratedAppConfig {\n$constants\n}\n")
+        }
+    }
+}
+
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use(::load)
+}
+
+fun localConfig(property: String, environment: String): String =
+    localProperties.getProperty(property) ?: providers.environmentVariable(environment).orNull.orEmpty()
+
+val generateAppConfig = tasks.register<GenerateAppConfig>("generateAppConfig") {
+    values.putAll(
+        mapOf(
+            "APP_VERSION" to libs.versions.app.version.get(),
+            "API_BASE_URL" to localConfig("kmpapp.api.baseUrl", "KMPAPP_API_BASE_URL"),
+            "API_ENVIRONMENT" to localConfig("kmpapp.api.environment", "KMPAPP_API_ENVIRONMENT"),
+            "PASSWORD_KEY" to localConfig("kmpapp.password.key", "KMPAPP_PASSWORD_KEY"),
+            "PASSWORD_IV" to localConfig("kmpapp.password.iv", "KMPAPP_PASSWORD_IV"),
+            "CODE_REQUEST_KEY" to localConfig("kmpapp.code.key", "KMPAPP_CODE_KEY"),
+            "USER_AGREEMENT_URL" to localConfig("kmpapp.url.userAgreement", "KMPAPP_URL_USER_AGREEMENT"),
+            "PRIVACY_POLICY_URL" to localConfig("kmpapp.url.privacyPolicy", "KMPAPP_URL_PRIVACY_POLICY"),
+            "CAPTCHA_URL" to localConfig("kmpapp.url.captcha", "KMPAPP_URL_CAPTCHA"),
+            "DELETE_ACCOUNT_URL" to localConfig("kmpapp.url.deleteAccount", "KMPAPP_URL_DELETE_ACCOUNT"),
+        ),
+    )
+    outputDir.set(layout.buildDirectory.dir("generated/appConfig/kotlin"))
 }
 
 kotlin {
@@ -50,6 +123,9 @@ kotlin {
     }
     jvmToolchain(libs.versions.jvm.get().toInt())
     sourceSets {
+        commonMain {
+            kotlin.srcDir(generateAppConfig)
+        }
         commonMain.dependencies {
             api(compose.runtime)
             implementation(compose.foundation)
@@ -58,12 +134,30 @@ kotlin {
             implementation(compose.components.resources)
             implementation(libs.compose.materialIconsCore)
             implementation(libs.compose.uiToolingPreview)
+            implementation(libs.ktor.client.core)
+            implementation(libs.kotlinx.serialization.json)
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.lifecycle.viewmodelCompose)
+            implementation(libs.lifecycle.runtimeCompose)
+            implementation(libs.coil.compose)
+            implementation(libs.coil.networkKtor3)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
+            implementation(libs.ktor.client.okhttp)
+        }
+        iosMain.dependencies {
+            implementation(libs.ktor.client.darwin)
+            // iOS 的边缘右滑返回
+            implementation(libs.compose.uiBackhandler)
+        }
+        wasmJsMain.dependencies {
+            implementation(libs.ktor.client.js)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.ktor.client.mock)
             // 界面测试写在 commonTest，三端都跑
             @OptIn(ExperimentalComposeLibrary::class)
             implementation(compose.uiTest)

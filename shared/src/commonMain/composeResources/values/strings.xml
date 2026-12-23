@@ -1,15 +1,128 @@
 <resources>
     <string name="app_name">KMPApp</string>
-    <string name="home_tagline">One codebase. Three platforms.</string>
-    <string name="home_platform">Running on %1$s</string>
-    <string name="home_ready">Shared UI is ready</string>
-    <string name="home_click_count">Clicked %1$d times</string>
-    <string name="home_reset">Reset</string>
-    <string name="application_id">com.hlc.kmpapp</string>
+
+    <string name="common_back">Back</string>
+    <string name="common_close">Close</string>
+    <string name="common_loading">Loading</string>
+    <string name="common_confirm">Confirm</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_request_failed">Request failed, please try again</string>
+    <string name="field_clear">Clear</string>
+    <string name="field_show_password">Show password</string>
+    <string name="field_hide_password">Hide password</string>
+    <string name="code_send">Send Code</string>
+    <string name="code_resend">Resend code</string>
+    <string name="code_countdown">%1$ds</string>
+
+    <string name="welcome_title">Followme Trading Community</string>
+    <string name="welcome_subtitle">Over a million real traders worldwide</string>
+    <string name="welcome_feature_copy_trading">Copy Trading</string>
+    <string name="welcome_feature_traders">Connect with 1M+ Real Traders</string>
+    <string name="welcome_feature_brokers">Integrated with 4,300+ Brokers</string>
+    <string name="welcome_get_started">Get Started</string>
+    <string name="welcome_sign_in">Sign In</string>
+
+    <string name="login_sign_in">Sign in</string>
+    <string name="login_email">Email</string>
+    <string name="login_password">Password</string>
+    <string name="login_or">or</string>
+    <string name="login_continue_with_phone">Continue with Phone Number</string>
+    <string name="login_no_account">Don't have an account?</string>
+    <string name="login_sign_up">Sign up</string>
+    <string name="login_forgot_password">Forgot password?</string>
+    <string name="register_entry_title">Start for free. Be part of a community of over 1,000,000 traders.</string>
+    <string name="register_entry_description">Connect, share, and improve with real trading insights</string>
+    <string name="register_with_email">Sign up with Email</string>
+    <string name="register_have_account">Already have an account?</string>
+    <string name="register_agreement">By continuing, you agree to our %1$s and acknowledge that you understand the %2$s.</string>
+    <string name="register_user_agreement">User Agreement</string>
+    <string name="register_privacy_policy">Privacy Policy</string>
+    <string name="register_email_title">Verify Email Address</string>
+    <string name="register_email_description">Send the code, check your inbox, and enter it to complete verification</string>
+    <string name="register_code">Verification Code</string>
+    <string name="register_verify_email">Verify Email</string>
+    <string name="register_done_sign_in">Account created. Please sign in.</string>
+    <string name="register_email_used">Email has been used, please try another one or log in.</string>
+
+    <string name="password_title">Set Password</string>
+    <string name="password_description">Create a secure password to protect your account.</string>
+    <string name="password_rule_length">Password must be 8-32 characters</string>
+    <string name="password_rule_characters">Password must contain characters from two of the following four categories: Uppercase A-Z, Lowercase a-z ,Digits 0-9, Special characters (~, !, $, #, %, etc.)</string>
+    <string name="password_rule_met">Met</string>
+    <string name="password_rule_not_met">Not met</string>
+
+    <string name="profile_title">Welcome to Followme</string>
+    <string name="profile_description">Set up your profile with a display name and avatar to start connecting with millions of real traders worldwide.</string>
+    <string name="profile_username">Username</string>
+    <string name="profile_username_length">Username must have between 3 and 30 characters</string>
+    <string name="profile_username_characters">Username can only contain letters, numbers, -, and _.</string>
+    <string name="profile_refresh_username">Get a new username</string>
+    <string name="profile_change_avatar">Change avatar</string>
+    <string name="profile_continue">Continue</string>
+    <string name="profile_skip">Skip</string>
+    <string name="crop_title">Move and scale</string>
+    <string name="crop_done">Done</string>
+
+    <string name="phone_login_title">Log in with your phone number</string>
+    <string name="phone_number">Phone Number</string>
+    <string name="area_title">Select Country/Region</string>
+    <string name="area_search">Search</string>
+    <string name="area_no_results">No results related to %1$s</string>
+    <string name="area_dial_code">Country/Region code</string>
+    <string name="area_dial_code_value">+%1$s</string>
+    <string name="reset_title">Reset Password</string>
+    <string name="reset_email_description">Secure your account with email verification</string>
+    <string name="reset_phone_description">Secure your account with phone verification</string>
+    <string name="reset_via_phone">Via Phone</string>
+    <string name="reset_via_email">Via email</string>
+    <string name="reset_continue">Continue</string>
+
+    <string name="auth_session_expired">Login expired, please login again</string>
+
+    <string name="account_title">Account Info</string>
+    <string name="account_section_security">Login And Security</string>
+    <string name="account_nickname">Nick Name</string>
+    <string name="account_phone">Phone</string>
+    <string name="account_email">E-mail</string>
+    <string name="account_add">Add</string>
+    <string name="account_sign_out">Sign Out</string>
+    <string name="account_sign_out_message">Are you sure to log out of Followme?</string>
+
+    <string name="login_google">Continue with Google</string>
+    <string name="account_delete">Delete account</string>
+    <string name="deletion_done_title">The deletion application had submitted</string>
+    <string name="deletion_done_detail">After being reviewed, your account will be deleted after 15 days (%1$s). Before that, you can revoke the deletion by logging in again.</string>
+    <string name="account_password">Password</string>
+    <string name="change_password_title">Change Password</string>
+    <string name="change_password_current">Current Password</string>
+    <string name="change_password_new">Set New Password</string>
+    <string name="change_password_confirm">Confirm Password</string>
+    <string name="change_password_forgot">Forgot Password?</string>
+    <string name="change_password_save">Save</string>
+    <string name="change_password_mismatch">Passwords do not match.</string>
+    <string name="change_password_too_short">Password cannot be less than 8 characters</string>
+    <string name="change_password_too_long">Password must be shorter than 32 characters.</string>
+    <string name="change_password_characters">Password requires letters, symbols and numbers, at least two of them</string>
+    <string name="change_password_updated">Password updated successfully</string>
+    <string name="change_password_failed">Password update failed</string>
+
+    <string name="identity_phone_title">Verify Your Phone</string>
+    <string name="identity_email_title">Verify Your Email</string>
+    <string name="identity_use_phone">Verify phone</string>
+    <string name="identity_use_email">Verify E-mail</string>
+    <string name="contact_next">Next</string>
+    <string name="contact_code_title">Please enter the confirmation code.</string>
+    <string name="contact_code_sent_phone">We've sent a text message with your confirmation code to %1$s.</string>
+    <string name="contact_code_sent_email">We've sent an email with your confirmation code to %1$s.</string>
+    <string name="contact_code_resend">Resend</string>
+    <string name="contact_code_resend_in">Resend (%1$ds)</string>
+    <string name="contact_add_phone">Add phone number</string>
+    <string name="contact_add_email">Add E-mail address</string>
+    <string name="contact_exists">The account already exists, please re-enter!</string>
+    <string name="contact_phone_value">+%1$s %2$s</string>
 
     <string name="design_system_entry">Design system</string>
     <string name="design_system_title">Design system</string>
-    <string name="design_system_back">Back</string>
     <string name="theme_mode_system">System</string>
     <string name="theme_mode_light">Light</string>
     <string name="theme_mode_dark">Dark</string>
@@ -22,4 +135,24 @@
     <string name="gallery_button_disabled">Disabled</string>
     <string name="gallery_button_add">Add</string>
     <string name="gallery_card_surface">surface = %1$s</string>
+
+    <string name="gallery_email">Email</string>
+    <string name="gallery_phone">Phone number</string>
+    <string name="gallery_password">Password</string>
+    <string name="gallery_error_field">Username</string>
+    <string name="gallery_error_text">Username must have between 3 and 30 characters</string>
+    <string name="gallery_disabled_field">Disabled field</string>
+    <string name="gallery_code">Verification code</string>
+    <string name="gallery_open_sheet">Bottom sheet</string>
+    <string name="gallery_open_dialog">Dialog</string>
+    <string name="gallery_open_toast">Toast</string>
+    <string name="gallery_open_loading">Loading overlay</string>
+    <string name="gallery_sheet_title">Sheet title</string>
+    <string name="gallery_sheet_body">Sheet content</string>
+    <string name="gallery_dialog_message">Are you sure you want to continue?</string>
+    <string name="gallery_dialog_confirm">Confirm</string>
+    <string name="gallery_dialog_dismiss">Cancel</string>
+    <string name="gallery_toast_message">This is a toast message</string>
+    <string name="gallery_section_icons">Icons</string>
+    <string name="gallery_google">Continue with Google</string>
 </resources>

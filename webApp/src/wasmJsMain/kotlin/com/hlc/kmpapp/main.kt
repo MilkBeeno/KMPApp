@@ -5,5 +5,6 @@ import androidx.compose.ui.window.ComposeViewport
 
 @OptIn(ExperimentalComposeUiApi::class)
 public fun main(): Unit {
-    ComposeViewport { App() }
+    val container = createAppContainer()
+    ComposeViewport { App(container) }
 }

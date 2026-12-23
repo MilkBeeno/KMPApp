@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -18,15 +17,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -39,6 +39,10 @@ import com.hlc.kmpapp.designsystem.components.ActionButtonVariant
 import com.hlc.kmpapp.designsystem.components.ActionIconButton
 import com.hlc.kmpapp.designsystem.components.KmpCard
 import com.hlc.kmpapp.designsystem.components.KmpCardSurface
+import com.hlc.kmpapp.designsystem.components.KmpLoadingOverlay
+import com.hlc.kmpapp.designsystem.components.KmpNavBar
+import com.hlc.kmpapp.designsystem.components.KmpToastHost
+import com.hlc.kmpapp.designsystem.components.KmpToastState
 import com.hlc.kmpapp.designsystem.foundation.KmpLineWidth
 import com.hlc.kmpapp.designsystem.foundation.KmpRadius
 import com.hlc.kmpapp.designsystem.foundation.KmpSize
@@ -46,7 +50,6 @@ import com.hlc.kmpapp.designsystem.foundation.KmpSpace
 import com.hlc.kmpapp.designsystem.theme.KmpTheme
 import com.hlc.kmpapp.designsystem.theme.KmpThemeMode
 import com.hlc.kmpapp.resources.Res
-import com.hlc.kmpapp.resources.design_system_back
 import com.hlc.kmpapp.resources.design_system_title
 import com.hlc.kmpapp.resources.gallery_button_add
 import com.hlc.kmpapp.resources.gallery_button_disabled
@@ -59,6 +62,7 @@ import com.hlc.kmpapp.resources.gallery_section_typography
 import com.hlc.kmpapp.resources.theme_mode_dark
 import com.hlc.kmpapp.resources.theme_mode_light
 import com.hlc.kmpapp.resources.theme_mode_system
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -93,55 +97,45 @@ internal fun DesignSystemGallery(
 ) {
     KmpTheme(mode = mode) {
         val colors = KmpTheme.colors
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(colors.surface.canvas)
-                .then(modifier),
-        ) {
-            topBar()
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(KmpSpace.Page.Padding.X.md),
-                verticalArrangement = Arrangement.spacedBy(KmpSpace.Section.sm),
-            ) {
-                Text(stringResource(Res.string.gallery_heading), style = KmpTheme.typography.display.sm, color = colors.text.primary)
-                ColorSection()
-                TypographySection()
-                ButtonSection()
-                CardSection()
+        val toast = remember { KmpToastState() }
+        var loading by remember { mutableStateOf(false) }
+        LaunchedEffect(loading) {
+            if (loading) {
+                delay(DEMO_LOADING_MS)
+                loading = false
             }
+        }
+        Box(Modifier.fillMaxSize().background(colors.surface.canvas)) {
+            Column(modifier = Modifier.fillMaxSize().then(modifier)) {
+                topBar()
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(KmpSpace.Page.Padding.X.md),
+                    verticalArrangement = Arrangement.spacedBy(KmpSpace.Section.sm),
+                ) {
+                    Text(stringResource(Res.string.gallery_heading), style = KmpTheme.typography.display.sm, color = colors.text.primary)
+                    ColorSection()
+                    TypographySection()
+                    ButtonSection()
+                    CardSection()
+                    FieldSection()
+                    IconSection()
+                    FeedbackSection(onShowToast = toast::show, onShowLoading = { loading = true })
+                }
+            }
+            KmpLoadingOverlay(visible = loading)
+            KmpToastHost(toast)
         }
     }
 }
 
-/** NavBar 规格：内容高 60、图标 24、热区 44。 */
+private const val DEMO_LOADING_MS = 2_000L
+
 @Composable
 private fun GalleryTopBar(mode: KmpThemeMode, onBack: () -> Unit, onToggleMode: () -> Unit) {
-    val colors = KmpTheme.colors
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(KmpSize.NavBar.height)
-            .padding(horizontal = KmpSpace.Inline.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(Res.string.design_system_back),
-                tint = colors.icon.primary,
-                modifier = Modifier.size(KmpSize.Icon.md),
-            )
-        }
-        Text(
-            stringResource(Res.string.design_system_title),
-            style = KmpTheme.typography.title.lg,
-            color = colors.text.primary,
-            modifier = Modifier.weight(1f),
-        )
+    KmpNavBar(title = stringResource(Res.string.design_system_title), onBack = onBack) {
         ActionButton(
             label = stringResource(
                 when (mode) {
@@ -159,7 +153,7 @@ private fun GalleryTopBar(mode: KmpThemeMode, onBack: () -> Unit, onToggleMode: 
 }
 
 @Composable
-private fun SectionTitle(text: String) {
+internal fun SectionTitle(text: String) {
     Text(text, style = KmpTheme.typography.title.lg, color = KmpTheme.colors.text.primary)
 }
 

@@ -51,6 +51,7 @@ kmp-design:
       - 'Text'
       - 'BasicText'
       - 'ActionButton'
+      - 'KmpTextButton'
     # 文案类命名参数
     textParameters:
       - 'text'
@@ -59,5 +60,9 @@ kmp-design:
       - 'loadingLabel'
       - 'title'
       - 'placeholder'
+      - 'message'
+      - 'errorText'
+      - 'confirmLabel'
+      - 'dismissLabel'
   TestTagNaming:
     active: true

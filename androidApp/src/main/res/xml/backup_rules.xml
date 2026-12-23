@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 及以下：登录会话不进系统备份。文件名与 shared 的 SESSION_FILE 对应。 -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="kmpapp_session.xml" />
+</full-backup-content>

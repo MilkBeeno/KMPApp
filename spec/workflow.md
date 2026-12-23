@@ -1,6 +1,6 @@
 # 从需求到代码：KMPApp 工作流程
 
-本文说明一个需求在 KMPApp 里怎么从 PRD 走到合并进 `main` 的代码：每一步的产物放在哪、谁读什么、怎么验证、什么算完成。流程改编自 cellor-core，去掉了 TypeScript 专用的部分（Prism 契约层、bun 脚本、jest），换成 Kotlin Multiplatform 的对应做法。
+本文说明一个需求在 KMPApp 里怎么从 PRD 走到合并进 `main` 的代码：每一步的产物放在哪、谁读什么、怎么验证、什么算完成。流程改编自 cellor-core，去掉了 TypeScript 专用的部分（bun 脚本、jest），换成 Kotlin Multiplatform 的对应做法。接口契约沿用 Prism，只用来声明和生成文档，Kotlin 代码不依赖它。
 
 ## 分支流程
 
@@ -69,6 +69,7 @@ flowchart LR
 | PRD | `docs/product/<module>/<feature>-prd.md` | 产品 / AI 协助 | [`kmp-prd`](skills/kmp-prd/SKILL.md) |
 | 模块总纲 | `docs/product/<module>/prd.md` | 产品 | 同上 |
 | 测试计划 | `docs/product/<module>/<feature>-test-plan.md` | 开发 / 测试 | [`kmp-test`](skills/kmp-test/SKILL.md) |
+| 接口契约 | `contract/src/apps/client/`（字段放 `dict/`，接口放 `apis/`） | 开发 | [`contract/README.md`](../contract/README.md)；需要公司包源，只在本机检查，不进 CI |
 | 设计方案与任务 | `openspec/changes/<change-id>/`（proposal、design、specs、tasks） | 开发 | [`kmp-delivery`](skills/kmp-delivery/SKILL.md) 第 ② 步 |
 | 已生效的规格 | `openspec/specs/<capability>/spec.md` | `openspec archive` 生成 | 不手改 |
 | 共享界面与业务 | `shared/src/commonMain/kotlin/com/hlc/kmpapp/` | 开发 | [设计规范](../docs/design-system/README.md)、detekt 规则 |

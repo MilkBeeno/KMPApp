@@ -113,6 +113,7 @@ internal object KmpSize {
         val lg: Dp = 56.dp
     }
     internal object Form {
+        val maxWidth: Dp = 480.dp
         internal object Field {
             val xs: Dp = 24.dp
             val sm: Dp = 32.dp

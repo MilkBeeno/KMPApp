@@ -14,10 +14,10 @@
 - `tools/spec-check`：PRD 形式检查与需求追溯检查脚本（Python 3，只用标准库）。
 - `gradle/libs.versions.toml`：统一依赖版本管理。
 
-共享 UI 的状态保留在 `App` 入口，`ui/HomeScreen` 只接收状态和事件回调，便于预览和复用。
+未登录时启动进入 `WelcomeScreen`，右上角可打开 Design system；登录后进入账号信息页。计数演示首页及相关状态已移除。
 界面文案放在 `shared/src/commonMain/composeResources/values/strings.xml`。
 UI 遵循 KMP 设计规范（`shared/.../designsystem/`），颜色、间距、字体等 token 与组件用法见 [docs/design-system/README.md](docs/design-system/README.md)。
-当前计数器是界面本地状态，使用 `rememberSaveable`；后续引入业务状态时再添加 ViewModel。
+登录与账号状态由 ViewModel 和会话层管理，返回栈在 `App` 入口恢复。
 `shared` 开启显式 API 检查，CI 将 Kotlin 编译警告视为错误。平台信息函数保持 internal，仅导出应用入口。
 
 ## 环境
@@ -31,6 +31,26 @@ JDK 17、Android SDK 35、IntelliJ IDEA 或 Android Studio。项目自带 Gradle
 ```properties
 sdk.dir=/your/path/to/Android/sdk
 ```
+
+### 接口配置
+
+登录等功能要访问后端，在 `local.properties` 里加下面几项，值向项目负责人要。**不要写进仓库里的任何文件。**
+
+| 配置项 | 环境变量 | 说明 |
+| --- | --- | --- |
+| `kmpapp.api.baseUrl` | `KMPAPP_API_BASE_URL` | 服务器地址，`https://` 开头 |
+| `kmpapp.api.environment` | `KMPAPP_API_ENVIRONMENT` | 测试环境填 `beta`，生产环境留空 |
+| `kmpapp.password.key` | `KMPAPP_PASSWORD_KEY` | 密码加密的密钥，8 字节 |
+| `kmpapp.password.iv` | `KMPAPP_PASSWORD_IV` | 密码加密的 IV，8 字节 |
+| `kmpapp.code.key` | `KMPAPP_CODE_KEY` | 发送验证码加密的密钥，8 字节 |
+| `kmpapp.url.userAgreement` | `KMPAPP_URL_USER_AGREEMENT` | 用户协议网页的地址；不配时注册页的协议名称不可点 |
+| `kmpapp.url.privacyPolicy` | `KMPAPP_URL_PRIVACY_POLICY` | 隐私政策网页的地址；同上 |
+| `kmpapp.url.captcha` | `KMPAPP_URL_CAPTCHA` | 滑块验证页的地址；不配时被要求人机验证的请求按失败处理 |
+| `kmpapp.url.deleteAccount` | `KMPAPP_URL_DELETE_ACCOUNT` | 注销网页的地址；不配时账号信息页不显示「Delete account」 |
+
+两处都有时以 `local.properties` 为准。不配置也能编译和跑测试，只是请求都按网络失败处理。这些值会编译进应用，能被提取出来，不能当作机密依赖。
+
+后端还没有对浏览器放行跨域。本地运行 Web（`:webApp:wasmJsBrowserDevelopmentRun`）时，开发服务器会把 `/api` 转发到上面配置的地址，页面改为请求自己的地址；这只在 `localhost` 下生效，部署到其他域名不受影响；在本机用静态服务器预览发布产物时没有这层转发，请求会失败。
 
 ## 运行和构建
 
@@ -92,7 +112,7 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
 
 GitHub Actions 在 push / pull request 时运行需求检查（PRD 形式、需求追溯、OpenSpec 校验）、设计规则检查、共享 Android 单测、Web 浏览器测试和 iOS 模拟器测试，构建 Android APK 与 Web 静态产物。手动触发工作流会同时在 macOS 上编译 iOS 模拟器框架和完整 SwiftUI 宿主。成功后可在 Actions 的 Artifacts 中下载 Android APK、Web 静态文件，以及手动构建生成的 ARM64 iOS 模拟器应用压缩包。发布签名、商店上架和 Web 部署不包含在初始化中。
 
-平台信息和平台无关业务测试放在 `shared/src/commonTest`，由各平台测试任务执行。应用不再包含 JVM 桌面 target；`detekt-rules` 仍使用 JVM 运行构建检查。
+平台无关业务测试放在 `shared/src/commonTest`，由各平台测试任务执行。应用不再包含 JVM 桌面 target；`detekt-rules` 仍使用 JVM 运行构建检查。
 
 ## 协作流程
 
