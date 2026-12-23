@@ -140,7 +140,7 @@ python3 -m unittest discover -s tools/spec-check/tests   # 脚本自身的测试
 | L1 规范自动加载 | `AGENTS.md` 读取顺序 | AI 每次开工 |
 | L2 skill | `kmp-prd`、`kmp-test`、`kmp-delivery` | 按任务类型 |
 | L3 git 钩子 | `.githooks/pre-commit`、`.githooks/pre-push` | 提交、推送时 |
-| L4 CI | `.github/workflows/build.yml` 的 `spec-check`、`android-web`、`ios-test` 三个 job | push、pull request |
+| L4 CI | `.github/workflows/build.yml` 的 `spec-check`、`android-web`、`ios-test` 三个 job | PR、推送到 `main` |
 
 ### git 钩子
 
