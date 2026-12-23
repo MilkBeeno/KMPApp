@@ -45,6 +45,7 @@ STRING_RE = re.compile(r'"([^"\\]*)"')
 TEST_SOURCE_GLOB = "*/src/*Test/kotlin/**/*.kt"
 UI_TEST_MARKER_RE = re.compile(r"\b(?:runComposeUiTest|runAppTest)\b")
 COMMON_TEST_SOURCE_SET = "commonTest"
+ARCHIVE_DIR = "archive"
 EXCLUDED_MODULES = {"detekt-rules"}
 
 
@@ -202,6 +203,9 @@ def check(root: Path, strict: bool = False) -> List[Finding]:
     for token, places in spec_tokens.items():
         if token not in req_ids:
             for place in places:
+                # 归档的变更是历史记录：它引用的需求后来可能已经退役、PRD 也删了
+                if ARCHIVE_DIR in place.path.parts:
+                    continue
                 out.append(Finding(place.path, place.line, "TRACE10", f"{token} 在 PRD 里不存在"))
     return out
 

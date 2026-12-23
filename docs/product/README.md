@@ -7,7 +7,7 @@
 ```
 docs/product/
 ├── README.md                 本文件：落点规则与模块清单
-└── <module>/                 一个业务模块一个目录，目录名用小写英文（如 counter、settings）
+└── <module>/                 一个业务模块一个目录，目录名用小写英文（如 auth、settings）
     ├── prd.md                模块总纲：模块职责、功能地图、文档地图；不写 REQ 单元
     ├── <feature>-prd.md      功能需求 PRD：按模板的十二章骨架写，REQ 单元写在这里
     └── <feature>-test-plan.md  测试计划：每条验收用哪一层测（见 spec/skills/kmp-test）
@@ -22,7 +22,6 @@ docs/product/
 
 | 模块 | 目录 | 说明 |
 | --- | --- | --- |
-| 计数器 | [`counter/`](counter/prd.md) | 已退役，保留历史需求与验收 |
 | 启动页 | [`startup/`](startup/prd.md) | 启动路径与设计系统入口 |
 | 账号与登录 | [`auth/`](auth/prd.md) | 登录、注册、找回密码、会话与账号管理 |
 

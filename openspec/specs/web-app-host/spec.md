@@ -2,15 +2,14 @@
 
 ## Purpose
 Web 宿主的行为规格：用 Kotlin/Wasm 在浏览器里渲染共享的 App 界面，提供开发服务器与静态发布产物，并约定项目支持 Android、iOS、Web 三端（不再有桌面端）以及对应的 CI 构建与文档。这份规格早于 PRD 流程，没有对应的 REQ 编号。
-
 ## Requirements
 ### Requirement: Browser shared UI host
 The application SHALL provide a Kotlin/Wasm browser host that renders the shared App composable.
 
 #### Scenario: Open the Web application
 - **WHEN** a user loads the application in a browser supporting WasmGC
-- **THEN** the shared home page renders and identifies the platform as Web
-- **AND** the counter, design-system entry, theme controls and in-page return action remain usable
+- **THEN** Welcome renders for a signed-out user and Account Info renders for an existing session
+- **AND** the Welcome design-system entry, gallery theme controls and in-page return action remain usable without the retired counter demo
 
 ### Requirement: Web development and distribution
 The project SHALL provide a Gradle browser development task and a production static distribution task.
