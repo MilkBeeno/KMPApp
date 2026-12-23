@@ -23,6 +23,8 @@ internal enum class AppRoute {
     VerifyIdentity,
     ContactInput,
     ContactCode,
+    DeleteAccount,
+    DeletionDone,
 }
 
 /** 返回栈里的一页，离开返回栈时清掉它的 ViewModel。 */

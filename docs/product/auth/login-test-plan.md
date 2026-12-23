@@ -31,7 +31,7 @@
 | REQ-APP-AUTH-LOGIN-GOOGLE/AC1 | manual | 全部 | 配置客户端 ID 后，在每一端点 Google 按钮，用测试账号授权；期望：进入账号信息页，不出现完善资料页 |
 | REQ-APP-AUTH-LOGIN-GOOGLE/AC2 | unit | 全部 | `GoogleLoginViewModelTest`：授权器返回取消时没有请求也没有提示 |
 | REQ-APP-AUTH-LOGIN-GOOGLE/AC3 | unit | 全部 | `GoogleLoginViewModelTest`：服务端失败时提示其原因 |
-| REQ-APP-AUTH-LOGIN-GOOGLE/AC4 | ui | 全部 | `EmailLoginScreenUiTest`、`RegisterEntryScreenUiTest`：未配置时没有 Google 按钮和「or」 |
+| REQ-APP-AUTH-LOGIN-GOOGLE/AC4 | ui | 全部 | `EmailLoginScreenUiTest`、`RegisterEntryScreenUiTest`：未配置时没有 Google 按钮；注册方式页没有「or」，邮箱登录页的「or」随手机登录入口保留 |
 | REQ-APP-AUTH-REGISTER-ENTRY/AC1 | ui | 全部 | `AuthNavigationUiTest`：进入邮箱注册页 |
 | REQ-APP-AUTH-REGISTER-ENTRY/AC2 | ui | 全部 | `RegisterEntryScreenUiTest`：协议文案逐字一致 |
 | REQ-APP-AUTH-REGISTER-ENTRY/AC3 | ui | 全部 | `RegisterEntryScreenUiTest`：点两个链接分别用对应地址调用打开网页 |
@@ -89,8 +89,11 @@
 | REQ-APP-AUTH-SESSION/AC9 | unit | 全部 | `TokenRenewalTest`：登录状态响应体的 token 在 2 小时内也生效 |
 | REQ-APP-AUTH-CAPTCHA/AC1 | unit | 全部 | `CaptchaInterceptorTest`：收到人机验证码时发出一次弹出请求 |
 | REQ-APP-AUTH-CAPTCHA/AC1 | manual | 全部 | 在测试环境连续错误登录触发风控；期望：弹出滑块验证页 |
+| REQ-APP-AUTH-CAPTCHA/AC1 | ui | 全部 | `AuthNavigationUiTest`：登录被要求人机验证时出现滑块页，地址是配置的滑块地址 |
 | REQ-APP-AUTH-CAPTCHA/AC2 | unit | 全部 | `CaptchaInterceptorTest`：得到凭证后重发 1 次且带凭证，调用方拿到重发结果 |
+| REQ-APP-AUTH-CAPTCHA/AC2 | ui | 全部 | `AuthNavigationUiTest`：网页交回凭证后登录成功，两次登录请求的内容相同，第二次带凭证 |
 | REQ-APP-AUTH-CAPTCHA/AC3 | unit | 全部 | `CaptchaInterceptorTest`：关闭后按失败返回，没有重发 |
+| REQ-APP-AUTH-CAPTCHA/AC3 | ui | 全部 | `AuthNavigationUiTest`：关闭滑块页后提示请求失败，已填的邮箱还在，没有重发 |
 | REQ-APP-AUTH-CAPTCHA/AC4 | unit | 全部 | `CaptchaInterceptorTest`：重发后仍要求验证时不再弹出 |
 
 > 接口一律用假服务端（Ktor MockEngine）测，不访问真实环境；真实联调只在 manual 行，用测试环境与测试账号。

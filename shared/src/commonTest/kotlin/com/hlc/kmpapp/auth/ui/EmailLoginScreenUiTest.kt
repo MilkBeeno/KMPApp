@@ -9,6 +9,10 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
@@ -16,6 +20,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
 import com.hlc.kmpapp.testing.UiTestBase
 import com.hlc.kmpapp.testing.Verifies
+import com.hlc.kmpapp.testing.awaitNoNode
 import com.hlc.kmpapp.testing.awaitNode
 import com.hlc.kmpapp.ui.AppTheme
 import kotlin.test.Test
@@ -51,6 +56,28 @@ class EmailLoginScreenUiTest : UiTestBase() {
 
         submit.assertIsEnabled().performClick()
         assertEquals(1, submits)
+    }
+
+    @Test
+    @Verifies("REQ-APP-AUTH-LOGIN-GOOGLE/AC4")
+    fun googleButtonAppearsOnlyWhenAvailableAndTheDividerOnlyWithAnotherWayIn() = runComposeUiTest {
+        var links by mutableStateOf(EmailLoginLinks(onPhone = {}, onSignUp = {}, onForgotPassword = {}))
+        var taps = 0
+        setContent { AppTheme { EmailLoginScreen(state, {}, {}, {}, {}, links = links) } }
+        awaitNode(hasText("Continue with Phone Number"))
+        onNodeWithTag(AuthTestTags.EMAIL_LOGIN_GOOGLE).assertDoesNotExist()
+        // 还有手机登录这一种，所以「or」在
+        awaitNode(hasText("or"))
+
+        links = EmailLoginLinks()
+        awaitNoNode(hasText("or"))
+
+        links = EmailLoginLinks(onGoogle = { taps++ })
+
+        awaitNode(hasText("or"))
+        awaitNode(hasTestTag(AuthTestTags.EMAIL_LOGIN_GOOGLE) and hasText("Continue with Google"))
+        onNodeWithTag(AuthTestTags.EMAIL_LOGIN_GOOGLE).performScrollTo().performClick()
+        assertEquals(1, taps)
     }
 
     @Test

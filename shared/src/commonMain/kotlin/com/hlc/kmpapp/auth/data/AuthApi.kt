@@ -43,6 +43,16 @@ internal class AuthApi(
         )
     }
 
+    /** 用 Google 的凭证登录；这个 Google 账号没注册过时由服务端新建。 */
+    suspend fun loginByGoogle(idToken: String, displayName: String): ApiReply<LoginResult> = api.requestForReply(
+        post(
+            "/api/next/c/user/third/appThirdLogin",
+            GoogleLoginInput.serializer(),
+            GoogleLoginInput(token = idToken, nickName = displayName),
+        ),
+        LoginResult.serializer(),
+    )
+
     /** @param token 会话建立前用它代替当前会话。 */
     suspend fun signInState(token: String? = null): ApiResult<SignInState> = api.request(
         ApiRequest(HttpMethod.Get, "/api/next/c/user/auth/signinStatusV1", tokenOverride = token),
@@ -183,6 +193,9 @@ internal enum class VerifyPurpose(val action: String) {
     BindContact("tobind"),
     ChangeContact("update"),
 }
+
+@Serializable
+private class GoogleLoginInput(val token: String, val nickName: String, val platform: String = "google")
 
 @Serializable
 private class ExistInput(val email: String)

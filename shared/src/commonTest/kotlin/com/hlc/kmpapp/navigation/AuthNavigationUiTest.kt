@@ -16,6 +16,16 @@ import androidx.compose.ui.test.performTextInput
 import com.hlc.kmpapp.account.ui.AccountTestTags
 import com.hlc.kmpapp.auth.ui.AuthTestTags
 import com.hlc.kmpapp.testing.FakeBackend
+import com.hlc.kmpapp.auth.data.GoogleAuthorization
+import com.hlc.kmpapp.auth.data.GoogleAuthorizer
+import com.hlc.kmpapp.testing.FakeWebPage
+import com.hlc.kmpapp.testing.GOOGLE_LOGIN_PATH
+import io.ktor.client.engine.mock.MockRequestHandleScope
+import io.ktor.client.request.HttpRequestData
+import io.ktor.client.request.HttpResponseData
+import com.hlc.kmpapp.testing.LOGIN_PATH
+import com.hlc.kmpapp.testing.json
+import com.hlc.kmpapp.ui.WEB_PAGE_TAG
 import com.hlc.kmpapp.testing.RESET_PASSWORD_PATH
 import com.hlc.kmpapp.testing.UiTestBase
 import com.hlc.kmpapp.testing.Verifies
@@ -29,6 +39,7 @@ import com.hlc.kmpapp.testing.testSession
 import io.ktor.http.encodedPath
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 @OptIn(ExperimentalTestApi::class)
 class AuthNavigationUiTest : UiTestBase() {
@@ -189,6 +200,73 @@ class AuthNavigationUiTest : UiTestBase() {
             backend.container.navigator.back()
             assertEquals(listOf(AppRoute.Account, AppRoute.ChangePassword), backend.container.navigator.routes)
         }
+
+    private val googleAuthorizer = GoogleAuthorizer { GoogleAuthorization.Granted("google-id-token", "Ada") }
+    private val googleRespond: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData = { request ->
+        if (request.url.encodedPath == GOOGLE_LOGIN_PATH) reply("""{"user":{"id":7}}""", cookie = "USER_TOKEN=fresh")
+        else replySignedIn(request)
+    }
+
+    @Test
+    fun googleButtonSignsInOnlyWhenAnAuthorizerIsInstalled() =
+        runAppTest(FakeBackend(google = googleAuthorizer, respond = googleRespond)) { backend ->
+            openEmailLogin()
+            tap(AuthTestTags.EMAIL_LOGIN_GOOGLE)
+
+            awaitNode(hasTestTag(AccountTestTags.SIGN_OUT))
+            assertEquals(1, backend.requestsTo(GOOGLE_LOGIN_PATH).size)
+        }
+
+    @Test
+    fun withoutAnAuthorizerNeitherPageOffersGoogle() = runAppTest(FakeBackend()) {
+        openEmailLogin()
+        awaitNode(hasTestTag(AuthTestTags.EMAIL_LOGIN_PHONE))
+        onNodeWithTag(AuthTestTags.EMAIL_LOGIN_GOOGLE).assertDoesNotExist()
+
+        tap(AuthTestTags.EMAIL_LOGIN_SIGN_UP)
+        awaitNode(hasTestTag(AuthTestTags.REGISTER_ENTRY_EMAIL))
+        onNodeWithTag(AuthTestTags.REGISTER_ENTRY_GOOGLE).assertDoesNotExist()
+    }
+
+    /** 第一次登录被要求人机验证；带着 ticket-9 重发才成功。 */
+    private fun captchaBackend() = FakeBackend(captcha = null, captchaUrl = "https://captcha.test/slide") { request ->
+        val verified = request.headers["x-tianyu-ticket"] == "ticket-9"
+        if (request.url.encodedPath == LOGIN_PATH && !verified) reply(code = 2_000_024) else replySignedIn(request)
+    }
+
+    @Test
+    @Verifies("REQ-APP-AUTH-CAPTCHA/AC1", "REQ-APP-AUTH-CAPTCHA/AC2")
+    fun captchaPageAppearsAndItsTicketLetsTheSameRequestThrough() = runAppTest(captchaBackend()) { backend ->
+        openEmailLogin()
+        submitLogin()
+
+        awaitNode(hasTestTag(WEB_PAGE_TAG))
+        assertEquals("https://captcha.test/slide", backend.webPage.url)
+        assertNull(backend.webPage.sessionToken)
+        backend.webPage.notify(FakeWebPage.CAPTCHA_TICKET, """{"ticket":"ticket-9"}""")
+
+        // 用户不用重新填写：同一个登录请求带着凭证重发
+        awaitNode(hasTestTag(AccountTestTags.SIGN_OUT))
+        awaitNoNode(hasTestTag(WEB_PAGE_TAG))
+        val logins = backend.requestsTo(LOGIN_PATH)
+        assertEquals(listOf(null, "ticket-9"), logins.map { it.headers["x-tianyu-ticket"] })
+        assertEquals(logins[0].json(), logins[1].json())
+    }
+
+    @Test
+    @Verifies("REQ-APP-AUTH-CAPTCHA/AC3")
+    fun closingTheCaptchaPageFailsTheRequestAndKeepsTheInput() = runAppTest(captchaBackend()) { backend ->
+        openEmailLogin()
+        submitLogin()
+        awaitNode(hasTestTag(WEB_PAGE_TAG))
+
+        backend.webPage.askToClose()
+
+        awaitNode(hasText("Request failed, please try again"))
+        awaitNoNode(hasTestTag(WEB_PAGE_TAG))
+        awaitNode(hasTestTag(AuthTestTags.EMAIL_LOGIN_EMAIL) and hasContentDescription("Email, a@b.com"))
+        assertEquals(1, backend.requestsTo(LOGIN_PATH).size)
+    }
 
     @Test
     fun resetPasswordEndsOnWelcome() = runAppTest(

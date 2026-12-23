@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -36,6 +37,7 @@ import com.hlc.kmpapp.resources.login_continue_with_phone
 import com.hlc.kmpapp.resources.login_email
 import com.hlc.kmpapp.resources.login_forgot_password
 import com.hlc.kmpapp.resources.login_no_account
+import com.hlc.kmpapp.resources.login_google
 import com.hlc.kmpapp.resources.login_or
 import com.hlc.kmpapp.resources.login_password
 import com.hlc.kmpapp.resources.login_sign_in
@@ -47,6 +49,8 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /** 去别的页面的入口，对应功能做好之前为 null，不显示。 */
 internal class EmailLoginLinks(
+    /** 没有配置 Google 登录时为 null，按钮不显示。 */
+    val onGoogle: (() -> Unit)? = null,
     val onPhone: (() -> Unit)? = null,
     val onSignUp: (() -> Unit)? = null,
     val onForgotPassword: (() -> Unit)? = null,
@@ -108,10 +112,17 @@ internal fun EmailLoginScreen(
 
 @Composable
 private fun OtherEntries(links: EmailLoginLinks) {
-    if (links.onPhone != null) {
+    // 「or」隔开的是密码登录和其他登录方式，有任何一种就显示
+    if (links.onGoogle != null || links.onPhone != null) {
         Spacer(Modifier.height(KmpSpace.Stack.xl))
         OrDivider()
+    }
+    if (links.onGoogle != null) {
         Spacer(Modifier.height(KmpSpace.Stack.xl))
+        GoogleButton(links.onGoogle, AuthTestTags.EMAIL_LOGIN_GOOGLE)
+    }
+    if (links.onPhone != null) {
+        Spacer(Modifier.height(if (links.onGoogle != null) KmpSpace.Stack.md else KmpSpace.Stack.xl))
         ActionButton(
             label = stringResource(Res.string.login_continue_with_phone),
             onClick = links.onPhone,
@@ -153,8 +164,22 @@ private fun OtherEntries(links: EmailLoginLinks) {
     }
 }
 
+/** 按 Google 的品牌规范用官方配色的标识，不跟随按钮的文字颜色。 */
 @Composable
-private fun OrDivider() {
+internal fun GoogleButton(onClick: () -> Unit, tag: String) {
+    ActionButton(
+        label = stringResource(Res.string.login_google),
+        onClick = onClick,
+        intent = ActionButtonIntent.Neutral,
+        size = ActionButtonSize.Md,
+        leadingIcon = KmpIcons.Google,
+        leadingIconTint = Color.Unspecified,
+        modifier = Modifier.fillMaxWidth().testTag(tag),
+    )
+}
+
+@Composable
+internal fun OrDivider() {
     Row(
         horizontalArrangement = Arrangement.spacedBy(KmpSpace.Inline.md),
         verticalAlignment = Alignment.CenterVertically,

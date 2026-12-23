@@ -57,9 +57,9 @@
 
 ## 7. M7 Google、人机验证与注销（依赖 M3，需要客户端 ID 与网页地址）
 
-- [ ] 7.1 Android、iOS 的 Google 授权与登录（REQ-APP-AUTH-LOGIN-GOOGLE）。
-- [ ] 7.2 Android、iOS 的滑块网页宿主（REQ-APP-AUTH-CAPTCHA）。
-- [ ] 7.3 注销网页与完成页（REQ-APP-ACCOUNT-DELETE）。
+- [ ] 7.1 Android、iOS 的 Google 授权与登录（REQ-APP-AUTH-LOGIN-GOOGLE）。（登录接口、按钮、取消与失败的处理已做并有测试；两端真正的授权要等客户端 ID，`Q-GOOGLE-CLIENT`。）
+- [ ] 7.2 Android、iOS 的滑块网页宿主（REQ-APP-AUTH-CAPTCHA）。（宿主已做，iOS 上用本机测试页走通；Android 没实机试；真实滑块页要等地址，`Q-H5-URL`。）
+- [ ] 7.3 注销网页与完成页（REQ-APP-ACCOUNT-DELETE）。（已做，iOS 上用本机测试页走通；真实网页的地址、身份识别方式和通知方式待确认，`Q-DELETE-URL`。）
 
 ## 8. M8 Web 端接通真实后端（依赖 M5、M7，需要后端放行跨域）
 

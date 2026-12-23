@@ -33,6 +33,13 @@ internal class AuthRepository(
             ApiResult.NetworkError -> ApiResult.NetworkError
         }
 
+    suspend fun signInWithGoogle(granted: GoogleAuthorization.Granted): ApiResult<Unit> =
+        when (val token = tokenFrom(api.loginByGoogle(granted.idToken, granted.displayName))) {
+            is ApiResult.Success -> establish(token.data, SessionChange.SignedIn)
+            is ApiResult.Failure -> token
+            ApiResult.NetworkError -> ApiResult.NetworkError
+        }
+
     /** 用手机号登录，成功后记住这次的区号，下次默认用它。 */
     suspend fun signInWithPhone(phone: Contact.Phone, password: String): ApiResult<Unit> {
         val dialCode = phone.dialCode.toIntOrNull() ?: return unusable()

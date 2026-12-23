@@ -88,6 +88,10 @@
     <string name="account_sign_out">Sign Out</string>
     <string name="account_sign_out_message">Are you sure to log out of Followme?</string>
 
+    <string name="login_google">Continue with Google</string>
+    <string name="account_delete">Delete account</string>
+    <string name="deletion_done_title">The deletion application had submitted</string>
+    <string name="deletion_done_detail">After being reviewed, your account will be deleted after 15 days (%1$s). Before that, you can revoke the deletion by logging in again.</string>
     <string name="account_password">Password</string>
     <string name="change_password_title">Change Password</string>
     <string name="change_password_current">Current Password</string>

@@ -6,7 +6,10 @@ internal object AccountTestTags {
     const val PHONE: String = "account.info.phoneRow"
     const val EMAIL: String = "account.info.emailRow"
     const val PASSWORD: String = "account.info.passwordRow"
+    const val DELETE: String = "account.info.deleteRow"
     const val SIGN_OUT: String = "account.info.signOutButton"
+    const val DELETION_CLOSE: String = "account.deletionDone.closeButton"
+    const val DELETION_DETAIL: String = "account.deletionDone.detailText"
 
     const val PASSWORD_CURRENT: String = "account.changePassword.currentField"
     const val PASSWORD_NEW: String = "account.changePassword.newField"

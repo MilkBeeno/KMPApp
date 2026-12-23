@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -27,6 +28,8 @@ import com.hlc.kmpapp.account.ui.ContactCodeViewModel
 import com.hlc.kmpapp.account.ui.ContactInputActions
 import com.hlc.kmpapp.account.ui.ContactInputScreen
 import com.hlc.kmpapp.account.ui.ContactInputViewModel
+import com.hlc.kmpapp.account.ui.DeletionDoneScreen
+import com.hlc.kmpapp.auth.domain.DeletionDate
 import com.hlc.kmpapp.account.ui.VerifyIdentityScreen
 import com.hlc.kmpapp.account.ui.VerifyIdentityViewModel
 import com.hlc.kmpapp.auth.domain.ContactType
@@ -34,6 +37,7 @@ import com.hlc.kmpapp.auth.ui.AvatarCropScreen
 import com.hlc.kmpapp.auth.ui.EmailLoginLinks
 import com.hlc.kmpapp.auth.ui.EmailLoginScreen
 import com.hlc.kmpapp.auth.ui.EmailRegisterScreen
+import com.hlc.kmpapp.auth.ui.GoogleLoginViewModel
 import com.hlc.kmpapp.auth.ui.EmailRegisterViewModel
 import com.hlc.kmpapp.auth.ui.PhoneLoginScreen
 import com.hlc.kmpapp.auth.ui.PhoneLoginViewModel
@@ -49,6 +53,11 @@ import com.hlc.kmpapp.auth.ui.EmailLoginViewModel
 import com.hlc.kmpapp.auth.ui.WelcomeScreen
 import com.hlc.kmpapp.core.platform.encodeToJpeg
 import com.hlc.kmpapp.core.platform.rememberImagePicker
+import com.hlc.kmpapp.core.platform.utcOffsetMillis
+import com.hlc.kmpapp.core.web.WebBridgeEvent
+import com.hlc.kmpapp.ui.CaptchaController
+import com.hlc.kmpapp.ui.WebPageContent
+import com.hlc.kmpapp.ui.WebPageScreen
 import com.hlc.kmpapp.designsystem.components.KmpToastHost
 import com.hlc.kmpapp.designsystem.components.KmpToastState
 import com.hlc.kmpapp.designsystem.gallery.DesignSystemGalleryScreen
@@ -58,6 +67,7 @@ import com.hlc.kmpapp.navigation.AppRoute
 import com.hlc.kmpapp.ui.AppTheme
 import com.hlc.kmpapp.ui.UiMessage
 import com.hlc.kmpapp.ui.UiMessages
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.getString
 
@@ -84,12 +94,14 @@ public fun App(container: AppContainer, modifier: Modifier = Modifier): Unit {
                     AppRoute.EmailLogin -> EmailLoginRoute(container, entry)
                     AppRoute.PhoneLogin -> PhoneLoginRoute(container, entry)
                     AppRoute.ResetPassword -> ResetPasswordRoute(container, entry)
-                    AppRoute.RegisterEntry -> RegisterEntryScreen(
-                        userAgreementUrl = container.userAgreementUrl,
-                        privacyPolicyUrl = container.privacyPolicyUrl,
-                        onEmail = { navigator.push(AppRoute.EmailRegister) },
-                        onSignIn = { navigator.replaceTop(AppRoute.EmailLogin) },
-                        onBack = navigator::back,
+                    AppRoute.RegisterEntry -> RegisterEntryRoute(container, entry)
+                    AppRoute.DeleteAccount -> DeleteAccountRoute(container)
+                    AppRoute.DeletionDone -> DeletionDoneScreen(
+                        deletionDate = remember(entry) {
+                            val submittedAt = container.deletionSubmittedAt ?: container.clock()
+                            DeletionDate.format(submittedAt, utcOffsetMillis(submittedAt))
+                        },
+                        onClose = { navigator.resetTo(listOf(AppRoute.Welcome)) },
                     )
                     AppRoute.EmailRegister -> EmailRegisterRoute(container, entry)
                     AppRoute.SetPassword -> SetPasswordRoute(container, entry)
@@ -101,22 +113,82 @@ public fun App(container: AppContainer, modifier: Modifier = Modifier): Unit {
                     AppRoute.ContactCode -> ContactCodeRoute(container, entry)
                 }
             }
+            CaptchaPage(container.captcha, container.webPage)
             MessageToast(container.messages)
         }
     }
+}
+
+/** 有请求被要求人机验证时，滑块页盖在当前页面上。 */
+@Composable
+private fun CaptchaPage(captcha: CaptchaController, page: WebPageContent) {
+    val active by captcha.active.collectAsState()
+    if (active == null) return
+    WebPageScreen(
+        url = captcha.url,
+        // 滑块页不需要知道是谁
+        sessionToken = null,
+        onEvent = { if (it is WebBridgeEvent.CaptchaTicket) captcha.complete(it.ticket) },
+        onClose = captcha::dismiss,
+        page = page,
+    )
+}
+
+@Composable
+private fun DeleteAccountRoute(container: AppContainer) {
+    val scope = rememberCoroutineScope()
+    val url = container.deleteAccountUrl
+    WebPageScreen(
+        url = url,
+        sessionToken = remember(url) { container.sessionTokenFor(url) },
+        onEvent = {
+            if (it is WebBridgeEvent.AccountDeletionSubmitted) {
+                scope.launch { container.accountRepository.deletionSubmitted() }
+            }
+        },
+        onClose = container.navigator::back,
+        page = container.webPage,
+    )
+}
+
+/** 没有配置 Google 登录时返回 null，页面据此不显示按钮。 */
+@Composable
+private fun googleLogin(container: AppContainer, entry: AppEntry): GoogleLoginViewModel? {
+    val authorizer = container.googleAuthorizer ?: return null
+    return viewModel(entry, key = "google") {
+        GoogleLoginViewModel(authorizer, container.authRepository, container.messages)
+    }
+}
+
+@Composable
+private fun RegisterEntryRoute(container: AppContainer, entry: AppEntry) {
+    val google = googleLogin(container, entry)
+    val googleLoading = google?.loading?.collectAsState()?.value ?: false
+    RegisterEntryScreen(
+        userAgreementUrl = container.userAgreementUrl,
+        privacyPolicyUrl = container.privacyPolicyUrl,
+        onEmail = { container.navigator.push(AppRoute.EmailRegister) },
+        onSignIn = { container.navigator.replaceTop(AppRoute.EmailLogin) },
+        onBack = container.navigator::back,
+        onGoogle = google?.let { it::start },
+        loading = googleLoading,
+    )
 }
 
 @Composable
 private fun EmailLoginRoute(container: AppContainer, entry: AppEntry) {
     val viewModel = viewModel(entry) { EmailLoginViewModel(container.authRepository, container.messages) }
     val state by viewModel.state.collectAsState()
+    val google = googleLogin(container, entry)
+    val googleLoading = google?.loading?.collectAsState()?.value ?: false
     EmailLoginScreen(
-        state = state,
+        state = if (googleLoading) state.copy(loading = true) else state,
         onEmailChange = viewModel::onEmailChange,
         onPasswordChange = viewModel::onPasswordChange,
         onSubmit = viewModel::submit,
         onBack = container.navigator::back,
         links = EmailLoginLinks(
+            onGoogle = google?.let { it::start },
             onPhone = { container.navigator.push(AppRoute.PhoneLogin) },
             onSignUp = { container.navigator.replaceTop(AppRoute.RegisterEntry) },
             onForgotPassword = { container.navigator.push(AppRoute.ResetPassword) },
@@ -268,6 +340,9 @@ private fun AccountRoute(container: AppContainer, entry: AppEntry) {
             onPhone = { startContactChange(container, ContactType.Phone) },
             onEmail = { startContactChange(container, ContactType.Email) },
             onPassword = { container.navigator.push(AppRoute.ChangePassword) },
+            onDelete = if (container.deleteAccountUrl.isBlank()) null else {
+                { container.navigator.push(AppRoute.DeleteAccount) }
+            },
         ),
     )
 }

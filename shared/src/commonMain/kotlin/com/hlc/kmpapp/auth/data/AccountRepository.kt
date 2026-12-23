@@ -16,6 +16,11 @@ internal class AccountRepository(
         return result
     }
 
+    /** 注销网页通知申请已提交：本机退出登录。账号在宽限期内还在，所以不通知服务端退出。 */
+    suspend fun deletionSubmitted() {
+        sessions.end(SessionChange.AccountDeleted)
+    }
+
     /** 绑定成功后本地会话里对应的一项换成新的，账号信息页随之更新。 */
     suspend fun bindContact(contact: Contact, ticket: String): ApiResult<Unit> {
         val origin = sessions.snapshot()

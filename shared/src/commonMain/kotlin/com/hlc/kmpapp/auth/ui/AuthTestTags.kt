@@ -59,5 +59,8 @@ internal object AuthTestTags {
     const val RESET_SUBMIT: String = "auth.resetPassword.submitButton"
     const val RESET_SWITCH: String = "auth.resetPassword.switchButton"
 
+    const val EMAIL_LOGIN_GOOGLE: String = "auth.emailLogin.googleButton"
+    const val REGISTER_ENTRY_GOOGLE: String = "auth.registerEntry.googleButton"
+
     const val EMAIL_LOGIN_SUBMIT: String = "auth.emailLogin.submitButton"
 }

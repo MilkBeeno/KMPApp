@@ -1,6 +1,9 @@
 package com.hlc.kmpapp.auth.ui
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.semantics.SemanticsActions
@@ -14,6 +17,8 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runComposeUiTest
 import com.hlc.kmpapp.testing.UiTestBase
@@ -84,6 +89,23 @@ class RegisterEntryScreenUiTest : UiTestBase() {
         agreement.tapVisibleLink("User Agreement")
 
         assertEquals(listOf("https://example.test/privacy", "https://example.test/agreement"), opened)
+    }
+
+    @Test
+    @Verifies("REQ-APP-AUTH-LOGIN-GOOGLE/AC4")
+    fun googleButtonAndDividerAppearOnlyWhenGoogleSignInIsAvailable() = runComposeUiTest {
+        var onGoogle by mutableStateOf<(() -> Unit)?>(null)
+        var taps = 0
+        setContent { AppTheme { RegisterEntryScreen("", "", {}, {}, {}, onGoogle = onGoogle) } }
+        awaitNode(hasText("Sign up with Email"))
+        onNodeWithTag(AuthTestTags.REGISTER_ENTRY_GOOGLE).assertDoesNotExist()
+        onNodeWithText("or").assertDoesNotExist()
+
+        onGoogle = { taps++ }
+
+        awaitNode(hasText("or"))
+        onNodeWithTag(AuthTestTags.REGISTER_ENTRY_GOOGLE).performScrollTo().performClick()
+        assertEquals(1, taps)
     }
 
     @Test

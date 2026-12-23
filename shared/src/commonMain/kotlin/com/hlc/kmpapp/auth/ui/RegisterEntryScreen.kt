@@ -43,7 +43,9 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /**
- * 选择注册方式，并告知协议。Google 注册随 Google 登录加入。
+ * 选择注册方式，并告知协议。
+ *
+ * @param onGoogle 没有配置 Google 登录时为 null，按钮和「or」分隔线都不显示。
  *
  * @param userAgreementUrl 为空时协议名称只是普通文字；[privacyPolicyUrl] 同理。
  */
@@ -55,9 +57,11 @@ internal fun RegisterEntryScreen(
     onSignIn: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onGoogle: (() -> Unit)? = null,
+    loading: Boolean = false,
 ) {
     val colors = KmpTheme.colors
-    FormPage(modifier = modifier, onBack = onBack) {
+    FormPage(modifier = modifier, onBack = onBack, loading = loading) {
         Text(
             stringResource(Res.string.register_entry_title),
             style = KmpTheme.typography.display.sm,
@@ -78,6 +82,12 @@ internal fun RegisterEntryScreen(
             leadingIcon = KmpIcons.Email,
             modifier = Modifier.fillMaxWidth().testTag(AuthTestTags.REGISTER_ENTRY_EMAIL),
         )
+        if (onGoogle != null) {
+            Spacer(Modifier.height(KmpSpace.Stack.xl))
+            OrDivider()
+            Spacer(Modifier.height(KmpSpace.Stack.xl))
+            GoogleButton(onGoogle, AuthTestTags.REGISTER_ENTRY_GOOGLE)
+        }
         Spacer(Modifier.height(KmpSpace.Stack.xl))
         Row(
             horizontalArrangement = Arrangement.Center,

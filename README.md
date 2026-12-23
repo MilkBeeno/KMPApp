@@ -45,6 +45,8 @@ sdk.dir=/your/path/to/Android/sdk
 | `kmpapp.code.key` | `KMPAPP_CODE_KEY` | 发送验证码加密的密钥，8 字节 |
 | `kmpapp.url.userAgreement` | `KMPAPP_URL_USER_AGREEMENT` | 用户协议网页的地址；不配时注册页的协议名称不可点 |
 | `kmpapp.url.privacyPolicy` | `KMPAPP_URL_PRIVACY_POLICY` | 隐私政策网页的地址；同上 |
+| `kmpapp.url.captcha` | `KMPAPP_URL_CAPTCHA` | 滑块验证页的地址；不配时被要求人机验证的请求按失败处理 |
+| `kmpapp.url.deleteAccount` | `KMPAPP_URL_DELETE_ACCOUNT` | 注销网页的地址；不配时账号信息页不显示「Delete account」 |
 
 两处都有时以 `local.properties` 为准。不配置也能编译和跑测试，只是请求都按网络失败处理。这些值会编译进应用，能被提取出来，不能当作机密依赖。
 

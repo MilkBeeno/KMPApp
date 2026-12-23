@@ -7,7 +7,7 @@ internal class SessionNavigation {
     fun start(isSignedIn: Boolean): List<AppRoute> =
         listOf(if (isSignedIn) AppRoute.Account else AppRoute.Welcome)
 
-    /** 去向由变化的原因决定。注销完成页做好后，注销改去那里。 */
+    /** 去向由变化的原因决定。 */
     fun after(change: SessionChange): List<AppRoute> = when (change) {
         SessionChange.SignedIn -> listOf(AppRoute.Account)
         // 完善资料可以跳过，下面垫着账号页
@@ -15,9 +15,10 @@ internal class SessionNavigation {
         SessionChange.SignedOut,
         SessionChange.PasswordChanged,
         SessionChange.PasswordReset,
-        SessionChange.AccountDeleted,
         SessionChange.Expired,
         -> listOf(AppRoute.Welcome)
+        // 这一页只在提交之后出现一次：进程被回收后不恢复，回到欢迎页
+        SessionChange.AccountDeleted -> listOf(AppRoute.DeletionDone)
     }
 
     /**
@@ -34,7 +35,9 @@ internal class SessionNavigation {
 
     private companion object {
         // 修改密码页可以去找回密码，所以已登录时找回密码页也在允许之列
-        val SIGNED_IN = setOf(AppRoute.Account, AppRoute.ProfileSetup, AppRoute.ChangePassword, AppRoute.ResetPassword)
+        val SIGNED_IN = setOf(
+            AppRoute.Account, AppRoute.ProfileSetup, AppRoute.ChangePassword, AppRoute.ResetPassword, AppRoute.DeleteAccount,
+        )
 
         /** 这些页面要用的内容（验证凭证、换绑进度）只在内存里，恢复到它们前面一页为止。 */
         val MEMORY_ONLY =

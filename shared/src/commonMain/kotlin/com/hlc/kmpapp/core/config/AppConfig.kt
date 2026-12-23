@@ -22,6 +22,10 @@ internal class AppConfig(
     /** 两个协议页的地址；为空时注册方式页的协议名称不可点。 */
     val userAgreementUrl: String = "",
     val privacyPolicyUrl: String = "",
+    /** 滑块验证页的地址；为空时被要求人机验证的请求按失败处理。 */
+    val captchaUrl: String = "",
+    /** 注销网页的地址；为空时账号信息页不显示「Delete account」。 */
+    val deleteAccountUrl: String = "",
 ) {
     val isApiConfigured: Boolean get() = apiBaseUrl.isNotEmpty()
 
@@ -44,6 +48,8 @@ internal class AppConfig(
             appVersion = GeneratedAppConfig.APP_VERSION,
             userAgreementUrl = GeneratedAppConfig.USER_AGREEMENT_URL,
             privacyPolicyUrl = GeneratedAppConfig.PRIVACY_POLICY_URL,
+            captchaUrl = GeneratedAppConfig.CAPTCHA_URL,
+            deleteAccountUrl = GeneratedAppConfig.DELETE_ACCOUNT_URL,
         )
     }
 }

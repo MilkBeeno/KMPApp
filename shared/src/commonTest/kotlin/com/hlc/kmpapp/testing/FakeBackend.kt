@@ -1,6 +1,7 @@
 package com.hlc.kmpapp.testing
 
 import com.hlc.kmpapp.AppContainer
+import com.hlc.kmpapp.auth.data.GoogleAuthorizer
 import com.hlc.kmpapp.auth.data.Session
 import com.hlc.kmpapp.auth.data.SessionStore
 import com.hlc.kmpapp.auth.data.UserProfile
@@ -45,13 +46,17 @@ internal const val RESET_PASSWORD_PATH = "/api/next/c/user/user/passwordNew"
 internal const val REGION_PATH = "/api/next/c/aggregate/region/getRegionInfo"
 internal const val CHANGE_PASSWORD_PATH = "/api/next/c/user/user/passwordUpdateByOld"
 internal const val BIND_CONTACT_PATH = "/api/next/c/user/v2/auth/concat/bind"
+internal const val GOOGLE_LOGIN_PATH = "/api/next/c/user/third/appThirdLogin"
 internal const val SIGN_IN_STATE_PATH = "/api/next/c/user/auth/signinStatusV1"
 
 /** 正式的 [AppContainer]，只把网络换成假服务端、存储换成内存。密钥都是测试专用值。 */
 internal class FakeBackend(
     savedSession: Session? = null,
     configured: Boolean = true,
-    captcha: CaptchaHost = CaptchaHost { null },
+    captcha: CaptchaHost? = CaptchaHost { null },
+    google: GoogleAuthorizer? = null,
+    captchaUrl: String = "",
+    deleteAccountUrl: String = "",
     canSendCookie: Boolean = true,
     private val respond: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData = { reply() },
 ) {
@@ -71,6 +76,8 @@ internal class FakeBackend(
             passwordIv = if (configured) "testiv01" else "",
             codeRequestKey = "testkey2",
             appVersion = "1.0.0",
+            captchaUrl = captchaUrl,
+            deleteAccountUrl = deleteAccountUrl,
         ),
         platform = PlatformIdentity("3", "android", "3", "androidapp", "Pixel 5;中", "14", canSendCookie),
         http = HttpClient(MockEngine) {
@@ -81,9 +88,12 @@ internal class FakeBackend(
                 addHandler { request -> requests += request; respond(request) }
             }
         },
-        captcha = captcha,
+        captchaHost = captcha,
+        google = google,
         now = { now },
     )
+    /** 代替真正的网页控件，测试用它假装网页发来消息。 */
+    val webPage = FakeWebPage().also { container.webPage = it }
     val sessions = container.sessions
     val api = container.api
     val repository = container.authRepository

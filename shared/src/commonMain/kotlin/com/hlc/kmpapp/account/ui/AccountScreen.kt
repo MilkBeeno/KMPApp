@@ -34,6 +34,7 @@ import com.hlc.kmpapp.designsystem.theme.KmpTheme
 import com.hlc.kmpapp.resources.Res
 import com.hlc.kmpapp.resources.account_add
 import com.hlc.kmpapp.resources.account_email
+import com.hlc.kmpapp.resources.account_delete
 import com.hlc.kmpapp.resources.account_nickname
 import com.hlc.kmpapp.resources.account_password
 import com.hlc.kmpapp.resources.account_phone
@@ -75,6 +76,10 @@ internal fun AccountScreen(
         InfoRow(stringResource(Res.string.account_email), state.email ?: add, AccountTestTags.EMAIL, links.onEmail)
         HorizontalDivider(thickness = KmpLineWidth.divider, color = KmpTheme.colors.border.default)
         InfoRow(stringResource(Res.string.account_password), value = "", AccountTestTags.PASSWORD, links.onPassword)
+        if (links.onDelete != null) {
+            HorizontalDivider(thickness = KmpLineWidth.divider, color = KmpTheme.colors.border.default)
+            InfoRow(stringResource(Res.string.account_delete), value = "", AccountTestTags.DELETE, links.onDelete)
+        }
         Spacer(Modifier.height(KmpSpace.Section.xl))
         ActionButton(
             label = stringResource(Res.string.account_sign_out),
@@ -103,6 +108,8 @@ internal class AccountLinks(
     val onPhone: (() -> Unit)? = null,
     val onEmail: (() -> Unit)? = null,
     val onPassword: (() -> Unit)? = null,
+    /** 没有配置注销网页的地址时为 null，这一行不显示。 */
+    val onDelete: (() -> Unit)? = null,
 )
 
 @Composable

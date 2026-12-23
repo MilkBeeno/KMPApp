@@ -35,6 +35,13 @@ abstract class GenerateAppConfig : DefaultTask() {
             val url = values.get().getValue(name)
             require(url.isEmpty() || url.startsWith("https://")) { "$name 必须以 https:// 开头" }
         }
+        // 这两页在应用里打开，本机调试时可以指向 localhost
+        listOf("CAPTCHA_URL", "DELETE_ACCOUNT_URL").forEach { name ->
+            val url = values.get().getValue(name)
+            require(url.isEmpty() || url.startsWith("https://") || Regex("^http://localhost(:\\d+)?(/.*)?$").matches(url)) {
+                "$name 必须以 https:// 开头（本机调试可以用 http://localhost）"
+            }
+        }
         listOf("PASSWORD_KEY", "PASSWORD_IV", "CODE_REQUEST_KEY").forEach { name ->
             val size = values.get().getValue(name).toByteArray().size
             require(size == 0 || size == 8) { "$name 必须是 8 字节，见 README 的「接口配置」" }
@@ -69,6 +76,8 @@ val generateAppConfig = tasks.register<GenerateAppConfig>("generateAppConfig") {
             "CODE_REQUEST_KEY" to localConfig("kmpapp.code.key", "KMPAPP_CODE_KEY"),
             "USER_AGREEMENT_URL" to localConfig("kmpapp.url.userAgreement", "KMPAPP_URL_USER_AGREEMENT"),
             "PRIVACY_POLICY_URL" to localConfig("kmpapp.url.privacyPolicy", "KMPAPP_URL_PRIVACY_POLICY"),
+            "CAPTCHA_URL" to localConfig("kmpapp.url.captcha", "KMPAPP_URL_CAPTCHA"),
+            "DELETE_ACCOUNT_URL" to localConfig("kmpapp.url.deleteAccount", "KMPAPP_URL_DELETE_ACCOUNT"),
         ),
     )
     outputDir.set(layout.buildDirectory.dir("generated/appConfig/kotlin"))
