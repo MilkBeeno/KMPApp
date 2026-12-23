@@ -45,7 +45,7 @@ GitHub CI 的 `android-web` job 显式执行此任务并上传 `KMPApp-contract-
 | --- | --- |
 | `Authorization` | `Bearer <token>`，未登录时不带 |
 | `Cookie` | `USER_TOKEN=<token>`；浏览器不允许脚本设置，Web 端由浏览器自己带 |
-| `x-app-info` | `<版本>;<终端>;<设备标识>;<机型>;<系统版本>;<渠道>`，终端 1 为 iOS、3 为 Android，Web 待后端确认 |
+| `x-app-info` | `<版本>;<终端>;<设备标识>;<机型>;<系统版本>;<渠道>`，终端 1 为 iOS、3 为 Android，Web 待后端确认；版本必须是整数，由版本号去掉点号再补一个 0 得到（`1.0.0` 为 `1000`），带点号时登录接口返回「Server Error」 |
 | `lang` | `en-US` |
 | `serviceArea` | 登录状态返回的 `userServiceArea` |
 | `x-sdk-info` | followme 用来带统计与推送标识；本应用没有这些 SDK，三段都填设备标识，联调时核对 |
