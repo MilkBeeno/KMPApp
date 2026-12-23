@@ -29,7 +29,7 @@ internal class ClientInfo(
 ) {
     /** 同一个值既做请求头，也参与发送验证码的加密，两处必须一致。 */
     val appInfo: String = listOf(
-        appVersion, platform.terminal, deviceId, platform.model, platform.osVersion, CHANNEL,
+        appVersion.toVersionNumber(), platform.terminal, deviceId, platform.model, platform.osVersion, CHANNEL,
     ).joinToString(";") { it.toHeaderSegment() }
 
     /** followme 在这里带统计与推送标识；本应用没有这些 SDK，都填设备标识。 */
@@ -48,6 +48,12 @@ internal class ClientInfo(
         private const val CHANNEL = "official"
     }
 }
+
+/**
+ * 后端要求版本段是整数，写成 `1.0.0` 时登录接口返回「Server Error」。
+ * 换算规则与 followme 一致：去掉点号再补一个 0，`1.0.0` 为 `1000`。
+ */
+private fun String.toVersionNumber(): String = replace(".", "") + "0"
 
 /** 机型名可能含中文或分号：前者不能放进请求头，后者会打乱分段。 */
 private fun String.toHeaderSegment(): String = filter { it in ' '..'~' && it != ';' }

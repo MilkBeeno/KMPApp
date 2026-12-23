@@ -33,7 +33,7 @@ class ApiClientTest {
         assertEquals("a+b@c.com", sent.url.parameters["m"])
         assertEquals("Bearer token-1", sent.headers["Authorization"])
         assertEquals("USER_TOKEN=token-1", sent.headers["Cookie"])
-        assertEquals("1.0.0;3;device-1;Pixel 5;14;official", sent.headers["x-app-info"])
+        assertEquals("1000;3;device-1;Pixel 5;14;official", sent.headers["x-app-info"])
         assertEquals("beta", sent.headers["env"])
         assertEquals("SG", sent.headers["serviceArea"])
         assertNull(sent.headers["x-tianyu-ticket"])
