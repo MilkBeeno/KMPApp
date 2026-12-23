@@ -165,7 +165,7 @@ python3 -m unittest discover -s tools/spec-check/tests   # 脚本自身的测试
 
 - `spec-check`：脚本自身的单元测试、`prd_lint.py`、`trace_check.py`、`openspec validate --all --strict`（固定 `@fission-ai/openspec@1.3.0`）。
 - `android-web`：Kotlin 契约检查（`:shared:contractTest`）与协议参考文档产物、detekt 规则测试与设计规则检查、Android 单测、Web 浏览器测试、Android 与 Web 构建。
-- `ios-test`：在 macOS 上用 iOS 模拟器跑共享测试（含界面测试）。
+- `ios-test`：在 macOS 上用 iOS 模拟器跑共享测试（含界面测试）。只改文档（`docs/`、`openspec/`、`spec/` 和根目录的 Markdown）的 PR 会跳过 `ios-test`，GitHub 把跳过的必需检查算作通过；合入 `main` 后仍会运行。
 - `ios-app`：只在手动触发时编译并打包 iOS 应用。
 
 ### 接口协议变更
