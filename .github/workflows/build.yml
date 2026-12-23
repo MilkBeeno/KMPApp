@@ -1,8 +1,15 @@
 name: Build
 on:
+  # 功能分支由 pull_request 触发；push 只管主线，避免同一提交跑两轮、多占一台 macOS 机器
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
+
+# 同一 PR 有新提交时取消旧的一轮；主线和手动触发按 run_id 分组，互不取消
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
