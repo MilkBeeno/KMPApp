@@ -346,17 +346,10 @@ class AuthNavigationUiTest : UiTestBase() {
     }
 
     @Test
-    @Verifies("REQ-APP-STARTUP-GALLERY/AC1", "REQ-APP-STARTUP-GALLERY/AC2", "REQ-APP-STARTUP-CLEAN/AC1")
-    fun welcomeOpensGalleryAndReturnsWithoutLosingSignIn() = runAppTest(FakeBackend()) { backend ->
-        awaitNode(hasTestTag(AuthTestTags.WELCOME_DESIGN_SYSTEM))
-        onNodeWithText("Clicked 0 times").assertDoesNotExist()
-        onNodeWithTag(AuthTestTags.WELCOME_DESIGN_SYSTEM).performClick()
-        awaitNode(hasText("Design system"))
-        assertEquals(listOf(AppRoute.Welcome, AppRoute.DesignSystem), backend.container.navigator.routes)
-        onNodeWithText("Sign In").assertDoesNotExist()
-        onNodeWithContentDescription("Back").performClick()
+    @Verifies("REQ-APP-STARTUP-CLEAN/AC1")
+    fun guestStartsOnWelcomeWithoutTheCounterDemo() = runAppTest(FakeBackend()) { backend ->
         awaitNode(hasTestTag(AuthTestTags.WELCOME_SIGN_IN))
-        openEmailLogin()
-        assertEquals(listOf(AppRoute.Welcome, AppRoute.EmailLogin), backend.container.navigator.routes)
+        onNodeWithText("Clicked 0 times").assertDoesNotExist()
+        assertEquals(listOf(AppRoute.Welcome), backend.container.navigator.routes)
     }
 }

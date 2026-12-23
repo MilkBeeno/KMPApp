@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hlc.kmpapp.account.ui.AccountLinks
@@ -61,6 +62,12 @@ import com.hlc.kmpapp.ui.WebPageScreen
 import com.hlc.kmpapp.designsystem.components.KmpToastHost
 import com.hlc.kmpapp.designsystem.components.KmpToastState
 import com.hlc.kmpapp.designsystem.gallery.DesignSystemGalleryScreen
+import com.hlc.kmpapp.designsystem.theme.KmpThemeMode
+import com.hlc.kmpapp.devtools.DevTools
+import com.hlc.kmpapp.devtools.ui.DevToolsActions
+import com.hlc.kmpapp.devtools.ui.DevToolsBall
+import com.hlc.kmpapp.devtools.ui.DevToolsScreen
+import com.hlc.kmpapp.devtools.ui.DevToolsUiState
 import com.hlc.kmpapp.navigation.AppEntry
 import com.hlc.kmpapp.navigation.AppNavigator
 import com.hlc.kmpapp.navigation.AppRoute
@@ -79,17 +86,28 @@ public fun App(container: AppContainer, modifier: Modifier = Modifier): Unit {
     val stack by navigator.stack.collectAsState()
 
     SystemBackHandler(enabled = stack.size > 1, onBack = navigator::back)
-    AppTheme {
+    // 主题只有开发工具能改；没有开发工具的包始终跟随系统
+    val devTools = container.devTools
+    val themeMode = devTools?.themeMode?.collectAsState()?.value ?: KmpThemeMode.System
+    val ballPosition = remember { mutableStateOf<Offset?>(null) }
+    AppTheme(themeMode) {
         Box(modifier.fillMaxSize()) {
             val entry = stack.last()
             key(entry) {
                 when (entry.route) {
-                    AppRoute.DesignSystem -> DesignSystemGalleryScreen(onBack = navigator::back)
+                    // 预览页只能从开发工具进来，主题也用开发工具的那一份
+                    AppRoute.DesignSystem ->
+                        if (devTools != null) {
+                            DesignSystemGalleryScreen(themeMode, devTools::setThemeMode, onBack = navigator::back)
+                        } else {
+                            LaunchedEffect(entry) { navigator.back() }
+                        }
+                    AppRoute.DevTools ->
+                        if (devTools != null) DevToolsRoute(devTools, navigator) else LaunchedEffect(entry) { navigator.back() }
                     AppRoute.Welcome -> WelcomeScreen(
                         onSignIn = { navigator.push(AppRoute.EmailLogin) },
                         onGetStarted = { navigator.push(AppRoute.RegisterEntry) },
                         onBack = null,
-                        onOpenDesignSystem = { navigator.push(AppRoute.DesignSystem) },
                     )
                     AppRoute.EmailLogin -> EmailLoginRoute(container, entry)
                     AppRoute.PhoneLogin -> PhoneLoginRoute(container, entry)
@@ -113,10 +131,32 @@ public fun App(container: AppContainer, modifier: Modifier = Modifier): Unit {
                     AppRoute.ContactCode -> ContactCodeRoute(container, entry)
                 }
             }
+            if (devTools != null && entry.route != AppRoute.DevTools) {
+                DevToolsBall(ballPosition, onClick = { navigator.push(AppRoute.DevTools) })
+            }
             CaptchaPage(container.captcha, container.webPage)
             MessageToast(container.messages)
         }
     }
+}
+
+@Composable
+private fun DevToolsRoute(devTools: DevTools, navigator: AppNavigator) {
+    val themeMode by devTools.themeMode.collectAsState()
+    val endpoint by devTools.endpoint.collectAsState()
+    val actions = remember(devTools) {
+        DevToolsActions(
+            onOpenDesignSystem = { navigator.push(AppRoute.DesignSystem) },
+            onThemeMode = devTools::setThemeMode,
+            onSelectHost = { devTools.select(it) },
+            onBuildDefault = { devTools.useBuildDefault() },
+        )
+    }
+    DevToolsScreen(
+        state = DevToolsUiState(themeMode, endpoint, devTools.hostOptions, devTools.defaultEndpoint),
+        actions = actions,
+        onBack = navigator::back,
+    )
 }
 
 /** 有请求被要求人机验证时，滑块页盖在当前页面上。 */
@@ -472,7 +512,8 @@ private fun MessageToast(messages: UiMessages) {
         toast.show(
             when (message) {
                 is UiMessage.Text -> message.value
-                is UiMessage.Resource -> getString(message.value)
+                is UiMessage.Resource ->
+                    message.argument?.let { getString(message.value, it) } ?: getString(message.value)
             },
         )
         messages.consumed(message)

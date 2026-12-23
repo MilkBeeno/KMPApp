@@ -22,7 +22,8 @@ docs/product/
 
 | 模块 | 目录 | 说明 |
 | --- | --- | --- |
-| 启动页 | [`startup/`](startup/prd.md) | 启动路径与设计系统入口 |
+| 启动页 | [`startup/`](startup/prd.md) | 启动路径 |
+| 开发工具 | [`devtools/`](devtools/prd.md) | 悬浮球、主题切换与接口域名切换，只在开了构建开关的包里 |
 | 账号与登录 | [`auth/`](auth/prd.md) | 登录、注册、找回密码、会话与账号管理 |
 
 > 新增模块时在这里加一行。这张表不登记 MODULE 码：码以模块 PRD 里的 REQ 标题为准，取码规则见 PRD skill 的「需求 ID」一节。

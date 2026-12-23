@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runComposeUiTest
 import com.hlc.kmpapp.App
 import com.hlc.kmpapp.auth.ui.AuthTestTags
@@ -27,28 +28,28 @@ class NavigationRestorationTest : UiTestBase() {
     private var backend = FakeBackend()
 
     @Test
-    @Verifies("REQ-APP-STARTUP-CLEAN/AC3", "REQ-APP-STARTUP-GALLERY/AC3")
+    @Verifies("REQ-APP-STARTUP-CLEAN/AC3")
     fun stackIsRestoredAfterProcessDeath() = runComposeUiTest {
         val restoration = StateRestorationTester(this)
         restoration.setContent { App(backend.container) }
-        awaitNode(hasTestTag(AuthTestTags.WELCOME_DESIGN_SYSTEM))
-        onNodeWithTag(AuthTestTags.WELCOME_DESIGN_SYSTEM).performClick()
-        awaitNode(hasText("KMP Design System"))
+        awaitNode(hasTestTag(AuthTestTags.WELCOME_SIGN_IN))
+        onNodeWithTag(AuthTestTags.WELCOME_SIGN_IN).performScrollTo().performClick()
+        awaitNode(hasTestTag(AuthTestTags.EMAIL_LOGIN_EMAIL))
 
         backend = FakeBackend()
         restoration.emulateSaveAndRestore()
 
-        awaitNode(hasText("KMP Design System"))
-        assertEquals(listOf(AppRoute.Welcome, AppRoute.DesignSystem), backend.container.navigator.routes)
+        awaitNode(hasTestTag(AuthTestTags.EMAIL_LOGIN_EMAIL))
+        assertEquals(listOf(AppRoute.Welcome, AppRoute.EmailLogin), backend.container.navigator.routes)
     }
 
     @Test
     fun restoredStackIsDroppedWhenItNoLongerMatchesTheSession() = runComposeUiTest {
         val restoration = StateRestorationTester(this)
         restoration.setContent { App(backend.container) }
-        awaitNode(hasTestTag(AuthTestTags.WELCOME_DESIGN_SYSTEM))
-        onNodeWithTag(AuthTestTags.WELCOME_DESIGN_SYSTEM).performClick()
-        awaitNode(hasText("KMP Design System"))
+        awaitNode(hasTestTag(AuthTestTags.WELCOME_SIGN_IN))
+        onNodeWithTag(AuthTestTags.WELCOME_SIGN_IN).performScrollTo().performClick()
+        awaitNode(hasTestTag(AuthTestTags.EMAIL_LOGIN_EMAIL))
 
         backend = FakeBackend(testSession()) { error("offline") }
         restoration.emulateSaveAndRestore()
@@ -61,15 +62,15 @@ class NavigationRestorationTest : UiTestBase() {
     fun rotationKeepsTheLiveStack() = runComposeUiTest {
         val restoration = StateRestorationTester(this)
         restoration.setContent { App(backend.container) }
-        awaitNode(hasTestTag(AuthTestTags.WELCOME_DESIGN_SYSTEM))
-        onNodeWithTag(AuthTestTags.WELCOME_DESIGN_SYSTEM).performClick()
-        awaitNode(hasText("KMP Design System"))
+        awaitNode(hasTestTag(AuthTestTags.WELCOME_SIGN_IN))
+        onNodeWithTag(AuthTestTags.WELCOME_SIGN_IN).performScrollTo().performClick()
+        awaitNode(hasTestTag(AuthTestTags.EMAIL_LOGIN_EMAIL))
         val entries = backend.container.navigator.stack.value
 
         restoration.emulateSaveAndRestore()
 
         // 进程还在：返回栈就是原来那一份，页面的 ViewModel 也没被换掉
-        awaitNode(hasText("KMP Design System"))
+        awaitNode(hasTestTag(AuthTestTags.EMAIL_LOGIN_EMAIL))
         assertEquals(entries, backend.container.navigator.stack.value)
     }
 }

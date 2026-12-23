@@ -26,8 +26,14 @@ internal class AppConfig(
     val captchaUrl: String = "",
     /** 注销网页的地址；为空时账号信息页不显示「Delete account」。 */
     val deleteAccountUrl: String = "",
+    /** 开发工具（悬浮球、切换域名与主题）的开关，默认关闭。 */
+    val devToolsEnabled: Boolean = false,
+    /** 开发工具里可切换的域名，格式见 README 的「开发工具」。 */
+    val apiHosts: String = "",
 ) {
-    val isApiConfigured: Boolean get() = apiBaseUrl.isNotEmpty()
+    /** 构建时配置的接口地址与环境标记。 */
+    val defaultEndpoint: ApiEndpoint get() = ApiEndpoint(apiBaseUrl, apiEnvironment)
+
 
     /** 没有配置密钥时为 null，调用方按网络失败处理。 */
     fun passwordCipher(): PasswordCipher? =
@@ -50,6 +56,8 @@ internal class AppConfig(
             privacyPolicyUrl = GeneratedAppConfig.PRIVACY_POLICY_URL,
             captchaUrl = GeneratedAppConfig.CAPTCHA_URL,
             deleteAccountUrl = GeneratedAppConfig.DELETE_ACCOUNT_URL,
+            devToolsEnabled = GeneratedAppConfig.DEV_TOOLS == "true",
+            apiHosts = GeneratedAppConfig.API_HOSTS,
         )
     }
 }

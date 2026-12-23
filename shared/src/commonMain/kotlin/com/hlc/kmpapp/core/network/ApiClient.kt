@@ -1,6 +1,7 @@
 package com.hlc.kmpapp.core.network
 
-import com.hlc.kmpapp.core.config.AppConfig
+import com.hlc.kmpapp.core.config.ApiEndpoint
+import com.hlc.kmpapp.core.config.ApiEndpoints
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.plugins.HttpTimeout
@@ -78,7 +79,7 @@ internal class ApiReply<out T>(val result: ApiResult<T>, val issuedToken: String
  */
 internal class ApiClient(
     private val http: HttpClient,
-    private val config: AppConfig,
+    private val endpoints: ApiEndpoints,
     private val client: ClientInfo,
     private val session: SessionGateway,
     private val captcha: CaptchaGate,
@@ -96,7 +97,7 @@ internal class ApiClient(
     suspend fun requestIgnoringData(request: ApiRequest): ApiReply<Unit> = execute(request) { ApiResult.Success(Unit) }
 
     private suspend fun <T> execute(request: ApiRequest, decode: (JsonElement?) -> ApiResult<T>): ApiReply<T> {
-        if (!config.isApiConfigured) return ApiReply(ApiResult.NetworkError, null)
+        if (!endpoints.current.value.isConfigured) return ApiReply(ApiResult.NetworkError, null)
         val origin = session.snapshot()
         val first = send(request, origin, ticket = null) ?: return ApiReply(ApiResult.NetworkError, null)
         if (first.envelope?.code != CODE_NEED_CAPTCHA) return first.toReply(decode)
@@ -114,14 +115,19 @@ internal class ApiClient(
     private suspend fun send(request: ApiRequest, origin: SessionSnapshot, ticket: String?): RawReply? {
         val token = request.tokenOverride ?: origin.token
         val raw = try {
-            val response = http.request(config.apiBaseUrl + request.path) {
+            // 每次发送都取当前的地址：开发工具切换后，下一个请求就发往新地址
+            val endpoint = endpoints.current.value
+            val response = http.request(endpoint.baseUrl + request.path) {
                 method = request.method
                 request.query.forEach { (name, value) -> parameter(name, value) }
-                commonHeaders(origin, token, ticket).forEach { (name, value) -> header(name, value) }
+                commonHeaders(endpoint, origin, token, ticket).forEach { (name, value) -> header(name, value) }
                 request.body?.let { setBody(TextContent(it, ContentType.Application.Json)) }
                 request.file?.let { setBody(it.toFormContent()) }
             }
-            RawReply(response.status, response.issuedToken(), parseEnvelope(response.bodyAsText()))
+            val reply = RawReply(response.status, response.issuedToken(), parseEnvelope(response.bodyAsText()))
+            // 等响应的时候换了后端：这个结果属于旧环境，不能再用来登录或改动会话
+            if (endpoints.current.value != endpoint) return null
+            reply
         } catch (e: CancellationException) {
             throw e
         } catch (@Suppress("TooGenericExceptionCaught") _: Throwable) {
@@ -136,12 +142,17 @@ internal class ApiClient(
         return raw
     }
 
-    private fun commonHeaders(origin: SessionSnapshot, token: String?, ticket: String?): Map<String, String> = buildMap {
+    private fun commonHeaders(
+        endpoint: ApiEndpoint,
+        origin: SessionSnapshot,
+        token: String?,
+        ticket: String?,
+    ): Map<String, String> = buildMap {
         put("x-app-info", client.appInfo)
         put("x-sdk-info", client.sdkInfo)
         put("lang", "en-US")
         origin.serviceArea?.takeIf { it.isNotBlank() }?.let { put("serviceArea", it) }
-        if (config.apiEnvironment.isNotEmpty()) put("env", config.apiEnvironment)
+        if (endpoint.environment.isNotEmpty()) put("env", endpoint.environment)
         if (token != null) {
             put(HttpHeaders.Authorization, "Bearer $token")
             if (client.platform.canSendCookie) put(HttpHeaders.Cookie, "$TOKEN_COOKIE=$token")

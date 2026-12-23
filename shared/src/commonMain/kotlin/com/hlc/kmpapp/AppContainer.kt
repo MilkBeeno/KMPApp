@@ -12,7 +12,9 @@ import com.hlc.kmpapp.auth.data.GoogleAuthorizer
 import com.hlc.kmpapp.auth.data.ProfileRepository
 import com.hlc.kmpapp.auth.data.SessionChange
 import com.hlc.kmpapp.auth.ui.VerifiedContactHolder
+import com.hlc.kmpapp.core.config.ApiEndpoints
 import com.hlc.kmpapp.core.config.AppConfig
+import com.hlc.kmpapp.devtools.DevTools
 import com.hlc.kmpapp.core.platform.clearWebPageData
 import com.hlc.kmpapp.core.web.WebBridge
 import com.hlc.kmpapp.ui.CaptchaController
@@ -28,6 +30,7 @@ import com.hlc.kmpapp.core.network.platformHttpClient
 import com.hlc.kmpapp.core.network.platformIdentity
 import com.hlc.kmpapp.core.storage.PlatformStores
 import com.hlc.kmpapp.navigation.AppNavigator
+import com.hlc.kmpapp.navigation.AppRoute
 import com.hlc.kmpapp.navigation.SessionNavigation
 import com.hlc.kmpapp.resources.Res
 import com.hlc.kmpapp.resources.auth_session_expired
@@ -69,7 +72,6 @@ public class AppContainer internal constructor(
     internal var webPage: WebPageContent = DefaultWebPageContent
     internal val googleAuthorizer: GoogleAuthorizer? = google
     internal val deleteAccountUrl: String = config.deleteAccountUrl
-    private val apiBaseUrl: String = config.apiBaseUrl
 
     /** 注销申请是什么时候提交的，注销完成页用它算日期。只在内存里。 */
     internal var deletionSubmittedAt: Long? = null
@@ -77,15 +79,28 @@ public class AppContainer internal constructor(
 
     /** 这个网页能不能拿到登录凭证：只给和接口同一个站点的页面。 */
     internal fun sessionTokenFor(pageUrl: String): String? =
-        sessions.session.value?.token?.takeIf { WebBridge.sharesSessionWith(pageUrl, apiBaseUrl) }
+        sessions.session.value?.token?.takeIf { WebBridge.sharesSessionWith(pageUrl, endpoints.current.value.baseUrl) }
     internal val sessions: SessionManager = SessionManager(SessionStore(stores.secure), now)
     private val isSignedIn: Boolean get() = sessions.session.value != null
     internal val navigator: AppNavigator = AppNavigator(navigation.start(isSignedIn))
 
+    private val endpoints = ApiEndpoints(config.defaultEndpoint)
+
+    /** 开发工具；没打开构建开关时为 null，悬浮球和开发工具页都不存在。 */
+    internal val devTools: DevTools? = if (!config.devToolsEnabled) null else DevTools(
+        preferences = stores.preferences,
+        endpoints = endpoints,
+        buildDefault = config.defaultEndpoint,
+        hostOptions = DevTools.parseHosts(config.apiHosts),
+        sessions = sessions,
+        messages = messages,
+        background = background,
+    )
+
     private val client = ClientInfo.create(platform, stores.secure, config.appVersion)
     internal val api: ApiClient = ApiClient(
         http = http,
-        config = config,
+        endpoints = endpoints,
         client = client,
         session = sessions,
         captcha = CaptchaGate(captchaHost ?: captcha),
@@ -133,6 +148,9 @@ public class AppContainer internal constructor(
     /** 进程被系统回收后恢复返回栈。进程还在时返回栈本来就没丢，不用恢复。 */
     internal fun restoreNavigation(names: List<String>) {
         if (started) return
-        navigation.restore(names, isSignedIn)?.let(navigator::resetTo)
+        navigation.restore(names, isSignedIn)
+            // 没有开发工具的包不恢复开发工具页，也不恢复只能从它进去的设计系统预览
+            ?.takeIf { devTools != null || (AppRoute.DevTools !in it && AppRoute.DesignSystem !in it) }
+            ?.let(navigator::resetTo)
     }
 }

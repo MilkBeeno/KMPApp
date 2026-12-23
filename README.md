@@ -14,7 +14,7 @@
 - `tools/spec-check`：PRD 形式检查与需求追溯检查脚本（Python 3，只用标准库）。
 - `gradle/libs.versions.toml`：统一依赖版本管理。
 
-未登录时启动进入 `WelcomeScreen`，右上角可打开 Design system；登录后进入账号信息页。计数演示首页及相关状态已移除。
+未登录时启动进入 `WelcomeScreen`，登录后进入账号信息页。设计系统预览从开发工具页进入（见下文「开发工具」）。计数演示首页及相关状态已移除。
 界面文案放在 `shared/src/commonMain/composeResources/values/strings.xml`。
 UI 遵循 KMP 设计规范（`shared/.../designsystem/`），颜色、间距、字体等 token 与组件用法见 [docs/design-system/README.md](docs/design-system/README.md)。
 登录与账号状态由 ViewModel 和会话层管理，返回栈在 `App` 入口恢复。
@@ -51,6 +51,19 @@ sdk.dir=/your/path/to/Android/sdk
 两处都有时以 `local.properties` 为准。不配置也能编译和跑测试，只是请求都按网络失败处理。这些值会编译进应用，能被提取出来，不能当作机密依赖。
 
 后端还没有对浏览器放行跨域。本地运行 Web（`:webApp:wasmJsBrowserDevelopmentRun`）时，开发服务器会把 `/api` 转发到上面配置的地址，页面改为请求自己的地址；这只在 `localhost` 下生效，部署到其他域名不受影响；在本机用静态服务器预览发布产物时没有这层转发，请求会失败。
+
+### 开发工具
+
+联调用的悬浮球：点开后可以看设计系统预览、切换主题、切换接口域名（只能在下面配置的列表里选）。默认关闭，在 `local.properties` 里打开：
+
+| 配置项 | 环境变量 | 说明 |
+| --- | --- | --- |
+| `kmpapp.devtools` | `KMPAPP_DEVTOOLS` | 填 `true` 打开；不填或填别的值时应用里没有悬浮球 |
+| `kmpapp.api.hosts` | `KMPAPP_API_HOSTS` | 可切换的域名，格式 `名称=地址\|环境标记;名称=地址`，环境标记可省略 |
+
+例如 `kmpapp.api.hosts=Release=https://api.example.com;Beta=https://beta.example.com|beta`。切换域名会退出登录；选择存在本机，重启后仍然有效；列表里没有 `kmpapp.api.baseUrl` 那个地址时，弹窗里会多一项「Use build default」用来换回去。各环境共用上面那组加密密钥。
+
+**不要给对外发布的包打开这个开关**：拿到包的人能看到并切换到这里配置的所有地址。CI 不配置它，所以 CI 产物里没有开发工具。需求见 [`docs/product/devtools/prd.md`](docs/product/devtools/prd.md)。
 
 ## 运行和构建
 

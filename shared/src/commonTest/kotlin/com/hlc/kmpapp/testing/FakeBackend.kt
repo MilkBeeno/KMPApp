@@ -57,13 +57,16 @@ internal class FakeBackend(
     google: GoogleAuthorizer? = null,
     captchaUrl: String = "",
     deleteAccountUrl: String = "",
+    devTools: Boolean = false,
+    apiHosts: String = "",
+    /** 传入同一份存储再建一个，相当于重启应用。 */
+    val preferences: InMemoryKeyValueStore = InMemoryKeyValueStore(),
     canSendCookie: Boolean = true,
     private val respond: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData = { reply() },
 ) {
     @Volatile
     var now: Long = 1_000_000_000L
     val requests = mutableListOf<HttpRequestData>()
-    val preferences = InMemoryKeyValueStore()
     private val secureStore = InMemoryKeyValueStore().apply { set("deviceId", "device-1") }
     val sessionStore = SessionStore(secureStore).also { store -> savedSession?.let(store::save) }
 
@@ -78,6 +81,8 @@ internal class FakeBackend(
             appVersion = "1.0.0",
             captchaUrl = captchaUrl,
             deleteAccountUrl = deleteAccountUrl,
+            devToolsEnabled = devTools,
+            apiHosts = apiHosts,
         ),
         platform = PlatformIdentity("3", "android", "3", "androidapp", "Pixel 5;中", "14", canSendCookie),
         http = HttpClient(MockEngine) {
