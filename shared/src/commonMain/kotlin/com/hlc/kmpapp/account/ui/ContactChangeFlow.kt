@@ -1,7 +1,7 @@
 package com.hlc.kmpapp.account.ui
 
 import com.hlc.kmpapp.auth.data.UserProfile
-import com.hlc.kmpapp.auth.data.VerifyPurpose
+import com.hlc.kmpapp.contract.VerifyPurpose
 import com.hlc.kmpapp.auth.domain.Contact
 import com.hlc.kmpapp.auth.domain.ContactChangePlan
 import com.hlc.kmpapp.auth.domain.ContactType

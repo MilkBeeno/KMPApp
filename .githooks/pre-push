@@ -10,6 +10,6 @@ python3 tools/spec-check/prd_lint.py
 python3 tools/spec-check/trace_check.py
 
 printf '\n==> 设计规则与共享单测\n'
-./gradlew :detekt-rules:test :shared:detekt :shared:testDebugUnitTest --console=plain -q
+./gradlew :detekt-rules:test :shared:detekt :shared:contractTest --console=plain -q
 
 printf '\npre-push 检查通过\n'

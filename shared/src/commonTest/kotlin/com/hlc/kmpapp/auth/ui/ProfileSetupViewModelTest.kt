@@ -130,7 +130,7 @@ class ProfileSetupViewModelTest {
         assertEquals(listOf(UPLOAD_AVATAR_PATH, UPDATE_PROFILE_PATH), sent)
         val form = backend.requestsTo(UPLOAD_AVATAR_PATH).single().formText()
         assertTrue("name=file;" in form || "name=\"file\"" in form, form)
-        assertTrue("filename=\"avatarImg-1000000000.jpg\"" in form, form)
+        assertTrue("filename=\"avatarImg-1700000000000.jpg\"" in form, form)
         assertTrue("Content-Type: image/jpeg" in form, form)
         val update = backend.requestsTo(UPDATE_PROFILE_PATH).single().json()
         assertEquals("\"https://img.test/uploaded.jpg\"", update["avatarUrl"].toString())

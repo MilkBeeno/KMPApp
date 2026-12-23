@@ -65,7 +65,7 @@ internal class FakeBackend(
     private val respond: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData = { reply() },
 ) {
     @Volatile
-    var now: Long = 1_000_000_000L
+    var now: Long = 1_700_000_000_000L
     val requests = mutableListOf<HttpRequestData>()
     private val secureStore = InMemoryKeyValueStore().apply { set("deviceId", "device-1") }
     val sessionStore = SessionStore(secureStore).also { store -> savedSession?.let(store::save) }

@@ -1,6 +1,8 @@
 package com.hlc.kmpapp.core.network
 
 import com.hlc.kmpapp.core.config.ApiEndpoint
+import com.hlc.kmpapp.contract.BusinessCode
+import com.hlc.kmpapp.contract.WireEnvelope as Envelope
 import com.hlc.kmpapp.core.config.ApiEndpoints
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
@@ -21,7 +23,6 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.DeserializationStrategy
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -181,13 +182,10 @@ internal class ApiClient(
             get() = status == HttpStatusCode.Unauthorized || envelope?.code == CODE_SESSION_INVALID
     }
 
-    @Serializable
-    private class Envelope(val code: Int, val message: String? = null, val data: JsonElement? = null)
-
     private companion object {
         const val CODE_SUCCESS = 0
-        const val CODE_NEED_CAPTCHA = 2_000_024
-        const val CODE_SESSION_INVALID = 2_010_013
+        val CODE_NEED_CAPTCHA = BusinessCode.NEED_CAPTCHA_TICKET.value
+        val CODE_SESSION_INVALID = BusinessCode.TOKEN_INVALID.value
 
         fun unreadable() = ApiResult.Failure(code = null, message = null)
         fun captchaFailed() = ApiResult.Failure(CODE_NEED_CAPTCHA, message = null)

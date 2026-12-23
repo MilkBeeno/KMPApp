@@ -127,6 +127,10 @@ GitHub Actions 在 push / pull request 时运行需求检查（PRD 形式、需�
 
 平台无关业务测试放在 `shared/src/commonTest`，由各平台测试任务执行。应用不再包含 JVM 桌面 target；`detekt-rules` 仍使用 JVM 运行构建检查。
 
+## 接口协议
+
+接口路径、模型、字段约束与错误码统一在 `shared/src/commonMain/kotlin/com/hlc/kmpapp/contract/`，客户端直接复用。运行 `./gradlew :shared:contractTest` 校验并生成参考文档，CI 上传 `KMPApp-contract-reference`。维护方式与公共约定见 [Kotlin 接口契约](docs/api/README.md)。
+
 ## 协作流程
 
 分支统一为 `main → codex/<task> → PR → main`：先执行 `git fetch origin --prune`，再用 `git switch -c codex/<task> origin/main` 建立功能分支。PR 默认 Draft，目标为 `main`，经审核和 CI 后按授权合并。`dev` 不再作为集成分支，也不再与 `main` 往返合并。
