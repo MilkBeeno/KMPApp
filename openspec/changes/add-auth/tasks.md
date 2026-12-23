@@ -32,7 +32,7 @@
 - [x] 3.2 `AuthValidation` 的邮箱规则；欢迎页、邮箱登录页（REQ-APP-AUTH-WELCOME、REQ-APP-AUTH-LOGIN-EMAIL）；还没做的入口先隐藏，对应验收（WELCOME/AC2、LOGIN-EMAIL/AC7）在 M4、M5 补齐。
 - [x] 3.3 账号信息页（已登录时的启动页）（手机、邮箱先只读）、退出（REQ-APP-ACCOUNT-OVERVIEW、REQ-APP-ACCOUNT-LOGOUT）。
 - [x] 3.4 会话失效回欢迎页；`AuthNavigationUiTest` 的登录、退出、失效部分。
-- [ ] 3.5 P0 验收变异验证；Android 与 iOS 模拟器走一遍登录、重启、退出。（变异验证已做；iOS 模拟器 2026-12-23 已在 Beta 真实后端走通登录、重启保持、退出；Android 待做。）
+- [x] 3.5 P0 验收变异验证；Android 与 iOS 模拟器走一遍登录、重启、退出。（变异验证已做；iOS 模拟器 2026-12-23 已在 Beta 真实后端走通登录、重启保持、退出；Android 模拟器由需求方同日自行测试，报告通过。）
 - [x] 3.6 Web 本地开发代理，用来在浏览器里调试接口。
 
 ## 4. M4 邮箱注册与完善资料（依赖 M3，P0）
