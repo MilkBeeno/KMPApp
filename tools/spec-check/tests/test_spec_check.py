@@ -272,6 +272,14 @@ class TraceCheckTest(unittest.TestCase):
         project.edit(project.spec, "承接 REQ-APP-COUNTER-INCREMENT", "承接 REQ-APP-COUNTER-RESET")
         self.assertEqual(["TRACE02", "TRACE10"], project.trace_rules())
 
+    def test_archived_changes_may_mention_retired_requirements(self):
+        self.project.write(
+            "openspec/changes/archive/2026-01-01-old/specs/old/spec.md", "承接 REQ-APP-COUNTER-RETIRED。\n",
+        )
+        self.assertEqual([], self.project.trace_rules())
+        self.project.write("openspec/changes/live/specs/old/spec.md", "承接 REQ-APP-COUNTER-RETIRED。\n")
+        self.assertEqual(["TRACE10"], self.project.trace_rules())
+
     def test_bad_reference_format(self):
         self.project.edit(self.project.test, '"REQ-APP-COUNTER-INCREMENT/AC1"', '"REQ-APP-COUNTER-INCREMENT/AC1", "COUNTER-1"')
         self.assertEqual(["TRACE01"], self.project.trace_rules())

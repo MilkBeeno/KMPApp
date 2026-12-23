@@ -122,7 +122,6 @@ git 钩子，克隆后执行一次 `./gradlew installGitHooks` 启用。
 | 目录 | 作用 |
 | --- | --- |
 | `product/` | 产品需求文档，每个模块一个子目录。`README.md` 说明放置规则并登记模块 |
-| `product/counter/` | 已退役计数器的历史 PRD 和测试计划 |
 | `design-system/` | 设计规范说明和展示页截图 |
 
 ### `contract/`

@@ -145,7 +145,7 @@ python3 tools/spec-check/trace_check.py  # 追溯检查
 | TRACE07 | 每条验收都在测试计划里 | 随状态 |
 | TRACE08 | 计划为自动化的每一行，都有**同一层**的测试用 `@Verifies` 引用（用了 `runComposeUiTest` 的文件算 `ui`，其余 `commonTest` 算 `unit`、平台源集算 `platform`） | 随状态 |
 | TRACE09 | 每条 REQ 在 OpenSpec 某个 `specs/` 下的 spec 里被承接 | PRD 开发中 / 已发布时报 warning |
-| TRACE10 | OpenSpec 任意文档里提到的 REQ-ID 在 PRD 里存在 | error |
+| TRACE10 | OpenSpec 文档里提到的 REQ-ID 在 PRD 里存在；已归档的变更（`openspec/changes/archive/`）除外，它们是历史记录 | error |
 | TRACE11 | 测试计划里没有遗留 `{占位}` | error |
 
 ## 完成标准

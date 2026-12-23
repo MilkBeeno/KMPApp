@@ -15,7 +15,7 @@
 - `startup`: 启动页清理与设计系统入口。
 
 ### Modified Capabilities
-- `counter`: 移除点击计数和重置需求。
+- `counter`: 移除点击计数和重置需求（Counter increment、Counter reset）。整份规格没有需求了，所以归档时直接删除 `openspec/specs/counter/`，不留空规格；原需求见归档的 `add-counter-reset`。
 - `web-app-host`: 浏览器启动改用 Welcome/账号页，不再展示计数器和平台标识。
 
 ## Impact

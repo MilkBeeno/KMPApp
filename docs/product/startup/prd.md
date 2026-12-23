@@ -16,10 +16,10 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 文档版本 | 1.0 |
-| 状态 | 开发中 |
+| 文档版本 | 1.1 |
+| 状态 | 已发布 |
 | 创建日期 | 2026-12-22 |
-| 最后更新 | 2026-12-22 |
+| 最后更新 | 2026-12-23 |
 | 作者 | hulinchun / Codex |
 | 评审人 | Codex |
 | 模块 | startup |
@@ -91,7 +91,8 @@ flowchart LR
 | 文档 | 它管什么 | 与本册的界 |
 | --- | --- | --- |
 | [测试计划](test-plan.md) | 验收验证 | 引用验收编号 |
-| `openspec/changes/remove-counter-welcome-entry/` | 方案与任务 | 实现和移除规格 |
+| `openspec/changes/archive/2026-12-23-remove-counter-welcome-entry/` | 方案与任务 | 实现和移除规格 |
+| `openspec/specs/startup/spec.md` | 本需求落成的行为规格 | 验收以本册为准，规格只引用编号 |
 | [登录需求](../auth/login-prd.md) | 登录与会话 | 本册替换演示首页的落点 |
 
 ## 附录
@@ -100,4 +101,5 @@ flowchart LR
 
 | 版本 | 日期 | 变更类型 | 变更摘要 |
 | --- | --- | --- | --- |
+| 1.1 | 2026-12-23 | 细节级 | 随 MilkBeeno/KMPApp#15 合入主线后归档变更；计数器的历史 PRD 与规格已删除，原文见归档的 `add-counter-reset` |
 | 1.0 | 2026-12-22 | 范围级 | 用户确认移除计数器，入口迁移到 Welcome，保留登录 |
