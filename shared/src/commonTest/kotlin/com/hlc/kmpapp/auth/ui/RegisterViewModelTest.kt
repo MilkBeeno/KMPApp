@@ -68,10 +68,10 @@ class RegisterViewModelTest {
         assertEquals("androidapp", body.string("s"))
         assertEquals("", body.string("x"))
         assertEquals("device-1", body.string("w"))
-        assertEquals("1000000000", body.string("u"))
+        assertEquals("1700000000000", body.string("u"))
         // 密文要能用同一个随机串和请求头的值算出来，服务端才解得开
         val expected = CodeRequestCipher("testkey2")
-            .encrypt("a@b.com", request.headers["x-app-info"].orEmpty(), "1000000000", body.string("v").orEmpty())
+            .encrypt("a@b.com", request.headers["x-app-info"].orEmpty(), "1700000000000", body.string("v").orEmpty())
         assertEquals(expected, body.string("z"))
     }
 

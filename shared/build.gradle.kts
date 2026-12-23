@@ -217,3 +217,18 @@ dependencies {
     // detekt 自带 Kotlin 运行时，不把规则模块的 kotlin-stdlib 带进去
     detektPlugins(project(":detekt-rules")) { isTransitive = false }
 }
+
+// 契约校验与参考文档使用现有 Android/JVM 测试基础设施，无需私有包源或 TS 工具链。
+val contractReference = layout.buildDirectory.file("reports/contract/reference.md")
+tasks.withType<Test>().configureEach {
+    if (name == "testDebugUnitTest") {
+        systemProperty("kmpapp.contractReference", contractReference.get().asFile.absolutePath)
+        systemProperty("kmpapp.repositoryRoot", rootProject.projectDir.absolutePath)
+        outputs.file(contractReference)
+    }
+}
+tasks.register("contractTest") {
+    group = "verification"
+    description = "Validate shared Kotlin API contracts and generate build/reports/contract/reference.md."
+    dependsOn("testDebugUnitTest")
+}

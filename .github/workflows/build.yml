@@ -40,6 +40,13 @@ jobs:
           packages: platform-tools
       - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Validate Kotlin API contracts and generate reference
+        run: ./gradlew :shared:contractTest --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KMPApp-contract-reference
+          path: shared/build/reports/contract/reference.md
+          if-no-files-found: error
       - name: Check design rules
         run: ./gradlew :detekt-rules:test :shared:detekt --console=plain
       - name: Test shared code and build Android and Web apps

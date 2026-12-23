@@ -29,7 +29,7 @@
 | [登录注册测试计划](./login-test-plan.md) | 登录注册每条验收怎么测 |
 | [账号管理 PRD](./account-prd.md) | 登录后的账号页面 |
 | [账号管理测试计划](./account-test-plan.md) | 账号管理每条验收怎么测 |
-| `contract/` | 接口协议（Prism 契约）：路径、字段、错误码 |
+| `shared/src/commonMain/kotlin/com/hlc/kmpapp/contract/` | Kotlin 接口协议（客户端直接复用）：路径、字段、错误码 |
 | `openspec/changes/add-auth/` | 设计方案与任务拆分 |
 
 ---

@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hlc.kmpapp.auth.data.AccountRepository
 import com.hlc.kmpapp.auth.data.AuthRepository
-import com.hlc.kmpapp.auth.data.VerifyPurpose
+import com.hlc.kmpapp.contract.VerifyPurpose
 import com.hlc.kmpapp.auth.domain.Contact
 import com.hlc.kmpapp.auth.domain.ContactType
 import com.hlc.kmpapp.auth.ui.CodeSender

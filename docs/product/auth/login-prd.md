@@ -376,7 +376,7 @@ flowchart TB
 | --- | --- | --- |
 | [`prd.md`](./prd.md) | 模块总纲 | 本册只写未登录的页面与会话 |
 | [`account-prd.md`](./account-prd.md) | 登录后的账号管理 | 校验规则与提示口径以本册为准 |
-| `contract/` | 接口路径、字段、错误码 | 本册不写接口细节 |
+| `shared/src/commonMain/kotlin/com/hlc/kmpapp/contract/` | 接口路径、字段、错误码 | 本册不写接口细节 |
 | `openspec/changes/add-auth/` | 本需求的设计方案与任务拆分 | 方案以它为准，本册不写实现 |
 | [`login-test-plan.md`](./login-test-plan.md) | 每条验收怎么测 | 验收以本册为准，测试计划只引用编号 |
 | [设计规范](../../design-system/README.md) | 组件样式与 token | 本册不规定样式 |

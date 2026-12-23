@@ -1,6 +1,0 @@
-{
-  "extends": "@prism/cli/tsconfig/lib-contract.json",
-  "compilerOptions": {
-    "types": ["bun"]
-  }
-}
