@@ -231,6 +231,27 @@ class ContractTest {
         assertFalse(valid(AccountEndpoints.logout.data, "{}"))
     }
 
+    @Test
+    @Verifies("REQ-APP-CONTRACT-KOTLIN/AC4")
+    fun originalEnumDisplayDescriptionsAreIncludedInGeneratedReference() {
+        val expected = mapOf(
+            CodeChannel.serializer() to listOf("Text message or email", "Voice call"),
+            VerifyPurpose.serializer() to listOf("Register", "Reset password", "Verify identity", "Bind contact", "Change contact"),
+            CodeSource.serializer() to listOf("Android app", "iOS app", "Main site"),
+            ThirdPlatform.serializer() to listOf("Google"),
+            PasswordAccountType.serializer() to listOf("Email", "Mobile"),
+            ContactType.serializer() to listOf("Email", "Phone"),
+        )
+        val reference = ContractReference.render()
+        for ((serializer, descriptions) in expected) {
+            val descriptor = serializer.descriptor
+            assertEquals(descriptions, (0 until descriptor.elementsCount).map { index ->
+                descriptor.getElementAnnotations(index).filterIsInstance<WireType>().single().description
+            })
+            for (description in descriptions) assertTrue(description in reference, description)
+        }
+    }
+
     private fun <T> valid(serializer: KSerializer<T>, json: String): Boolean =
         serializer.descriptor.validateWire(ApiJson.parseToJsonElement(json)).isEmpty()
 

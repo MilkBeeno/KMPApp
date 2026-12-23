@@ -17,7 +17,7 @@ import kotlinx.serialization.json.doubleOrNull
 internal enum class WireNulls { FromType, Forbidden }
 
 @SerialInfo
-@Target(AnnotationTarget.CLASS)
+@Target(AnnotationTarget.CLASS, AnnotationTarget.PROPERTY)
 internal annotation class WireType(val description: String)
 
 /** 注解随序列化 descriptor 保留：校验和文档从实际客户端模型读取，不另抄字段表。 */
@@ -102,7 +102,11 @@ private fun SerialDescriptor.appendFields(prefix: String, out: StringBuilder, se
         val field = getElementAnnotations(index).filterIsInstance<WireField>().singleOrNull()
         val child = getElementDescriptor(index)
         val name = prefix + getElementName(index)
-        val type = if (child.kind == SerialKind.ENUM) (0 until child.elementsCount).joinToString(", ") { child.getElementName(it) }
+        val type = if (child.kind == SerialKind.ENUM) (0 until child.elementsCount).joinToString(", ") {
+            val name = child.getElementName(it)
+            val description = child.getElementAnnotations(it).filterIsInstance<WireType>().singleOrNull()?.description
+            if (description == null) name else "$name ($description)"
+        }
             else child.serialName.substringAfterLast('.').removeSuffix("?")
         val required = !isElementOptional(index) || field?.required == true
         val nullable = child.isNullable && field?.nulls != WireNulls.Forbidden
