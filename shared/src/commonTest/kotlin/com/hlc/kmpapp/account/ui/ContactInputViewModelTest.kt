@@ -2,7 +2,7 @@ package com.hlc.kmpapp.account.ui
 
 import com.hlc.kmpapp.auth.data.Session
 import com.hlc.kmpapp.auth.data.UserProfile
-import com.hlc.kmpapp.auth.data.VerifyPurpose
+import com.hlc.kmpapp.contract.VerifyPurpose
 import com.hlc.kmpapp.auth.domain.Contact
 import com.hlc.kmpapp.auth.domain.ContactType
 import com.hlc.kmpapp.navigation.AppRoute

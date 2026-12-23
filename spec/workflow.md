@@ -1,6 +1,6 @@
 # 从需求到代码：KMPApp 工作流程
 
-本文说明一个需求在 KMPApp 里怎么从 PRD 走到合并进 `main` 的代码：每一步的产物放在哪、谁读什么、怎么验证、什么算完成。流程改编自 cellor-core，去掉了 TypeScript 专用的部分（bun 脚本、jest），换成 Kotlin Multiplatform 的对应做法。接口契约沿用 Prism，只用来声明和生成文档，Kotlin 代码不依赖它。
+本文说明一个需求在 KMPApp 里怎么从 PRD 走到合并进 `main` 的代码：每一步的产物放在哪、谁读什么、怎么验证、什么算完成。接口契约统一由 Kotlin commonMain 定义，客户端直接复用，契约校验与文档生成纳入 Gradle 和 CI。
 
 ## 分支流程
 
@@ -69,7 +69,7 @@ flowchart LR
 | PRD | `docs/product/<module>/<feature>-prd.md` | 产品 / AI 协助 | [`kmp-prd`](skills/kmp-prd/SKILL.md) |
 | 模块总纲 | `docs/product/<module>/prd.md` | 产品 | 同上 |
 | 测试计划 | `docs/product/<module>/<feature>-test-plan.md` | 开发 / 测试 | [`kmp-test`](skills/kmp-test/SKILL.md) |
-| 接口契约 | `contract/src/apps/client/`（字段放 `dict/`，接口放 `apis/`） | 开发 | [`contract/README.md`](../contract/README.md)；需要公司包源，只在本机检查，不进 CI |
+| 接口契约 | `shared/src/commonMain/kotlin/com/hlc/kmpapp/contract/` | 开发 | [Kotlin 契约](../docs/api/README.md)；客户端直接复用，`:shared:contractTest` 校验并生成参考文档，纳入 CI |
 | 设计方案与任务 | `openspec/changes/<change-id>/`（proposal、design、specs、tasks） | 开发 | [`kmp-delivery`](skills/kmp-delivery/SKILL.md) 第 ② 步 |
 | 已生效的规格 | `openspec/specs/<capability>/spec.md` | `openspec archive` 生成 | 不手改 |
 | 共享界面与业务 | `shared/src/commonMain/kotlin/com/hlc/kmpapp/` | 开发 | [设计规范](../docs/design-system/README.md)、detekt 规则 |
@@ -157,13 +157,17 @@ python3 -m unittest discover -s tools/spec-check/tests   # 脚本自身的测试
 | `shared/src/`、`config/detekt/` | `:shared:detekt` |
 | `detekt-rules/` | `:detekt-rules:test :shared:detekt` |
 
-**pre-push** 跑 `prd_lint.py`、`trace_check.py` 和 `:detekt-rules:test :shared:detekt :shared:testDebugUnitTest`。
+**pre-push** 跑 `prd_lint.py`、`trace_check.py` 和 `:detekt-rules:test :shared:detekt :shared:contractTest`（包含 Android 单测与 Kotlin 契约校验/文档生成）。
 
 钩子读的是工作区文件，未暂存的改动也会参与检查。仅在用户明确要求时可以用 `--no-verify` 跳过本地钩子；远端分支保护与必需 CI 仍须满足。
 
 ### CI
 
 - `spec-check`：脚本自身的单元测试、`prd_lint.py`、`trace_check.py`、`openspec validate --all --strict`（固定 `@fission-ai/openspec@1.3.0`）。
-- `android-web`：detekt 规则测试与设计规则检查、Android 单测、Web 浏览器测试、Android 与 Web 构建。
+- `android-web`：Kotlin 契约检查（`:shared:contractTest`）与协议参考文档产物、detekt 规则测试与设计规则检查、Android 单测、Web 浏览器测试、Android 与 Web 构建。
 - `ios-test`：在 macOS 上用 iOS 模拟器跑共享测试（含界面测试）。
 - `ios-app`：只在手动触发时编译并打包 iOS 应用。
+
+### 接口协议变更
+
+先更新 commonMain 的 Kotlin 契约、字段约束和错误码，再更新客户端与兼容测试；不另建 TS 或其它手写 schema。执行 `./gradlew :shared:contractTest`，生成的参考文档由 CI 上传，不提交构建产物。严格协议验证与既有宽松响应兼容策略均须测试。说明与入口见 [Kotlin 接口契约](../docs/api/README.md)。

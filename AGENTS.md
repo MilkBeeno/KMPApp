@@ -25,3 +25,7 @@
 - 改界面：[`docs/design-system/README.md`](docs/design-system/README.md)，以及相关 PRD 的验收标准。
 
 需求统一用 `REQ-<SCOPE>-<MODULE>-<FEATURE>` 编号，验收用 `<REQ-ID>/AC<n>`；OpenSpec spec、测试计划和测试代码的 `@Verifies` 都引用这些编号。改了 PRD、测试计划或测试后运行 `python3 tools/spec-check/prd_lint.py` 与 `python3 tools/spec-check/trace_check.py`。
+
+## 接口协议
+
+接口协议统一定义在 `shared/src/commonMain/kotlin/com/hlc/kmpapp/contract/`，Ktor 客户端直接复用；不维护第二套 TypeScript/Prism 或手写 schema。改协议时同步字段约束、错误码、说明与兼容测试，运行 `./gradlew :shared:contractTest`。严格声明与客户端宽松响应兼容策略须分别验证。生成文档由 CI 上传，不提交构建产物，详见 [docs/api/README.md](docs/api/README.md)。

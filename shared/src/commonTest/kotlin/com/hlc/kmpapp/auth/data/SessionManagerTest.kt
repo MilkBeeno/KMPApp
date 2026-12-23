@@ -193,6 +193,7 @@ class SessionManagerTest {
     }
 
     @Test
+    @Verifies("REQ-APP-CONTRACT-REUSE/AC3")
     fun incompleteSignInStateKeepsTheSession() = runTest {
         for (data in listOf("""{"id":7}""", """{"isLogin":true}""")) {
             val backend = FakeBackend(testSession()) { reply(data) }
@@ -202,6 +203,7 @@ class SessionManagerTest {
     }
 
     @Test
+    @Verifies("REQ-APP-CONTRACT-REUSE/AC3")
     fun numericDialCodeIsAccepted() = runTest {
         val backend = FakeBackend(testSession()) { reply("""{"id":7,"isLogin":true,"nation":65}""") }
         backend.repository.syncSession()

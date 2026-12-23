@@ -1,5 +1,9 @@
 package com.hlc.kmpapp.auth.data
 
+import com.hlc.kmpapp.contract.LoginResult
+
+import com.hlc.kmpapp.contract.VerifyPurpose
+
 import com.hlc.kmpapp.auth.domain.Contact
 import com.hlc.kmpapp.core.network.ApiReply
 import com.hlc.kmpapp.core.network.ApiResult

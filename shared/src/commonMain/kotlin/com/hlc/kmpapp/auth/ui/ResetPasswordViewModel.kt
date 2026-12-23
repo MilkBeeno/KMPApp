@@ -3,7 +3,7 @@ package com.hlc.kmpapp.auth.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hlc.kmpapp.auth.data.AuthRepository
-import com.hlc.kmpapp.auth.data.VerifyPurpose
+import com.hlc.kmpapp.contract.VerifyPurpose
 import com.hlc.kmpapp.auth.domain.Contact
 import com.hlc.kmpapp.core.network.ApiResult
 import com.hlc.kmpapp.designsystem.components.KMP_CODE_LENGTH
