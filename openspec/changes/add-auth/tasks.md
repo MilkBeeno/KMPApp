@@ -24,7 +24,7 @@
 - [x] 2.4 `ApiClient`、`ApiResult`、请求头、外壳解析，MockEngine 测试。
 - [x] 2.5 `SessionStore`、`SessionManager`：续期、并发失效、冷启动同步，覆盖 REQ-APP-AUTH-SESSION 的 unit 行。
 - [x] 2.6 人机验证重试逻辑（先接一个直接返回关闭的宿主），覆盖 REQ-APP-AUTH-CAPTCHA 的 unit 行。
-- [ ] 2.7 用测试环境与测试账号对契约里的接口做一次冒烟，差异改回契约。
+- [ ] 2.7 用测试环境与测试账号对契约里的接口做一次冒烟，差异改回契约。（2026-12-23 在 Beta 环境用 iOS 模拟器走通了邮箱登录、手机号登录、邮箱注册、登录状态查询和退出，没有发现与契约不一致的地方；修改密码、绑定联系方式、找回密码等其余接口还没有逐个核对。）
 
 ## 3. M3 欢迎页、邮箱登录与退出（依赖 M2，P0）
 
@@ -32,7 +32,7 @@
 - [x] 3.2 `AuthValidation` 的邮箱规则；欢迎页、邮箱登录页（REQ-APP-AUTH-WELCOME、REQ-APP-AUTH-LOGIN-EMAIL）；还没做的入口先隐藏，对应验收（WELCOME/AC2、LOGIN-EMAIL/AC7）在 M4、M5 补齐。
 - [x] 3.3 账号信息页（已登录时的启动页）（手机、邮箱先只读）、退出（REQ-APP-ACCOUNT-OVERVIEW、REQ-APP-ACCOUNT-LOGOUT）。
 - [x] 3.4 会话失效回欢迎页；`AuthNavigationUiTest` 的登录、退出、失效部分。
-- [ ] 3.5 P0 验收变异验证；Android 与 iOS 模拟器走一遍登录、重启、退出。（变异验证与 iOS 已做，Android 待做。）
+- [ ] 3.5 P0 验收变异验证；Android 与 iOS 模拟器走一遍登录、重启、退出。（变异验证已做；iOS 模拟器 2026-12-23 已在 Beta 真实后端走通登录、重启保持、退出；Android 待做。）
 - [x] 3.6 Web 本地开发代理，用来在浏览器里调试接口。
 
 ## 4. M4 邮箱注册与完善资料（依赖 M3，P0）
@@ -40,7 +40,7 @@
 - [x] 4.1 `CodeCountdown`；注册方式页、邮箱注册页（REQ-APP-AUTH-REGISTER-ENTRY、REQ-APP-AUTH-REGISTER-EMAIL、REQ-APP-AUTH-VERIFY-CODE）。
 - [x] 4.2 密码规则与设置密码页的注册分支（REQ-APP-AUTH-SET-PASSWORD）。
 - [x] 4.3 三端选图、共享裁剪界面、完善资料页（REQ-APP-AUTH-PROFILE-SETUP）。
-- [ ] 4.4 P0 验收变异验证；用测试邮箱完整注册一次。（变异验证已做；真实注册等配好测试环境，目前只在 iOS 模拟器上对本机假服务端走通。）
+- [x] 4.4 P0 验收变异验证；用测试邮箱完整注册一次。（变异验证已做；2026-12-23 需求方在模拟器上对真实后端完整注册通过。）
 
 ## 5. M5 手机登录与找回密码（依赖 M4，P1）
 
