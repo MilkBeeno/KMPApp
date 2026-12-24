@@ -23,13 +23,10 @@ internal class AccountApi(
 ) {
     /**
      * 用旧密码换新密码。
-     *
-     * 两个字段是故意反着填的：followme 把旧密码放在 `NewPassword`、新密码放在 `OldPassword`，
-     * 服务端按这个顺序读。是否如此待后端确认（账号 PRD 的 Q-OLD-PASSWORD-FIELD）。
      */
     suspend fun changePassword(current: String, new: String): ApiResult<Unit> {
         val cipher = passwordCipher ?: return ApiResult.NetworkError
-        val body = ChangePasswordInput(NewPassword = cipher.encrypt(current), OldPassword = cipher.encrypt(new))
+        val body = ChangePasswordInput(NewPassword = cipher.encrypt(new), OldPassword = cipher.encrypt(current))
         return flag(AccountEndpoints.changePassword.request(body))
     }
 

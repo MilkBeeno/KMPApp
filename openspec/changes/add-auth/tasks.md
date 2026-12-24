@@ -51,7 +51,7 @@
 
 ## 6. M6 修改密码与联系方式（依赖 M5，P1）
 
-- [ ] 6.1 修改密码（REQ-APP-ACCOUNT-CHANGE-PASSWORD），联调确认新旧密码字段。（功能已做，字段按 followme 的填法；联调确认等配好测试环境。）
+- [ ] 6.1 修改密码（REQ-APP-ACCOUNT-CHANGE-PASSWORD），联调确认新旧密码字段。（功能已做。2026-12-24 在 Beta 环境、Android 模拟器联调：followme 的填法把新旧密码放反了，改成与字段名一致后修改成功。还差用旧密码、新密码各登录一次来确认。）
 - [x] 6.2 `ContactChangePlan`、身份核实、验证码页（REQ-APP-ACCOUNT-VERIFY-IDENTITY）。
 - [x] 6.3 输入并绑定新联系方式（REQ-APP-ACCOUNT-BIND-CONTACT）。
 

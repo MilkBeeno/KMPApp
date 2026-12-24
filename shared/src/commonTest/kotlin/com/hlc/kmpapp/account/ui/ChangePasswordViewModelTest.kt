@@ -104,8 +104,8 @@ class ChangePasswordViewModelTest {
         assertNull(backend.sessionStore.load())
         val message = assertIs<UiMessage.Resource>(backend.container.messages.pending.filterNotNull().first())
         assertEquals(Res.string.change_password_updated, message.value)
-        // 与 followme 一样：旧密码放在 NewPassword，新密码放在 OldPassword。期望密文由 openssl 用测试密钥算出
-        val expected = """{"NewPassword":"7BBMi2YIN+YwqvJvKd5opg==","OldPassword":"igUM8hTc00lm2YmNzMGqXw=="}"""
+        // 字段含义与名字一致，与 followme 的填法相反。期望密文由 openssl 用测试密钥算出
+        val expected = """{"NewPassword":"igUM8hTc00lm2YmNzMGqXw==","OldPassword":"7BBMi2YIN+YwqvJvKd5opg=="}"""
         assertEquals(Json.parseToJsonElement(expected), backend.requestsTo(CHANGE_PASSWORD_PATH).single().json())
         // 和退出一样，用原来的 token 通知服务端
         viewModel.settle()
