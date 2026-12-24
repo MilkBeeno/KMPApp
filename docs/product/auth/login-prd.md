@@ -361,7 +361,7 @@ flowchart TB
 | `Q-WEB-ACCESS` | 浏览器跨域请求与 token 续期都需要后端配合；测试环境的预检请求返回 405，生产环境没有跨域头；浏览器读不到登录、注册响应里的 Cookie | 后端对 Web 域名放行跨域，并确认登录响应体必带 token、注册响应与续期怎样把 token 给到 Web；放行前 Web 用本地代理开发 | 后端 | 阻塞 Web 端上线，不阻塞 Android / iOS |
 | `Q-GOOGLE-CLIENT` | 三端的 Google 客户端 ID，且后端要接受它们签发的凭证 | 先做其余功能；没配置时隐藏 Google 按钮 | hulinchun、后端 | 阻塞 Google 登录 |
 | `Q-CLIENT-ID-VALUES` | iOS 与 Web 在接口里的平台、来源标识取什么值 | iOS 用 followme iOS 端的值；Web 用 followme 网页端的值。目前按 followme Android 源码的注释暂定：注册来源 iOS 为 3（移动端）、Web 为 0（官网），发码来源 iOS 为 `iosapp`、Web 为 `main`，登录平台 iOS 为 `ios`、Web 为 `web` | 后端 | 阻塞 iOS / Web 联调 |
-| `Q-H5-URL` | 滑块验证页与两个协议页的地址由 followme 的配置下发，本应用没有这份配置。2026-12-24 查明：站点的 `/app.json` 就是这份路由表，三个页面分别是 `ssr-ca-hub.slideCaptcha`、`ssr-ca-hub.hybrid.help.userProtocol`、`ssr-setting.privacyPolicyDetailPage`，Beta 站点上都能打开 | 构建时按路由表配置固定地址；滑块页在应用里的实测还没做 | hulinchun | 阻塞滑块验证的实测 |
+| `Q-H5-URL` | 滑块验证页与两个协议页的地址由 followme 的配置下发，本应用没有这份配置。2026-12-24 查明：站点的 `/app.json` 就是这份路由表，三个页面分别是 `ssr-ca-hub.slideCaptcha`、`ssr-ca-hub.hybrid.help.userProtocol`、`ssr-setting.privacyPolicyDetailPage`；用户协议页要带 `clientType=fmApp` 才显示正文 | 构建时按路由表配置固定地址。站点改版后地址可能变，届时改配置；要不要改成启动时拉取路由表，后续再定 | hulinchun | 不阻塞 |
 | `Q-CAPTCHA-WEB` | 滑块页在 Web 端怎么把验证凭证交回来 | 用内嵌页面加消息通信，需要滑块页配合 | 后端、前端 | 阻塞 Web 端滑块验证 |
 | `Q-AREA-CODES` | 国家 / 地区列表照搬 followme，其中 Albania 登记为 335（国际通用 355）、Kazakhstan 为 327（通用 7）、Bermuda 为 441（通用 1441）；不清楚服务端是否就按这些值识别 | 先与 followme 保持一致；后端确认是笔误后再改成通用值 | 后端 | 不阻塞；这三个地区的手机号可能收不到验证码 |
 | `Q-ERROR-TEXT` | followme 先按错误码查一张从服务端下载的文案表，查不到才用响应里的原因 | 直接用响应里的原因；联调时发现原因不可读再接文案表 | hulinchun、后端 | 不阻塞 |
@@ -390,7 +390,7 @@ flowchart TB
 
 | 版本 | 日期 | 变更类型 | 变更摘要 |
 | --- | --- | --- | --- |
-| 0.8 | 2026-12-24 | 细节级 | 更新 `Q-H5-URL`：网页地址的来源已查明，不再依赖后端提供 |
+| 0.8 | 2026-12-24 | 细节级 | 更新 `Q-H5-URL`：网页地址的来源已查明，不再依赖后端提供；用户协议页需要 `clientType=fmApp` 参数 |
 | 0.7 | 2026-12-24 | 细节级 | 新增待确认项 `Q-AVATAR-ONLY`：真实后端不接受只换头像的更新 |
 | 0.6 | 2026-12-23 | 细节级 | REQ-APP-AUTH-LOGIN-GOOGLE/AC4：邮箱登录页的「or」在有手机登录入口时保留，与 followme 布局一致 |
 | 0.5 | 2026-12-22 | 细节级 | 新增待确认项 `Q-AREA-CODES`：国家 / 地区列表里与国际通用不符的区号 |

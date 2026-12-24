@@ -164,4 +164,4 @@ Gradle 任务从 `local.properties`（已被 git 忽略）或环境变量读取�
 
 ## Open Questions
 
-见两份 PRD 的「待确认 Open Items」。对应的里程碑：`Q-CLIENT-ID-VALUES` 影响 M2 的 iOS 冒烟，`Q-GOOGLE-CLIENT`、`Q-H5-URL` 影响 M7，`Q-WEB-ACCESS`、`Q-CAPTCHA-WEB` 影响 M8。
+见两份 PRD 的「待确认 Open Items」。对应的里程碑：`Q-CLIENT-ID-VALUES` 影响 M2 的 iOS 冒烟，`Q-GOOGLE-CLIENT` 影响 M7，`Q-WEB-ACCESS`、`Q-CAPTCHA-WEB` 影响 M8。
