@@ -5,6 +5,7 @@ package com.hlc.kmpapp.contract
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
 
 /** 密码已经由现有客户端加密；此协议层不实现或改变加密过程。platform 的 iOS/Web 值见 Q-CLIENT-ID-VALUES。 */
 @Serializable
@@ -186,8 +187,12 @@ internal class BindContactInput(
     @WireField(displayName = "Verification ticket", description = "校验新联系方式的验证码后得到的一次性凭证") val ticket: String,
 )
 
+/** 后端返回的字段首字母大写；客户端与 followme 一样，也接受小写。 */
 @Serializable
-internal class UploadAvatarResult(@WireField(displayName = "Uploaded URL", required = true) val url: String = "")
+@WireType("后端返回的字段首字母大写；客户端与 followme 一样，也接受小写。")
+internal class UploadAvatarResult(
+    @WireField(displayName = "Uploaded URL", required = true) @SerialName("Url") @JsonNames("url") val url: String = "",
+)
 
 /** 不改头像时 avatarUrl 传当前地址，不能传空；introduction 与 coverUrl 传空字符串。 */
 @Serializable
