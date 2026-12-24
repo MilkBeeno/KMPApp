@@ -23,8 +23,8 @@ import java.util.TimeZone
 @Composable
 internal actual fun PlatformWebPage(
     url: String,
-    sessionToken: String?,
-    onMessage: (String) -> Unit,
+    headers: Map<String, String>,
+    onMessage: (String) -> String?,
     onClose: () -> Unit,
     modifier: Modifier,
 ) {
@@ -47,9 +47,22 @@ internal actual fun PlatformWebPage(
                             request.url.port != origin.port
                 }
                 // 网页的调用来自它自己的线程，转到主线程再交出去
-                val bridge = Bridge({ main.post { currentOnMessage(it) } }, { main.post { currentOnClose() } })
+                val view = this
+                val bridge = Bridge(
+                    onMessage = { message ->
+                        main.post {
+                            val reply = currentOnMessage(message) ?: return@post
+                            // 回话里可能有登录凭证：只在还停在原来站点的页面里执行
+                            val current = view.url?.let(Uri::parse) ?: return@post
+                            val sameSite = current.scheme == origin.scheme && current.host == origin.host &&
+                                current.port == origin.port
+                            if (sameSite) view.evaluateJavascript(reply, null)
+                        }
+                    },
+                    onClose = { main.post { currentOnClose() } },
+                )
                 addJavascriptInterface(bridge, WebBridge.OBJECT_NAME)
-                if (sessionToken == null) loadUrl(url) else loadUrl(url, mapOf("Authorization" to "Bearer $sessionToken"))
+                loadUrl(url, headers)
             }
         },
         onRelease = { view ->

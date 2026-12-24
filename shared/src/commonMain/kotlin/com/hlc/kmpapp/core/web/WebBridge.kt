@@ -5,6 +5,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 
@@ -21,6 +22,50 @@ internal sealed interface WebBridgeEvent {
 }
 
 /**
+ * 应用向 followme 网页表明身份用的几项，只给和接口同一个站点的网页。
+ *
+ * @property sessionToken 为 null 表示这个网页不需要知道是谁（比如滑块页），或者当前没有登录。
+ */
+internal class WebPageIdentity(
+    val sessionToken: String?,
+    private val appInfo: String,
+    private val sdkInfo: String,
+    private val environment: String,
+) {
+    private val authorization: String get() = sessionToken?.let { "Bearer $it" }.orEmpty()
+
+    /**
+     * 打开网页的请求带的请求头，和 followme 的应用一致。
+     * 少了它们，网页当自己是在普通浏览器里：不找应用要登录信息，随后跳去网站的登录页。
+     */
+    val headers: Map<String, String> = buildMap {
+        if (sessionToken != null) put("Authorization", authorization)
+        put("x-app-info", appInfo)
+        put("x-sdk-info", sdkInfo)
+        put("lang", LANGUAGE)
+        if (environment.isNotEmpty()) put("env", environment)
+    }
+
+    /** 网页来要登录信息时回给它的内容，字段名是 followme 网页约定的。 */
+    internal fun offlineInfo(): String = buildJsonObject {
+        put("USER_TOKEN", JsonPrimitive(authorization))
+        put("clientType", JsonPrimitive("fmApp"))
+        put("lang", JsonPrimitive(LANGUAGE))
+        put("xAppInfo", JsonPrimitive(appInfo))
+        put("xSDKInfo", JsonPrimitive(sdkInfo))
+        put("systemLanguage", JsonPrimitive(LANGUAGE))
+    }.toString()
+
+    // 避免凭证进日志
+    override fun toString(): String = "WebPageIdentity"
+
+    private companion object {
+        /** 与接口请求的 `lang` 请求头相同，本应用目前只有英文。 */
+        const val LANGUAGE = "en-US"
+    }
+}
+
+/**
  * 解析网页发来的消息。格式沿用 followme：`{"code":<数字>,"params":{…},"resolveName":"…","rejectName":"…"}`，
  * `params` 也可能是一段 JSON 文本。内容来自网页，不可信：认不出的一律忽略，不抛异常。
  */
@@ -33,8 +78,15 @@ internal object WebBridge {
     const val NOTIFY_METHOD: String = "syncAppState"
     const val CLOSE_METHOD: String = "closeWebView"
 
+    /** 应用回话时调用的网页对象，同样是 followme 网页约定的。 */
+    const val CALLBACK_OBJECT_NAME: String = "__fm_native_callback__"
+
     private const val CODE_CAPTCHA_TICKET = 1_153_001_001
     private const val CODE_ACCOUNT_DELETION_SUBMITTED = 1_159_001_005
+    private const val CODE_OFFLINE_INFO = 401_004
+
+    /** 网页自己起的回调名，形如 `resolve_3`。要拼进脚本里执行，所以只认这一种写法。 */
+    private val RESOLVE_NAME = Regex("resolve_[0-9]{1,9}")
     private const val MAX_TICKET_LENGTH = 4_096
 
     fun parse(message: String): WebBridgeEvent? {
@@ -46,6 +98,24 @@ internal object WebBridge {
             CODE_ACCOUNT_DELETION_SUBMITTED -> WebBridgeEvent.AccountDeletionSubmitted
             else -> null
         }
+    }
+
+    /**
+     * 网页的消息需要应用回话时，返回要在网页里执行的脚本；不需要或不该回时返回 null。
+     *
+     * 目前只回一种：followme 的网页一打开就来要登录信息（`401004`），拿到后才去调自己的接口；
+     * 不回的话它一直停在加载中。回话的方式也是 followme 约定的：调用网页挂在 `__fm_native_callback__` 上的函数。
+     *
+     * @param identity 为 null 表示这个网页和接口不是同一个站点，什么都不给。
+     */
+    fun reply(message: String, identity: WebPageIdentity?): String? {
+        if (identity == null) return null
+        val json = parseObject(message) ?: return null
+        if ((json["code"] as? JsonPrimitive)?.intOrNull != CODE_OFFLINE_INFO) return null
+        val resolve = json["resolveName"].text()?.takeIf(RESOLVE_NAME::matches) ?: return null
+        // JSON 文本里这两个字符在旧的脚本引擎里算换行，转掉才能当脚本用
+        val info = identity.offlineInfo().replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+        return "window.$CALLBACK_OBJECT_NAME&&window.$CALLBACK_OBJECT_NAME.$resolve&&window.$CALLBACK_OBJECT_NAME.$resolve($info);"
     }
 
     /**

@@ -16,14 +16,14 @@ import androidx.compose.ui.platform.LocalDensity
 /**
  * 浏览器里用一个 iframe 盖在画布上对应的位置。
  *
- * 浏览器不让页面给 iframe 的请求加请求头，所以 [sessionToken] 在这里用不上；
+ * 浏览器不让页面给 iframe 的请求加请求头，所以 [headers] 在这里用不上，回给网页的话也还送不过去；
  * 网页怎样通知应用也还没和后端约定，先按「向父页面发同样格式的消息」接收。两件事都记在任务 8.3。
  */
 @Composable
 internal actual fun PlatformWebPage(
     url: String,
-    sessionToken: String?,
-    onMessage: (String) -> Unit,
+    headers: Map<String, String>,
+    onMessage: (String) -> String?,
     onClose: () -> Unit,
     modifier: Modifier,
 ) {

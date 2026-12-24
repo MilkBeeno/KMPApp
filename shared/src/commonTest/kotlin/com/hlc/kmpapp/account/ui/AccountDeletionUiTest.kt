@@ -22,6 +22,7 @@ import com.hlc.kmpapp.ui.WEB_PAGE_TAG
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class AccountDeletionUiTest : UiTestBase() {
@@ -41,6 +42,10 @@ class AccountDeletionUiTest : UiTestBase() {
         openDeletionPage()
         assertEquals("https://api.test/delete", backend.webPage.url)
         assertEquals("token-1", backend.webPage.sessionToken, "同一个站点的注销网页要认得当前账号")
+        assertEquals("Bearer token-1", backend.webPage.identity?.headers?.get("Authorization"))
+        // 真网页一打开就来要登录信息，拿不到就一直停在加载中
+        val reply = backend.webPage.notify(FakeWebPage.OFFLINE_INFO).orEmpty()
+        assertTrue(reply.startsWith("window.__fm_native_callback__") && """"USER_TOKEN":"Bearer token-1"""" in reply, reply)
 
         val submittedAt = backend.now
         backend.webPage.notify(FakeWebPage.DELETION_SUBMITTED)
@@ -82,6 +87,8 @@ class AccountDeletionUiTest : UiTestBase() {
         runAppTest(backend("https://elsewhere.test/delete")) { backend ->
             openDeletionPage()
             assertNull(backend.webPage.sessionToken)
+            assertNull(backend.webPage.identity, "别的站点的网页连设备信息也不给")
+            assertNull(backend.webPage.notify(FakeWebPage.OFFLINE_INFO))
 
             backend.webPage.notify(code = 1_159_001_009)
             backend.webPage.notify(FakeWebPage.CAPTCHA_TICKET, """{"ticket":"t"}""")

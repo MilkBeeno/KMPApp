@@ -134,7 +134,7 @@ public fun App(container: AppContainer, modifier: Modifier = Modifier): Unit {
             if (devTools != null && entry.route != AppRoute.DevTools) {
                 DevToolsBall(ballPosition, onClick = { navigator.push(AppRoute.DevTools) })
             }
-            CaptchaPage(container.captcha, container.webPage)
+            CaptchaPage(container)
             MessageToast(container.messages)
         }
     }
@@ -161,16 +161,17 @@ private fun DevToolsRoute(devTools: DevTools, navigator: AppNavigator) {
 
 /** 有请求被要求人机验证时，滑块页盖在当前页面上。 */
 @Composable
-private fun CaptchaPage(captcha: CaptchaController, page: WebPageContent) {
+private fun CaptchaPage(container: AppContainer) {
+    val captcha = container.captcha
     val active by captcha.active.collectAsState()
     if (active == null) return
     WebPageScreen(
         url = captcha.url,
         // 滑块页不需要知道是谁
-        sessionToken = null,
+        identity = remember(captcha.url) { container.webPageIdentity(captcha.url, withSession = false) },
         onEvent = { if (it is WebBridgeEvent.CaptchaTicket) captcha.complete(it.ticket) },
         onClose = captcha::dismiss,
-        page = page,
+        page = container.webPage,
     )
 }
 
@@ -180,7 +181,7 @@ private fun DeleteAccountRoute(container: AppContainer) {
     val url = container.deleteAccountUrl
     WebPageScreen(
         url = url,
-        sessionToken = remember(url) { container.sessionTokenFor(url) },
+        identity = remember(url) { container.webPageIdentity(url, withSession = true) },
         onEvent = {
             if (it is WebBridgeEvent.AccountDeletionSubmitted) {
                 scope.launch { container.accountRepository.deletionSubmitted() }

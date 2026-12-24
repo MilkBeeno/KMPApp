@@ -6,16 +6,17 @@ import androidx.compose.ui.Modifier
 /**
  * 在应用里显示一个网页。
  *
- * @param sessionToken 不为 null 时，打开这个网页的第一个请求带上 `Authorization: Bearer <凭证>`，
- *   让它认得当前登录的账号；followme 的应用就是这样带的。浏览器里做不到，见任务 8.3。
+ * @param headers 打开这个网页的第一个请求带的请求头，见 [com.hlc.kmpapp.core.web.WebPageIdentity.headers]；
+ *   followme 的应用就是这样带的。浏览器里做不到，见任务 8.3。
  * @param onMessage 网页通过 [com.hlc.kmpapp.core.web.WebBridge] 约定的对象发来的原始消息，在主线程回调。
+ *   返回值不为 null 时是回给网页的脚本，在同一个网页里执行。
  * @param onClose 网页要求关掉自己。
  */
 @Composable
 internal expect fun PlatformWebPage(
     url: String,
-    sessionToken: String?,
-    onMessage: (String) -> Unit,
+    headers: Map<String, String>,
+    onMessage: (String) -> String?,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 )
