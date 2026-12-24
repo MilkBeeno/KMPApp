@@ -97,12 +97,15 @@ Gradle 任务从 `local.properties`（已被 git 忽略）或环境变量读取�
 ### 应用内网页：滑块验证与注销
 
 - 滑块验证页和注销网页都在应用里打开（Android 用 WebView，iOS 用 WKWebView，Web 用 iframe），由共享的 `WebPageScreen` 包一层顶栏。
-- 网页通知应用沿用 followme 的约定：页面调用 `__fm_native__.syncAppState(json)`，`json` 里的 `code` 说明是什么事（滑块凭证、注销已提交）；`__fm_native__.closeWebView()` 要求关掉页面。iOS 上注入一个同名对象，把调用转成 WebKit 的消息，网页不用区分两端。
+- 网页通知应用沿用 followme 的约定：页面调用 `__fm_native__.syncAppState(json)`，`json` 里的 `code` 说明是什么事（滑块凭证、注销已提交）；`__fm_native__.closeWebView()` 要求关掉页面。iOS 上注入一个同名对象，把调用转成 WebKit 的消息，followme 的网页在 iOS 上其实不找这个对象，而是直接给名为 `syncAppState`、`closeWebView` 的 WebKit 消息通道发消息，所以这两个通道也要注册；注入的同名对象留给按 Android 写法调用的网页（比如本机测试页）。
 - 网页发来的内容不可信：解析放在共享的 `WebBridge` 里，认不出的一律忽略；凭证限制长度、不许带控制字符。
 - 只让页面留在原来的站点（协议、主机、端口都相同）；跳到别的站点后，那里的脚本通知不到应用。Android 上页面里嵌的第三方 iframe 目前仍能调用这个入口（它最多能让本机退出登录或关掉页面），改用带来源校验的消息通道留作后续。
-- followme 处理完通知后会回调网页的 `__fm_native_callback__`，还会给地址加语言、主题等参数、在 User-Agent 后面加标记；这里都没做，真实网页是否依赖它们联调时确认（`Q-H5-URL`、`Q-DELETE-URL`）。
+- 打开网页的请求除了登录凭证，还要带 `x-app-info`、`x-sdk-info`、`lang`，测试环境再带 `env`，与 followme 一致（`WebPageIdentity.headers`）。少了它们，网页当自己是在普通浏览器里：不找应用要登录信息，随后跳去网站的登录页（2026-12-24 在 Beta 环境实测）。
+- 网页一打开就向应用要登录信息（消息的 `code` 为 `401004`），应用要回话，否则网页一直停在加载中。回话方式是 followme 约定的：执行 `window.__fm_native_callback__.<resolveName>(<JSON>)`，内容有 `USER_TOKEN`（带 `Bearer ` 前缀，没有凭证时为空）、`clientType`、`lang`、`xAppInfo`、`xSDKInfo`、`systemLanguage`。回调名来自网页、要拼进脚本执行，所以只认 `resolve_<数字>`；回话只在还停在原来站点的页面里执行。其余消息不回。
+- 这些只给和接口同一个站点的网页；别的站点的网页既不带请求头也不回话。
+- followme 还会给地址加语言、主题等参数、在 User-Agent 后面加标记；这里没做，注销页不依赖它们，滑块页待实测。
 - 还没做、联调时要逐条看的：系统返回先让网页后退一步、加载失败的提示页、网页里的 `alert` / `confirm`、旋转屏幕后网页从头加载。
-- 登录凭证只交给和接口同一个站点的 https 页面（本机调试的 localhost 例外），滑块页不给。带法与 followme 一致：打开网页的第一个请求加 `Authorization: Bearer <凭证>` 请求头，不用 Cookie。会话变化时清掉网页留下的 Cookie 和本地存储（iOS 用不落盘的数据存储）。
+- 登录凭证只交给和接口同一个站点的 https 页面（本机调试的 localhost 例外），滑块页不给。带法与 followme 一致：打开网页的第一个请求加 `Authorization: Bearer <凭证>` 请求头，网页来要时再回给它一次（见上），不用 Cookie。会话变化时清掉网页留下的 Cookie 和本地存储（iOS 用不落盘的数据存储）。
 - 接口层要滑块凭证时在 `CaptchaController` 里挂起，界面据此把滑块页盖在当前页面上；用户完成后同一个请求带着凭证重发，关闭则按失败处理。没配滑块地址时直接按失败处理。
 - 注销网页通知「已提交」后本机退出登录，进入注销完成页；这一页只出现一次，进程被回收后回到欢迎页。日期按设备时区的提交当天加 15 天算（followme 是加 15×24 小时，跨夏令时切换的那几天可能差一天）。
 - Web 端的 iframe 带不了请求头，网页怎样通知父页面也没约定，留到任务 8.3。
@@ -161,4 +164,4 @@ Gradle 任务从 `local.properties`（已被 git 忽略）或环境变量读取�
 
 ## Open Questions
 
-见两份 PRD 的「待确认 Open Items」。对应的里程碑：`Q-CLIENT-ID-VALUES` 影响 M2 的 iOS 冒烟，`Q-GOOGLE-CLIENT`、`Q-H5-URL`、`Q-DELETE-URL` 影响 M7，`Q-WEB-ACCESS`、`Q-CAPTCHA-WEB` 影响 M8。
+见两份 PRD 的「待确认 Open Items」。对应的里程碑：`Q-CLIENT-ID-VALUES` 影响 M2 的 iOS 冒烟，`Q-GOOGLE-CLIENT` 影响 M7，`Q-WEB-ACCESS`、`Q-CAPTCHA-WEB` 影响 M8。

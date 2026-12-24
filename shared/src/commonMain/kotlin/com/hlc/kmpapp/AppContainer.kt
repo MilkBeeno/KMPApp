@@ -17,6 +17,7 @@ import com.hlc.kmpapp.core.config.AppConfig
 import com.hlc.kmpapp.devtools.DevTools
 import com.hlc.kmpapp.core.platform.clearWebPageData
 import com.hlc.kmpapp.core.web.WebBridge
+import com.hlc.kmpapp.core.web.WebPageIdentity
 import com.hlc.kmpapp.ui.CaptchaController
 import com.hlc.kmpapp.ui.DefaultWebPageContent
 import com.hlc.kmpapp.ui.WebPageContent
@@ -77,9 +78,17 @@ public class AppContainer internal constructor(
     internal var deletionSubmittedAt: Long? = null
         private set
 
-    /** 这个网页能不能拿到登录凭证：只给和接口同一个站点的页面。 */
-    internal fun sessionTokenFor(pageUrl: String): String? =
-        sessions.session.value?.token?.takeIf { WebBridge.sharesSessionWith(pageUrl, endpoints.current.value.baseUrl) }
+    /**
+     * 应用向 [pageUrl] 这个网页表明的身份。和接口不是同一个站点的网页什么都不给，返回 null。
+     *
+     * @param withSession 要不要带上登录凭证；滑块页不需要知道是谁。
+     */
+    internal fun webPageIdentity(pageUrl: String, withSession: Boolean): WebPageIdentity? {
+        val endpoint = endpoints.current.value
+        if (!WebBridge.sharesSessionWith(pageUrl, endpoint.baseUrl)) return null
+        val token = sessions.session.value?.token?.takeIf { withSession }
+        return WebPageIdentity(token, client.appInfo, client.sdkInfo, endpoint.environment)
+    }
     internal val sessions: SessionManager = SessionManager(SessionStore(stores.secure), now)
     private val isSignedIn: Boolean get() = sessions.session.value != null
     internal val navigator: AppNavigator = AppNavigator(navigation.start(isSignedIn))

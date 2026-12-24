@@ -31,8 +31,8 @@ import platform.darwin.NSObject
 @Composable
 internal actual fun PlatformWebPage(
     url: String,
-    sessionToken: String?,
-    onMessage: (String) -> Unit,
+    headers: Map<String, String>,
+    onMessage: (String) -> String?,
     onClose: () -> Unit,
     modifier: Modifier,
 ) {
@@ -44,7 +44,7 @@ internal actual fun PlatformWebPage(
         modifier = modifier,
         factory = {
             val controller = WKUserContentController()
-            controller.addScriptMessageHandler(handler, name = HANDLER_NAME)
+            HANDLER_NAMES.forEach { controller.addScriptMessageHandler(handler, name = it) }
             controller.addUserScript(
                 WKUserScript(
                     source = BRIDGE_SCRIPT,
@@ -59,11 +59,13 @@ internal actual fun PlatformWebPage(
             }
             WKWebView(frame = CGRectZero.readValue(), configuration = configuration).also { view ->
                 val request = NSMutableURLRequest.requestWithURL(target ?: return@also)
-                if (sessionToken != null) request.setValue("Bearer $sessionToken", forHTTPHeaderField = "Authorization")
+                headers.forEach { (name, value) -> request.setValue(value, forHTTPHeaderField = name) }
                 view.loadRequest(request)
             }
         },
-        onRelease = { it.configuration.userContentController.removeScriptMessageHandlerForName(HANDLER_NAME) },
+        onRelease = { view ->
+            HANDLER_NAMES.forEach(view.configuration.userContentController::removeScriptMessageHandlerForName)
+        },
     )
 }
 
@@ -71,26 +73,44 @@ internal actual fun PlatformWebPage(
 private class MessageHandler(
     private val host: String?,
     private val scheme: String?,
-    private val onMessage: (String) -> Unit,
+    private val onMessage: (String) -> String?,
     private val onClose: () -> Unit,
 ) : NSObject(), WKScriptMessageHandlerProtocol {
+    fun handle(message: String): String? = onMessage(message)
+
     override fun userContentController(
         userContentController: WKUserContentController,
         didReceiveScriptMessage: WKScriptMessage,
     ) {
         val origin = didReceiveScriptMessage.frameInfo.securityOrigin
         if (!didReceiveScriptMessage.frameInfo.mainFrame || origin.host != host || origin.protocol != scheme) return
-        val body = didReceiveScriptMessage.body as? Map<*, *> ?: return
-        when (body["method"]) {
-            "call" -> (body["payload"] as? String)?.let(onMessage)
-            "close" -> onClose()
+        when (didReceiveScriptMessage.name) {
+            // followme 的网页在 WKWebView 里不找 __fm_native__，直接给和方法同名的通道发消息，内容就是那段 JSON 文本
+            WebBridge.NOTIFY_METHOD -> (didReceiveScriptMessage.body as? String)?.let { deliver(it, didReceiveScriptMessage) }
+            WebBridge.CLOSE_METHOD -> onClose()
+            else -> {
+                val body = didReceiveScriptMessage.body as? Map<*, *> ?: return
+                when (body["method"]) {
+                    "call" -> (body["payload"] as? String)?.let { deliver(it, didReceiveScriptMessage) }
+                    "close" -> onClose()
+                }
+            }
         }
     }
 }
 
+/** 把消息交给应用；应用有话要回时，在发消息的那个网页里执行。上面已经核对过它还停在原来的站点。 */
+private fun MessageHandler.deliver(message: String, from: WKScriptMessage) {
+    val reply = handle(message) ?: return
+    from.webView?.evaluateJavaScript(reply, completionHandler = null)
+}
+
 private const val HANDLER_NAME = "kmpNative"
 
-/** followme 的网页按 Android 的写法调用应用，这里给它一个同名的对象，转成 WebKit 的消息。 */
+/** [HANDLER_NAME] 给下面注入的对象用；另外两个是 followme 网页在 iOS 上直接调用的通道。 */
+private val HANDLER_NAMES = listOf(HANDLER_NAME, WebBridge.NOTIFY_METHOD, WebBridge.CLOSE_METHOD)
+
+/** 按 Android 的写法调用应用的网页（比如本机测试页）用这个同名的对象，转成 WebKit 的消息。 */
 private val BRIDGE_SCRIPT = """
     window.${WebBridge.OBJECT_NAME} = {
         ${WebBridge.NOTIFY_METHOD}: function (json) {
