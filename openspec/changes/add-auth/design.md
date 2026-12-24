@@ -86,7 +86,7 @@ Gradle 任务从 `local.properties`（已被 git 忽略）或环境变量读取�
 
 ### 修改密码与联系方式
 
-- 修改密码的请求里，旧密码放在 `NewPassword`、新密码放在 `OldPassword`，与 followme 的实际发送一致（`Q-OLD-PASSWORD-FIELD`）。成功后结束本机会话回到欢迎页，并提示修改成功。
+- 修改密码的请求里，新密码放在 `NewPassword`、当前密码放在 `OldPassword`，与字段名一致。followme Android 填反了，照它的填法，后端回「Account or Password Error」（2026-12-24 在 Beta 环境实测）。成功后结束本机会话回到欢迎页，并提示修改成功。
 - 换绑分几步由 `ContactChangePlan` 决定：账号绑了联系方式的先用其中一个核实本人，两种都绑了默认用和要改的同一种、可以切换；都没绑的直接输入新的。
 - 验证码用途：核实本人是 `verify`；新联系方式在账号原来就有这一种时是 `update`（更换），没有时是 `tobind`（新增）。
 - 绑定接口用的是新联系方式验证码换来的凭证，核实本人得到的凭证不上传，与 followme 一致。
@@ -161,4 +161,4 @@ Gradle 任务从 `local.properties`（已被 git 忽略）或环境变量读取�
 
 ## Open Questions
 
-见两份 PRD 的「待确认 Open Items」。对应的里程碑：`Q-CLIENT-ID-VALUES` 影响 M2 的 iOS 冒烟，`Q-OLD-PASSWORD-FIELD` 影响 M6，`Q-GOOGLE-CLIENT`、`Q-H5-URL`、`Q-DELETE-URL` 影响 M7，`Q-WEB-ACCESS`、`Q-CAPTCHA-WEB` 影响 M8。
+见两份 PRD 的「待确认 Open Items」。对应的里程碑：`Q-CLIENT-ID-VALUES` 影响 M2 的 iOS 冒烟，`Q-GOOGLE-CLIENT`、`Q-H5-URL`、`Q-DELETE-URL` 影响 M7，`Q-WEB-ACCESS`、`Q-CAPTCHA-WEB` 影响 M8。

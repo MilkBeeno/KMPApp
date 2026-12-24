@@ -215,7 +215,7 @@ class ContractTest {
         assertEquals("i", state.introduction)
         assertEquals(true, state.canUpdateNickName)
         val reference = ContractReference.render()
-        for (term in listOf("Q-CLIENT-ID-VALUES", "旧密码", "NewPassword", "avatarImg-", "[0-9]{4}", "minLength: 8", "canUpdateNickName")) {
+        for (term in listOf("Q-CLIENT-ID-VALUES", "当前密码", "NewPassword", "avatarImg-", "[0-9]{4}", "minLength: 8", "canUpdateNickName")) {
             assertTrue(term in reference, term)
         }
         assertTrue(ContractEndpoints.all.all { it.name in reference && it.path in reference })

@@ -170,13 +170,13 @@ internal class SignInState(
     @WireField(displayName = "Service area", description = "后续请求 serviceArea 请求头的值") val userServiceArea: String? = null,
 )
 
-/** 服务端字段首字母大写且含义反转，待后端确认 Q-OLD-PASSWORD-FIELD。 */
+/** 服务端字段首字母大写，含义与字段名一致；followme Android 把两个值填反了，不要照抄。 */
 @Suppress("ConstructorParameterNaming")
 @Serializable
-@WireType("服务端字段首字母大写且含义反转，待后端确认 Q-OLD-PASSWORD-FIELD。")
+@WireType("服务端字段首字母大写，含义与字段名一致；followme Android 把两个值填反了，不要照抄。")
 internal class ChangePasswordInput(
-    @WireField(displayName = "NewPassword", description = "followme 在此字段发送加密后的旧密码，与字段名相反，待后端确认（Q-OLD-PASSWORD-FIELD）") val NewPassword: String,
-    @WireField(displayName = "OldPassword", description = "followme 在此字段发送加密后的新密码，与字段名相反，待后端确认（Q-OLD-PASSWORD-FIELD）") val OldPassword: String,
+    @WireField(displayName = "NewPassword", description = "加密后的新密码") val NewPassword: String,
+    @WireField(displayName = "OldPassword", description = "加密后的当前密码") val OldPassword: String,
 )
 
 @Serializable
