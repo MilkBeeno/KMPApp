@@ -21,7 +21,7 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 文档版本 | 0.8 |
+| 文档版本 | 0.9 |
 | 状态 | 开发中 |
 | 创建日期 | 2026-12-22 |
 | 最后更新 | 2026-12-24 |
@@ -357,7 +357,6 @@ flowchart TB
 
 | ID | 项 | 建议默认值 | 责任人 | 是否阻塞交付 |
 | --- | --- | --- | --- | --- |
-| `Q-REPO-VISIBILITY` | KMPApp 是公开仓库，本需求的文档与契约含公司私有接口 | 推送前把仓库改为私有 | hulinchun | 阻塞推送与 PR |
 | `Q-WEB-ACCESS` | 浏览器跨域请求与 token 续期都需要后端配合；测试环境的预检请求返回 405，生产环境没有跨域头；浏览器读不到登录、注册响应里的 Cookie | 后端对 Web 域名放行跨域，并确认登录响应体必带 token、注册响应与续期怎样把 token 给到 Web；放行前 Web 用本地代理开发 | 后端 | 阻塞 Web 端上线，不阻塞 Android / iOS |
 | `Q-GOOGLE-CLIENT` | 三端的 Google 客户端 ID，且后端要接受它们签发的凭证 | 先做其余功能；没配置时隐藏 Google 按钮 | hulinchun、后端 | 阻塞 Google 登录 |
 | `Q-CLIENT-ID-VALUES` | iOS 与 Web 在接口里的平台、来源标识取什么值 | iOS 用 followme iOS 端的值；Web 用 followme 网页端的值。目前按 followme Android 源码的注释暂定：注册来源 iOS 为 3（移动端）、Web 为 0（官网），发码来源 iOS 为 `iosapp`、Web 为 `main`，登录平台 iOS 为 `ios`、Web 为 `web` | 后端 | 阻塞 iOS / Web 联调 |
@@ -390,6 +389,7 @@ flowchart TB
 
 | 版本 | 日期 | 变更类型 | 变更摘要 |
 | --- | --- | --- | --- |
+| 0.9 | 2026-12-24 | 细节级 | 关闭 `Q-REPO-VISIBILITY`：需求方 2026-12-22 决定仓库保持公开，接口路径和字段名可以公开；密钥、服务器地址、token、客户端 ID 不进仓库 |
 | 0.8 | 2026-12-24 | 细节级 | 更新 `Q-H5-URL`：网页地址的来源已查明，不再依赖后端提供；用户协议页需要 `clientType=fmApp` 参数 |
 | 0.7 | 2026-12-24 | 细节级 | 新增待确认项 `Q-AVATAR-ONLY`：真实后端不接受只换头像的更新 |
 | 0.6 | 2026-12-23 | 细节级 | REQ-APP-AUTH-LOGIN-GOOGLE/AC4：邮箱登录页的「or」在有手机登录入口时保留，与 followme 布局一致 |
