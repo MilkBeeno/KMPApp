@@ -366,7 +366,7 @@ flowchart TB
 | `Q-AREA-CODES` | 国家 / 地区列表照搬 followme，其中 Albania 登记为 335（国际通用 355）、Kazakhstan 为 327（通用 7）、Bermuda 为 441（通用 1441）；不清楚服务端是否就按这些值识别 | 先与 followme 保持一致；后端确认是笔误后再改成通用值 | 后端 | 不阻塞；这三个地区的手机号可能收不到验证码 |
 | `Q-ERROR-TEXT` | followme 先按错误码查一张从服务端下载的文案表，查不到才用响应里的原因 | 直接用响应里的原因；联调时发现原因不可读再接文案表 | hulinchun、后端 | 不阻塞 |
 | `Q-PASSWORD-COPY` | 密码字符规则的文案与实际判定不一致 | 判定保持三类里至少两类，文案照搬 followme | hulinchun | 不阻塞 |
-| `Q-AVATAR-ONLY` | 完善资料的更新接口必须带一个没被占用的用户名：带账号当前的用户名回「Nickname Already Exists」，传空字符串回「Invalid Parameter」（2026-12-24 在 Beta 环境实测），所以只换头像、不改用户名时保存失败，REQ-APP-AUTH-PROFILE-SETUP/AC6 只在同时改名时成立 | 只换头像时改用 followme 编辑资料页的接口，它只提交改动过的字段；或由后端查重时排除账号自己 | hulinchun、后端 | 阻塞「只换头像」 |
+| `Q-AVATAR-ONLY` | 完善资料的更新接口必须带一个没被占用的用户名：带账号当前的用户名回「Nickname Already Exists」，传空字符串回「Invalid Parameter」（2026-12-24 在 Beta 环境实测），所以只换头像、不改用户名时保存失败，REQ-APP-AUTH-PROFILE-SETUP/AC6 只在同时改名时成立 | 由后端修：查重时排除账号自己（需求方 2026-12-24 决定），客户端不改；修好前只换头像会提示服务端的原因并留在本页 | 后端 | 阻塞「只换头像」 |
 | `Q-BRAND` | 是否沿用 Followme 的名称、标识与宣传数字 | 沿用文案，标识用文字代替，等设计提供图形 | hulinchun | 不阻塞 |
 
 ---
