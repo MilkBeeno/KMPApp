@@ -222,6 +222,17 @@ class ContractTest {
     }
 
     @Test
+    @Verifies("REQ-APP-AUTH-PROFILE-SETUP/AC6")
+    fun uploadedAvatarUrlIsDeclaredCapitalizedAndReadInEitherCase() {
+        val serializer = UploadAvatarResult.serializer()
+        for (json in listOf("""{"Url":"https://img.test/a.jpg"}""", """{"url":"https://img.test/a.jpg"}""")) {
+            assertEquals("https://img.test/a.jpg", ApiJson.decodeFromString(serializer, json).url, json)
+        }
+        assertTrue(valid(serializer, """{"Url":"https://img.test/a.jpg"}"""))
+        assertFalse(valid(serializer, """{"url":"https://img.test/a.jpg"}"""))
+    }
+
+    @Test
     fun envelopeSupportsObjectArrayScalarAndNullDataWithoutRelaxingCodeType() {
         for (data in listOf("{}", "[]", "1", "true", "\"value\"", "null")) {
             assertTrue(valid(WireEnvelope.serializer(), "{\"code\":0,\"data\":$data}"), data)

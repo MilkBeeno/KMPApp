@@ -45,7 +45,10 @@ class ProfileSetupViewModelTest {
             override(request) ?: when (request.url.encodedPath) {
                 SIGN_IN_STATE_PATH -> reply(signInStateJson())
                 NICKNAME_PATH -> reply("\"generated_${++generated}\"")
-                UPLOAD_AVATAR_PATH -> reply("""{"url":"https://img.test/uploaded.jpg"}""")
+                // 与 Beta 后端一致：字段首字母大写，还带着存储服务的原始结果
+                UPLOAD_AVATAR_PATH -> reply(
+                    """{"Result":{"ETag":"E","Url":"https://img.test/uploaded.jpg"},"Url":"https://img.test/uploaded.jpg"}""",
+                )
                 else -> reply()
             }
         }
